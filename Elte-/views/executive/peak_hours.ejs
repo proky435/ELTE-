@@ -1,0 +1,129 @@
+<%# Fájl: views/executive/peak_hours.ejs %>
+<%- include('../partials/reception/header', { title: title }) %>
+<%- include('../partials/executive/_sidebar', { user: user, csrfToken: csrfToken, current: 'peakhours' }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid">
+            <h1 class="mb-4">Csúcsidő Elemzés</h1>
+            <%- include('../partials/admin/_messages') %>
+
+            <!-- Szűrő panel -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <form method="GET" action="/executive/peakhours" class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label for="facilityId" class="form-label">Létesítmény</label>
+                            <select class="form-select" id="facilityId" name="facilityId">
+                                <option value="">Összes létesítmény</option>
+                                <% facilities.forEach(facility => { %>
+                                    <option value="<%= facility.id %>" <%= (filters.facilityId == facility.id) ? 'selected' : '' %>><%= facility.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex">
+                            <button type="submit" class="btn btn-primary w-50 me-2">Szűrés</button>
+                            <a href="/executive/peakhours" class="btn btn-outline-secondary w-50">Törlés</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Eredmények -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-fire me-2"></i>Foglalási Hőtérkép (Foglalások száma óránként)</h5>
+                </div>
+                <div class="card-body">
+                    <%# JAVÍTVA: A canvas egy fix magasságú konténerbe került a nagyobb megjelenésért %>
+                    <div style="position: relative; height: 70vh; width: 100%;">
+                        <canvas id="peakHoursChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<%- include('../partials/admin/_admin_footer') %>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix/dist/chartjs-chart-matrix.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            const rawData = JSON.parse(`<%- peakHoursData %>`);
+            if (rawData && rawData.length > 0) {
+                const days = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
+                const hours = Array.from({ length: 18 }, (_, i) => `${String(i + 6).padStart(2, '0')}:00`); // 06:00 - 23:00
+
+                const chartDataPoints = rawData.map(item => ({
+                    x: days[item.dayOfWeek - 1],
+                    y: `${String(item.hourOfDay).padStart(2, '0')}:00`,
+                    v: item.bookingCount
+                }));
+
+                const ctx = document.getElementById('peakHoursChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'matrix',
+                    data: {
+                        datasets: [{
+                            label: 'Foglalások száma',
+                            data: chartDataPoints,
+                            backgroundColor: (ctx) => {
+                                const value = ctx.raw.v || 0;
+                                if (value === 0) return 'rgba(108, 117, 125, 0.1)'; // Halványabb szürke az üres celláknak
+                                const alpha = Math.min(0.2 + value / 10, 1); 
+                                return `rgba(220, 53, 69, ${alpha})`;
+                            },
+                            borderColor: 'rgba(255, 255, 255, 0.5)',
+                            borderWidth: 1,
+                            width: (ctx) => (ctx.chart.chartArea || {}).width / days.length - 1,
+                            height: (ctx) => (ctx.chart.chartArea || {}).height / hours.length - 1
+                        }]
+                    },
+                    options: {
+                        // JAVÍTVA: Reszponzív beállítások a konténer kitöltéséhez
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    title: function() { return ''; },
+                                    label: function(context) {
+                                        const day = context.raw.x;
+                                        const hour = context.raw.y;
+                                        const count = context.raw.v;
+                                        return `${day}, ${hour}: ${count} foglalás`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                type: 'category',
+                                labels: hours,
+                                offset: true,
+                                grid: { display: false },
+                                ticks: { font: { size: 12 } } // Betűméret növelve
+                            },
+                            x: {
+                                type: 'category',
+                                labels: days,
+                                offset: true,
+                                grid: { display: false },
+                                ticks: { font: { size: 12 } } // Betűméret növelve
+                            }
+                        }
+                    }
+                });
+            }
+        } catch (e) {
+            console.error("Hiba a hőtérkép diagram adatainak feldolgozásakor:", e);
+        }
+    });
+</script>

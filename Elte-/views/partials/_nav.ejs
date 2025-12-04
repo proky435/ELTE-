@@ -1,0 +1,186 @@
+<%# publicHU/html/partials/_nav.ejs %>
+
+
+<%# Változó az aktív oldalhoz %>
+<% const current = typeof currentPage !== 'undefined' ? currentPage : ''; %>
+<%# Segédváltozó annak eldöntésére, hogy a "Sporttelepeink" főmenüpont vagy annak valamelyik aloldala aktív-e %>
+<% 
+  const facilitySlugs = ['bogdanfy-a', 'bogdanfy-b', 'mernok-utca', 'tuskecsarnok', 'vizisporttelep'];
+  let isSporttelepeinkActive = current === 'sporttelepeink'; // Alapból aktív, ha a fő sporttelepek oldalon vagyunk
+
+  // Ellenőrizzük, hogy az aktuális URL tartalmazza-e valamelyik sporttelep slugját az aloldalakhoz
+  if (!isSporttelepeinkActive && typeof request !== 'undefined' && request.originalUrl) {
+    facilitySlugs.forEach(slug => {
+      if (request.originalUrl.includes(`/sporttelep/${slug}`)) {
+        isSporttelepeinkActive = true;
+      }
+    });
+  }
+%>
+
+<%# Bootstrap Navbar: sötét téma (navbar-dark), egyedi zöld háttér (navbar-custom-green), %>
+<%# nagy képernyőtől (lg) kinyílik, alatta árnyék (shadow-sm), oldal tetejére rögzítve (sticky-top) %>
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom-green sticky-top shadow-sm main-nav-bs">
+    <div class="container">
+        <%# Hamburger menü gomb (kisebb képernyőkre) %>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbarContent" aria-controls="mainNavbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <%# Menüpontok konténere (ez fog összecsukódni) %>
+        <div class="collapse navbar-collapse" id="mainNavbarContent">
+            <%# Navigációs lista - mx-auto középre igazítja %>
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+
+                <li class="nav-item">
+                    <a class="nav-link <%= (current === 'home' || current === 'index' || current === '') ? 'active' : '' %>" 
+                       aria-current="<%= (current === 'home' || current === 'index' || current === '') ? 'page' : false %>" 
+                       href="/">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Home
+                        <% } else { %>
+                            Kezdőlap
+                        <% } %>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= current === 'hirek' ? 'active' : '' %>" 
+                       aria-current="<%= current === 'hirek' ? 'page' : false %>" 
+                       href="/hirek">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            News
+                        <% } else { %>
+                            Hírek
+                        <% } %>
+                    </a>
+                </li>
+
+                <%# Sporttelepek Legördülő Menü (Mindegyik alatt almenüvel) %>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle <%= isSporttelepeinkActive ? 'active' : '' %>" 
+                       href="/sporttelepeink" 
+                       role="button" 
+                       data-bs-toggle="dropdown" 
+                       aria-expanded="false">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Sports Facilities
+                        <% } else { %>
+                            Sporttelepeink
+                        <% } %>
+                    </a>
+                    <ul class="dropdown-menu"> <%# 1. szintű menü %>
+                        <li><a class="dropdown-item <%= (current === 'sporttelepeink' && typeof request !== 'undefined' && request.originalUrl && request.originalUrl === '/sporttelepeink') ? 'active' : '' %>" 
+                               href="/sporttelepeink">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    All Sports Facilities
+                                <% } else { %>
+                                    Összes Sporttelep
+                                <% } %>
+                            </a></li>
+                        <li><hr class="dropdown-divider"></li>
+
+                        <% const facilitiesNav = [
+                            { name: 'Bogdánfy u. 10./A', slug: 'bogdanfy-a', short: 'A' },
+                            { name: 'Bogdánfy u. 10./B', slug: 'bogdanfy-b', short: 'B' },
+                            { name: 'Mérnök utca', slug: 'mernok-utca', short: 'M' },
+                            { name: 'Tüskecsarnok', slug: 'tuskecsarnok', short: 'T' },
+                            { name: 'Vízisport telep', slug: 'vizisporttelep', short: 'V' }
+                        ]; %>
+
+                        <% facilitiesNav.forEach(facility => { %>
+                            <li class="dropdown-submenu">
+                                <%# A szülő link is megkaphatja az active osztályt, ha valamelyik gyereke aktív %>
+                                <a class="dropdown-item dropdown-toggle <%= (typeof request !== 'undefined' && request.originalUrl && request.originalUrl.includes(`/sporttelep/${facility.slug}`)) ? 'active' : '' %>" 
+                                   href="/sporttelep/<%= facility.slug %>">
+                                    <%= facility.name %>
+                                </a>
+                                <ul class="dropdown-menu"> <%# 2. szint %>
+                                    <li><a class="dropdown-item <%= (typeof request !== 'undefined' && request.originalUrl && request.originalUrl === `/sporttelep/${facility.slug}/arak`) ? 'active' : '' %>" 
+                                           href="/sporttelep/<%= facility.slug %>/arak">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Prices (<%= facility.short %>)
+                                        <% } else { %>
+                                            Árak (<%= facility.short %>)
+                                        <% } %>
+                                    </a></li>
+                                    <li><a class="dropdown-item <%= (typeof request !== 'undefined' && request.originalUrl && request.originalUrl === `/sporttelep/${facility.slug}/palyak`) ? 'active' : '' %>" 
+                                           href="/sporttelep/<%= facility.slug %>/palyak">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Courts (<%= facility.short %>)
+                                        <% } else { %>
+                                            Pályák (<%= facility.short %>)
+                                        <% } %>
+                                    </a></li>
+                                </ul>
+                            </li>
+                        <% }); %>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link <%= current === 'galeria' ? 'active' : '' %>" 
+                       aria-current="<%= current === 'galeria' ? 'page' : false %>" 
+                       href="/galeria">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Gallery
+                        <% } else { %>
+                            Galéria
+                        <% } %>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= current === 'rolunk' ? 'active' : '' %>" 
+                       aria-current="<%= current === 'rolunk' ? 'page' : false %>" 
+                       href="/rolunk">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            About Us
+                        <% } else { %>
+                            Rólunk
+                        <% } %>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= current === 'partnereink' ? 'active' : '' %>" 
+                       aria-current="<%= current === 'partnereink' ? 'page' : false %>" 
+                       href="/partnereink">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Our Partners
+                        <% } else { %>
+                            Partnereink
+                        <% } %>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= current === 'kapcsolat' ? 'active' : '' %>" 
+                       aria-current="<%= current === 'kapcsolat' ? 'page' : false %>" 
+                       href="/kapcsolat">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Contact
+                        <% } else { %>
+                            Kapcsolat
+                        <% } %>
+                    </a>
+                </li>
+                
+                <%# Profil link, ha be van jelentkezve (csak mobilon jelenik meg a főmenüben, ha a top_bar-ban is van) %>
+                <% if (typeof loggedIn !== 'undefined' && loggedIn) { %>
+                    <li class="nav-item d-lg-none"> 
+                        <a class="nav-link <%= current === 'profil' ? 'active' : '' %>" 
+                           aria-current="<%= current === 'profil' ? 'page' : false %>" 
+                           href="/profil">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                My Profile
+                            <% } else { %>
+                                Profilom
+                            <% } %>
+                        </a>
+                    </li>
+                <% } %>
+            </ul>
+            
+            <%# Jobb oldali elemek (pl. kereső, bejelentkezés) ide jöhetnének, ha nem a _top_bar-ban vannak %>
+            <%# Pl. a _top_bar.ejs-ben lévő user-actions div tartalma ide is másolható, ha a navban akarod látni %>
+
+        </div> <%# navbar-collapse vége %>
+    </div> <%# container vége %>
+</nav>

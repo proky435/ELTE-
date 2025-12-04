@@ -1,0 +1,393 @@
+<%- include('../partials/manager/header', { title: title }) %>
+
+<div class="d-flex">
+    <%- include('../partials/manager/_sidebar', {user: user, csrfToken: csrfToken, current: current }) %>
+
+    <main class="main-content flex-grow-1 p-4">
+        <div class="container-fluid">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/manager"><i class="fas fa-home"></i> Vezérlőpult</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Számlák</li>
+                </ol>
+            </nav>
+
+            <!-- Oldal Fejléc -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-file-invoice-dollar me-2"></i><%= title %></h1>
+                    <p class="text-muted mb-0">Létesítményeinek számlái és pénzügyi áttekintés</p>
+                </div>
+                <a href="/manager/szamlak/add" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Új Számla
+                </a>
+            </div>
+
+            <!-- Szűrők -->
+            <div class="modern-card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="statusFilter" class="form-label">Státusz szűrő</label>
+                            <select class="form-select" id="statusFilter">
+                                <option value="">Összes státusz</option>
+                                <option value="draft">Piszkozat</option>
+                                <option value="sent">Elküldve</option>
+                                <option value="paid">Fizetve</option>
+                                <option value="overdue">Lejárt</option>
+                                <option value="cancelled">Sztornó</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="dateFrom" class="form-label">Dátum-tól</label>
+                            <input type="date" class="form-control" id="dateFrom">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="dateTo" class="form-label">Dátum-ig</label>
+                            <input type="date" class="form-control" id="dateTo">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="searchInput" class="form-label">Keresés</label>
+                            <input type="text" class="form-control" id="searchInput" placeholder="Számlaszám vagy ügyfél...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Számlák Táblázat -->
+            <div class="modern-card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 fw-bold text-primary"><i class="fas fa-list me-2"></i>Kiállított Számlák</h6>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="exportToCSV()">
+                            <i class="fas fa-download me-1"></i>Export CSV
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="refreshTable()">
+                            <i class="fas fa-sync-alt me-1"></i>Frissítés
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="invoicesTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="sortable" data-sort="invoice_number">
+                                        <i class="fas fa-hashtag me-1"></i>Számlaszám
+                                        <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="sortable" data-sort="user_fullname">
+                                        <i class="fas fa-user me-1"></i>Ügyfél
+                                        <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="sortable" data-sort="issue_date">
+                                        <i class="fas fa-calendar me-1"></i>Kiállítás
+                                        <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="sortable" data-sort="due_date">
+                                        <i class="fas fa-clock me-1"></i>Határidő
+                                        <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="sortable" data-sort="total_amount">
+                                        <i class="fas fa-money-bill-wave me-1"></i>Összeg
+                                        <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="sortable" data-sort="status">
+                                        <i class="fas fa-flag me-1"></i>Státusz
+                                        <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th class="text-center">
+                                        <i class="fas fa-cogs me-1"></i>Műveletek
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (invoices && invoices.length > 0) { %>
+                                    <% invoices.forEach(invoice => { %>
+                                        <tr class="invoice-row" data-status="<%= invoice.status %>" data-date="<%= invoice.issue_date %>" data-customer="<%= (invoice.user_fullname || '').toLowerCase() %>" data-number="<%= (invoice.invoice_number || '').toLowerCase() %>">
+                                            <td>
+                                                <strong class="text-primary"><%= invoice.invoice_number %></strong>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-sm bg-light rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                        <i class="fas fa-user text-muted"></i>
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-medium"><%= invoice.user_fullname || 'Ismeretlen ügyfél' %></div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="text-muted">
+                                                    <i class="fas fa-calendar-alt me-1"></i>
+                                                    <%= new Date(invoice.issue_date).toLocaleDateString('hu-HU') %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% 
+                                                    const dueDate = new Date(invoice.due_date);
+                                                    const today = new Date();
+                                                    const isOverdue = dueDate < today && invoice.status !== 'paid';
+                                                %>
+                                                <span class="<%= isOverdue ? 'text-danger fw-bold' : 'text-muted' %>">
+                                                    <i class="fas fa-clock me-1"></i>
+                                                    <%= dueDate.toLocaleDateString('hu-HU') %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="fw-bold text-success">
+                                                    <%= parseFloat(invoice.total_amount).toLocaleString('hu-HU', { style: 'currency', currency: 'HUF', minimumFractionDigits: 0 }) %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% 
+                                                    let statusClass = '';
+                                                    let statusText = '';
+                                                    let statusIcon = '';
+                                                    switch(invoice.status) {
+                                                        case 'paid': 
+                                                            statusClass = 'badge bg-success'; 
+                                                            statusText = 'Fizetve'; 
+                                                            statusIcon = 'fas fa-check-circle';
+                                                            break;
+                                                        case 'sent': 
+                                                            statusClass = 'badge bg-info'; 
+                                                            statusText = 'Elküldve'; 
+                                                            statusIcon = 'fas fa-paper-plane';
+                                                            break;
+                                                        case 'overdue': 
+                                                            statusClass = 'badge bg-danger'; 
+                                                            statusText = 'Lejárt'; 
+                                                            statusIcon = 'fas fa-exclamation-triangle';
+                                                            break;
+                                                        case 'cancelled': 
+                                                            statusClass = 'badge bg-secondary'; 
+                                                            statusText = 'Sztornó'; 
+                                                            statusIcon = 'fas fa-ban';
+                                                            break;
+                                                        default: 
+                                                            statusClass = 'badge bg-warning text-dark'; 
+                                                            statusText = 'Piszkozat';
+                                                            statusIcon = 'fas fa-edit';
+                                                    }
+                                                %>
+                                                <span class="<%= statusClass %>">
+                                                    <i class="<%= statusIcon %> me-1"></i><%= statusText %>
+                                                </span>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="btn-group" role="group">
+                                                    <a href="/manager/szamlak/<%= invoice.id %>" class="btn btn-sm btn-outline-primary me-1">
+                                                        <i class="fas fa-eye"></i> Megtekintés
+                                                    </a>
+                                                    <a href="/manager/szamlak/edit/<%= invoice.id %>" class="btn btn-sm btn-outline-warning me-1">
+                                                        <i class="fas fa-edit"></i> Szerkesztés
+                                                    </a>
+                                                    <a href="/manager/szamlak/<%= invoice.id %>/pdf" class="btn btn-outline-danger btn-sm" title="PDF Letöltése">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </a>
+                                                    <% if (invoice.status === 'draft') { %>
+                                                    <a href="/manager/szamlak/edit/<%= invoice.id %>" class="btn btn-outline-secondary btn-sm" title="Szerkesztés">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr id="no-invoices-row">
+                                        <td colspan="7" class="text-center p-5">
+                                            <div class="empty-state">
+                                                <i class="fas fa-file-invoice fa-3x text-muted mb-3"></i>
+                                                <h5 class="text-muted">Nincsenek számlák</h5>
+                                                <p class="text-muted mb-3">Jelenleg nincsenek kiállított számlák a kezelésedben lévő létesítményekben.</p>
+                                                <a href="/manager/szamlak/add" class="btn btn-primary">
+                                                    <i class="fas fa-plus me-2"></i>Első számla létrehozása
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% } %>
+                                <tr id="no-results-row" style="display: none;">
+                                    <td colspan="7" class="text-center p-5">
+                                        <div class="empty-state">
+                                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                                            <h5 class="text-muted">Nincs találat</h5>
+                                            <p class="text-muted mb-3">A megadott szűrési feltételeknek megfelelő számla nem található.</p>
+                                            <button class="btn btn-outline-secondary" onclick="clearFilters()">
+                                                <i class="fas fa-times me-2"></i>Szűrők törlése
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const statusFilter = document.getElementById('statusFilter');
+    const dateFrom = document.getElementById('dateFrom');
+    const dateTo = document.getElementById('dateTo');
+    const searchInput = document.getElementById('searchInput');
+    const invoiceRows = document.querySelectorAll('.invoice-row');
+    const noResultsRow = document.getElementById('no-results-row');
+    const noInvoicesRow = document.getElementById('no-invoices-row');
+
+    // Szűrési logika
+    function filterInvoices() {
+        let visibleCount = 0;
+        const searchTerm = searchInput.value.toLowerCase();
+        const statusValue = statusFilter.value;
+        const fromDate = dateFrom.value ? new Date(dateFrom.value) : null;
+        const toDate = dateTo.value ? new Date(dateTo.value) : null;
+
+        invoiceRows.forEach(row => {
+            let visible = true;
+
+            // Státusz szűrés
+            if (statusValue && row.dataset.status !== statusValue) {
+                visible = false;
+            }
+
+            // Dátum szűrés
+            if (fromDate || toDate) {
+                const rowDate = new Date(row.dataset.date);
+                if (fromDate && rowDate < fromDate) visible = false;
+                if (toDate && rowDate > toDate) visible = false;
+            }
+
+            // Szöveges keresés
+            if (searchTerm && 
+                !row.dataset.customer.includes(searchTerm) && 
+                !row.dataset.number.includes(searchTerm)) {
+                visible = false;
+            }
+
+            row.style.display = visible ? '' : 'none';
+            if (visible) visibleCount++;
+        });
+
+        // Üres állapot kezelése
+        if (noInvoicesRow) noInvoicesRow.style.display = 'none';
+        noResultsRow.style.display = (visibleCount === 0 && invoiceRows.length > 0) ? '' : 'none';
+    }
+
+    // Event listenerek
+    statusFilter.addEventListener('change', filterInvoices);
+    dateFrom.addEventListener('change', filterInvoices);
+    dateTo.addEventListener('change', filterInvoices);
+    searchInput.addEventListener('input', filterInvoices);
+
+    // Rendezés
+    document.querySelectorAll('.sortable').forEach(header => {
+        header.addEventListener('click', function() {
+            const sortKey = this.dataset.sort;
+            sortTable(sortKey);
+        });
+    });
+
+    let currentSort = { key: null, direction: 'asc' };
+
+    function sortTable(key) {
+        const direction = (currentSort.key === key && currentSort.direction === 'asc') ? 'desc' : 'asc';
+        currentSort = { key, direction };
+
+        const tbody = document.querySelector('#invoicesTable tbody');
+        const rows = Array.from(tbody.querySelectorAll('.invoice-row'));
+
+        rows.sort((a, b) => {
+            let aVal, bVal;
+            
+            switch(key) {
+                case 'total_amount':
+                    aVal = parseFloat(a.querySelector('td:nth-child(5) .fw-bold').textContent.replace(/[^0-9.-]/g, ''));
+                    bVal = parseFloat(b.querySelector('td:nth-child(5) .fw-bold').textContent.replace(/[^0-9.-]/g, ''));
+                    break;
+                case 'issue_date':
+                case 'due_date':
+                    aVal = new Date(a.dataset.date);
+                    bVal = new Date(b.dataset.date);
+                    break;
+                default:
+                    aVal = a.dataset[key] || a.querySelector('td').textContent;
+                    bVal = b.dataset[key] || b.querySelector('td').textContent;
+            }
+
+            if (direction === 'asc') {
+                return aVal > bVal ? 1 : -1;
+            } else {
+                return aVal < bVal ? 1 : -1;
+            }
+        });
+
+        // Rendezett sorok visszahelyezése
+        rows.forEach(row => tbody.appendChild(row));
+        
+        // Rendezési ikonok frissítése
+        document.querySelectorAll('.sortable i.fa-sort, .sortable i.fa-sort-up, .sortable i.fa-sort-down')
+            .forEach(icon => {
+                icon.className = 'fas fa-sort ms-1';
+            });
+        
+        const activeIcon = document.querySelector(`[data-sort="${key}"] i.fa-sort`);
+        if (activeIcon) {
+            activeIcon.className = `fas fa-sort-${direction === 'asc' ? 'up' : 'down'} ms-1`;
+        }
+    }
+});
+
+// Globális függvények
+function clearFilters() {
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('dateFrom').value = '';
+    document.getElementById('dateTo').value = '';
+    document.getElementById('searchInput').value = '';
+    
+    document.querySelectorAll('.invoice-row').forEach(row => {
+        row.style.display = '';
+    });
+    document.getElementById('no-results-row').style.display = 'none';
+}
+
+function refreshTable() {
+    window.location.reload();
+}
+
+function exportToCSV() {
+    const rows = [];
+    const headers = ['Számlaszám', 'Ügyfél', 'Kiállítás', 'Határidő', 'Összeg', 'Státusz'];
+    rows.push(headers);
+    
+    document.querySelectorAll('.invoice-row:not([style*="display: none"])').forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const rowData = [
+            cells[0].textContent.trim(),
+            cells[1].textContent.trim(),
+            cells[2].textContent.trim(),
+            cells[3].textContent.trim(),
+            cells[4].textContent.trim(),
+            cells[5].textContent.trim()
+        ];
+        rows.push(rowData);
+    });
+    
+    const csvContent = rows.map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `szamlak_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+}
+</script>
+
+<%- include('../partials/manager/footer') %>

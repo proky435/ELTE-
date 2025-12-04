@@ -1,0 +1,300 @@
+<%# publicHU/html/partials/admin/_admin_header.ejs %>
+<header class="admin-main-header py-3 shadow-lg">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center admin-header-content">
+        
+        <div class="admin-header-title">
+            <a href="/admin" class="text-decoration-none d-flex align-items-center">
+                <div class="admin-logo-wrapper me-3">
+                    <i class="fas fa-shield-alt admin-logo-icon"></i>
+                </div>
+                <div class="admin-title-text">
+                    <h4 class="mb-0 admin-title">ELTE Sport Admin</h4>
+                    <small class="admin-subtitle">Rendszerkezelő Felület</small>
+                </div>
+            </a>
+        </div>
+        
+        <div class="d-flex align-items-center admin-controls">
+            <!-- Téma váltó gomb -->
+            <div class="me-3">
+                <button class="btn btn-outline-light btn-sm theme-toggle-btn rounded-pill px-3" type="button" title="Téma Váltása">
+                    <i class="fas fa-sun me-1" id="themeSwitcherIcon"></i>
+                    <span class="d-none d-lg-inline">Téma</span>
+                </button>
+            </div>
+            
+            <!-- Felhasználó információ -->
+            <div class="admin-user-info d-flex align-items-center">
+                <% if (typeof username !== 'undefined' && username) { %>
+                    <!-- Profil Dropdown -->
+                    <div class="dropdown">
+                        <a href="#" class="user-dropdown-toggle d-flex align-items-center text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="user-avatar me-2">
+                                <i class="fas fa-user-circle user-avatar-icon"></i>
+                            </div>
+                            <div class="user-details me-2">
+                                <div class="welcome-msg">Üdvözöljük!</div>
+                                <div class="username-display"><strong><%= username %></strong></div>
+                            </div>
+                            <div class="dropdown-arrow">
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg">
+                            <li><a class="dropdown-item" href="/profil"><i class="fas fa-user me-2"></i>Profilom</a></li>
+                            <li><a class="dropdown-item" href="/"><i class="fas fa-home me-2"></i>Főoldal</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="/kijelentkezes" method="POST" id="logoutFormHeader" style="display: inline;">
+                                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                </form>
+                                <a class="dropdown-item text-danger" href="#" id="logoutButtonHeader">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Kijelentkezés
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                <% } else { %>
+                    <div class="user-details">
+                        <div class="welcome-msg">Admin Felület</div>
+                        <small class="text-muted">Bejelentkezés szükséges</small>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+    </div>
+</header>
+
+<style>
+.admin-main-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-bottom: 3px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.admin-logo-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.admin-logo-icon {
+    font-size: 1.5rem;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.admin-title {
+    color: #fff;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    font-size: 1.4rem;
+}
+
+.admin-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.admin-controls .theme-toggle-btn {
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.admin-controls .theme-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-1px);
+}
+
+.user-avatar-icon {
+    font-size: 2rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.welcome-msg {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.username-display {
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    line-height: 1.2;
+}
+
+.admin-controls .btn-outline-danger {
+    border-color: rgba(220, 53, 69, 0.6);
+    color: #fff;
+    background: rgba(220, 53, 69, 0.1);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.admin-controls .btn-outline-danger:hover {
+    background: rgba(220, 53, 69, 0.8);
+    border-color: #dc3545;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+/* Dark mode támogatás */
+[data-bs-theme="dark"] .admin-main-header {
+    background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+}
+
+[data-bs-theme="dark"] .admin-logo-wrapper {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+@media (max-width: 768px) {
+    .admin-header-content {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .admin-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .admin-title {
+        font-size: 1.2rem;
+    }
+    
+    .admin-logo-wrapper {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .admin-logo-icon {
+        font-size: 1.2rem;
+    }
+}
+/* Header Dropdown Styles */
+.user-dropdown-toggle {
+    color: #fff !important;
+    transition: all 0.3s ease;
+    padding: 0.5rem;
+    border-radius: 8px;
+}
+
+.user-dropdown-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff !important;
+}
+
+.dropdown-arrow {
+    transition: transform 0.3s ease;
+    margin-left: 0.5rem;
+}
+
+.user-dropdown-toggle[aria-expanded="true"] .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+    background: #fff;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    margin-top: 0.25rem;
+    min-width: 160px;
+    max-width: 180px;
+    z-index: 999999 !important;
+    position: absolute !important;
+    top: calc(100% + 5px) !important;
+    right: 0 !important;
+    left: auto !important;
+    transform: none !important;
+    inset: auto 0px auto auto !important;
+}
+
+/* Dark mode support for dropdown */
+[data-bs-theme="dark"] .dropdown-menu,
+.dark-mode .dropdown-menu {
+    background: #2c3e50 !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dropdown-item {
+    padding: 0.5rem 0.75rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border-radius: 6px;
+    margin: 0.15rem 0.3rem;
+    font-size: 0.9rem;
+}
+
+.dropdown-item:hover {
+    background: #f8f9fa;
+    transform: translateX(5px);
+}
+
+.dropdown-item.text-danger:hover {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+/* Dark mode dropdown items */
+[data-bs-theme="dark"] .dropdown-item,
+.dark-mode .dropdown-item {
+    color: #fff !important;
+}
+
+[data-bs-theme="dark"] .dropdown-item:hover,
+.dark-mode .dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #fff !important;
+}
+
+[data-bs-theme="dark"] .dropdown-item.text-danger,
+.dark-mode .dropdown-item.text-danger {
+    color: #ff6b6b !important;
+}
+
+[data-bs-theme="dark"] .dropdown-item.text-danger:hover,
+.dark-mode .dropdown-item.text-danger:hover {
+    background: rgba(255, 107, 107, 0.2) !important;
+    color: #ff6b6b !important;
+}
+
+/* Header dropdown container fix */
+.admin-user-info .dropdown {
+    position: relative;
+}
+
+</style>
+
+<!-- Bootstrap dropdown should work automatically with data-bs-toggle -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const logoutButton = document.getElementById('logoutButtonHeader');
+    if (logoutButton) {
+        logoutButton.addEventListener('click', function(event) {
+            event.preventDefault();
+            document.getElementById('logoutFormHeader').submit();
+        });
+    }
+});
+</script>

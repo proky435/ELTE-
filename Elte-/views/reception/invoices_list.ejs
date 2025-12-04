@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Számlák - Recepció - ELTE Sport</title>
+    <link href="/css/admin-modern.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <%- include('../partials/admin/_admin_nav') %>
+    
+    <div class="admin-content">
+        <div class="content-header">
+            <div class="header-left">
+                <h1><i class="fas fa-file-invoice-dollar"></i> Számlák kezelése</h1>
+                <p class="subtitle">Helyszíni számlák megtekintése és létrehozása</p>
+            </div>
+            <div class="header-actions">
+                <a href="/reception/invoices/create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Új számla létrehozása
+                </a>
+                <a href="/reception/dashboard" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Vissza
+                </a>
+            </div>
+        </div>
+
+        <% if (typeof error_msg !== 'undefined' && error_msg) { %>
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                <%= error_msg %>
+            </div>
+        <% } %>
+
+        <% if (typeof success_msg !== 'undefined' && success_msg) { %>
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <%= success_msg %>
+            </div>
+        <% } %>
+
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-list"></i> Számlák listája</h3>
+            </div>
+            <div class="card-body">
+                <% if (invoices && invoices.length > 0) { %>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Számla szám</th>
+                                    <th>Dátum</th>
+                                    <th>Ügyfél</th>
+                                    <th>Létesítmény</th>
+                                    <th>Összeg</th>
+                                    <th>Státusz</th>
+                                    <th>Létrehozta</th>
+                                    <th>Műveletek</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% invoices.forEach(invoice => { %>
+                                    <tr>
+                                        <td><strong><%= invoice.invoice_number %></strong></td>
+                                        <td><%= new Date(invoice.issue_date).toLocaleDateString('hu-HU') %></td>
+                                        <td>
+                                            <%= invoice.customer_name || 'N/A' %>
+                                            <% if (invoice.customer_email) { %>
+                                                <br><small class="text-muted"><%= invoice.customer_email %></small>
+                                            <% } %>
+                                        </td>
+                                        <td><%= invoice.facility_name || 'N/A' %></td>
+                                        <td><strong><%= (invoice.total_amount || 0).toLocaleString('hu-HU') %> Ft</strong></td>
+                                        <td>
+                                            <% if (invoice.status === 'paid') { %>
+                                                <span class="badge bg-success">Fizetve</span>
+                                            <% } else if (invoice.status === 'pending') { %>
+                                                <span class="badge bg-warning">Függőben</span>
+                                            <% } else if (invoice.status === 'overdue') { %>
+                                                <span class="badge bg-danger">Lejárt</span>
+                                            <% } else { %>
+                                                <span class="badge bg-secondary"><%= invoice.status %></span>
+                                            <% } %>
+                                        </td>
+                                        <td><%= invoice.created_by_name || 'N/A' %></td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="/reception/invoices/details/<%= invoice.id %>" class="btn btn-sm btn-outline-primary" title="Részletek">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="/admin/invoices/download/<%= invoice.id %>" class="btn btn-sm btn-outline-success" title="PDF letöltés">
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } else { %>
+                    <div class="empty-state">
+                        <i class="fas fa-file-invoice fa-3x text-muted mb-3"></i>
+                        <h4>Nincs számla</h4>
+                        <p class="text-muted">Még nem lett számla létrehozva.</p>
+                        <a href="/reception/invoices/create" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Első számla létrehozása
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

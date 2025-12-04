@@ -1,0 +1,464 @@
+<%# Developer Dashboard - Fejlesztői vezérlőpult %>
+<%- include('../partials/developer/header', { title: title }) %>
+<%- include('../partials/developer/_sidebar', { user: user, csrfToken: csrfToken, current: current }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid fade-in">
+            <!-- Welcome Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h1 class="h3 mb-2">
+                                <i class="bi bi-speedometer2 text-primary me-2"></i>
+                                Fejlesztői Vezérlőpult
+                            </h1>
+                            <p class="text-muted mb-0">Rendszerállapot, teljesítménymetrikák és fejlesztői eszközök</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Stats Cards -->
+            <div class="row g-4 mb-4">
+                <!-- Server Uptime -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stats-card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-server fs-1 mb-3 opacity-75"></i>
+                            <div class="stats-number" id="serverUptime" data-uptime="<%= systemStats.server.uptime %>">
+                                Betöltés...
+                            </div>
+                            <div class="small opacity-75">Szerver Üzemidő</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Memory Usage -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stats-card h-100" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                        <div class="card-body text-center">
+                            <i class="bi bi-memory fs-1 mb-3 opacity-75"></i>
+                            <div class="stats-number" id="memoryUsage" 
+                                 data-used="<%= systemStats.server.totalMemory - systemStats.server.freeMemory %>" 
+                                 data-total="<%= systemStats.server.totalMemory %>">
+                                Betöltés...
+                            </div>
+                            <div class="small opacity-75">Memória Használat</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Size -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stats-card h-100" style="background: linear-gradient(135deg, #ffc107, #fd7e14);">
+                        <div class="card-body text-center">
+                            <i class="bi bi-database fs-1 mb-3 opacity-75"></i>
+                            <div class="stats-number"><%= databaseStats.sizeInMB %> MB</div>
+                            <div class="small opacity-75">Adatbázis Méret</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Users -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stats-card h-100" style="background: linear-gradient(135deg, #dc3545, #e83e8c);">
+                        <div class="card-body text-center">
+                            <i class="bi bi-people fs-1 mb-3 opacity-75"></i>
+                            <div class="stats-number"><%= applicationStats.userCount %></div>
+                            <div class="small opacity-75">Regisztrált Felhasználók</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Information Row -->
+            <div class="row g-4 mb-4">
+                <!-- Server Information -->
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-server me-2"></i>
+                                Szerver Információk
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="system-metric">
+                                <span class="metric-label">Node.js Verzió:</span>
+                                <span class="metric-value"><%= systemStats.server.nodeVersion %></span>
+                            </div>
+                            <div class="system-metric">
+                                <span class="metric-label">Platform:</span>
+                                <span class="metric-value"><%= systemStats.server.platform %> (<%= systemStats.server.arch %>)</span>
+                            </div>
+                            <div class="system-metric">
+                                <span class="metric-label">CPU Magok:</span>
+                                <span class="metric-value"><%= systemStats.server.cpuCount %></span>
+                            </div>
+                            <div class="system-metric">
+                                <span class="metric-label">Összes Memória:</span>
+                                <span class="metric-value" id="totalMemoryValue" data-bytes="<%= systemStats.server.totalMemory %>">
+                                    Betöltés...
+                                </span>
+                            </div>
+                            <div class="system-metric">
+                                <span class="metric-label">Szabad Memória:</span>
+                                <span class="metric-value" id="freeMemoryValue" data-bytes="<%= systemStats.server.freeMemory %>">
+                                    Betöltés...
+                                </span>
+                            </div>
+                            <div class="system-metric">
+                                <span class="metric-label">Process ID:</span>
+                                <span class="metric-value"><%= systemStats.process.pid %></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Information -->
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-database me-2"></i>
+                                Adatbázis Információk
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="system-metric">
+                                <span class="metric-label">Táblák Száma:</span>
+                                <span class="metric-value"><%= databaseStats.tableCount %></span>
+                            </div>
+                            <div class="system-metric">
+                                <span class="metric-label">Adatbázis Méret:</span>
+                                <span class="metric-value"><%= databaseStats.sizeInMB %> MB</span>
+                            </div>
+                            <div class="system-metric">
+                                <span class="metric-label">Aktív Kapcsolatok:</span>
+                                <span class="metric-value"><%= databaseStats.activeConnections %></span>
+                            </div>
+                            <div class="system-metric">
+                                <span class="metric-label">Felhasználók:</span>
+                                <span class="metric-value"><%= applicationStats.userCount %></span>
+                            </div>
+                            <div class="system-metric">
+                                <span class="metric-label">Foglalások:</span>
+                                <span class="metric-value"><%= applicationStats.bookingCount %></span>
+                            </div>
+                            <div class="system-metric">
+                                <span class="metric-label">Létesítmények:</span>
+                                <span class="metric-value"><%= applicationStats.facilityCount %></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Memory Usage Chart -->
+            <div class="row g-4 mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-graph-up me-2"></i>
+                                Memória Használat (Real-time)
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="memoryChart" height="100"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row g-4 mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-lightning me-2"></i>
+                                Gyors Műveletek
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6 col-lg-3">
+                                    <a href="/developer/api-tester" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                        <i class="bi bi-api fs-2 mb-2"></i>
+                                        <span>API Tesztelő</span>
+                                    </a>
+                                </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <a href="/developer/logs" class="btn btn-outline-success w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                        <i class="bi bi-file-text fs-2 mb-2"></i>
+                                        <span>Log Nézegető</span>
+                                    </a>
+                                </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <a href="/developer/config" class="btn btn-outline-warning w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                        <i class="bi bi-gear fs-2 mb-2"></i>
+                                        <span>Konfiguráció</span>
+                                    </a>
+                                </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <a href="/developer/scheduler" class="btn btn-outline-info w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3">
+                                        <i class="bi bi-clock fs-2 mb-2"></i>
+                                        <span>Ütemező</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auto Refresh Controls -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">Automatikus Frissítés</h6>
+                                    <small class="text-muted">A dashboard automatikusan frissül 30 másodpercenként</small>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="autoRefreshToggle" checked>
+                                    <label class="form-check-label" for="autoRefreshToggle">
+                                        Engedélyezve
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+// Utility functions
+function formatUptime(seconds) {
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    
+    if (days > 0) {
+        return `${days}n ${hours}ó ${minutes}p`;
+    } else if (hours > 0) {
+        return `${hours}ó ${minutes}p`;
+    } else {
+        return `${minutes}p`;
+    }
+}
+
+function formatBytes(bytes) {
+    if (bytes === 0) return '0 B';
+    
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function showSpinner(message = 'Betöltés...') {
+    const spinner = document.createElement('div');
+    spinner.id = 'loadingSpinner';
+    spinner.className = 'position-fixed top-50 start-50 translate-middle';
+    spinner.style.zIndex = '9999';
+    spinner.innerHTML = `
+        <div class="d-flex flex-column align-items-center">
+            <div class="spinner-border text-primary mb-2" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <div class="text-muted">${message}</div>
+        </div>
+    `;
+    document.body.appendChild(spinner);
+}
+
+function hideSpinner() {
+    const spinner = document.getElementById('loadingSpinner');
+    if (spinner) {
+        spinner.remove();
+    }
+}
+
+function showToast(message, type = 'info') {
+    const toastContainer = document.querySelector('.toast-container') || createToastContainer();
+    
+    const toastId = 'toast-' + Date.now();
+    const bgClass = {
+        'success': 'bg-success',
+        'error': 'bg-danger',
+        'warning': 'bg-warning',
+        'info': 'bg-info'
+    }[type] || 'bg-info';
+    
+    const toastHtml = `
+        <div id="${toastId}" class="toast align-items-center text-white ${bgClass} border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">${message}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    `;
+    
+    toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+    
+    const toastElement = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
+    toast.show();
+    
+    toastElement.addEventListener('hidden.bs.toast', function() {
+        toastElement.remove();
+    });
+}
+
+function createToastContainer() {
+    const container = document.createElement('div');
+    container.className = 'toast-container position-fixed top-0 end-0 p-3';
+    container.style.zIndex = '1055';
+    document.body.appendChild(container);
+    return container;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize data attributes
+    const uptimeElement = document.getElementById('serverUptime');
+    if (uptimeElement) {
+        const uptime = parseInt(uptimeElement.getAttribute('data-uptime'));
+        uptimeElement.textContent = formatUptime(uptime);
+    }
+    
+    const memoryElement = document.getElementById('memoryUsage');
+    if (memoryElement) {
+        const used = parseInt(memoryElement.getAttribute('data-used'));
+        const total = parseInt(memoryElement.getAttribute('data-total'));
+        const percentage = Math.round((used / total) * 100);
+        memoryElement.textContent = percentage + '%';
+    }
+    
+    // Initialize memory values
+    const totalMemoryElement = document.getElementById('totalMemoryValue');
+    if (totalMemoryElement) {
+        const bytes = parseInt(totalMemoryElement.getAttribute('data-bytes'));
+        totalMemoryElement.textContent = formatBytes(bytes);
+    }
+    
+    const freeMemoryElement = document.getElementById('freeMemoryValue');
+    if (freeMemoryElement) {
+        const bytes = parseInt(freeMemoryElement.getAttribute('data-bytes'));
+        freeMemoryElement.textContent = formatBytes(bytes);
+    }
+    // Memory usage chart
+    const ctx = document.getElementById('memoryChart').getContext('2d');
+    const memoryChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Használt Memória (%)',
+                data: [],
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    // Server data for client-side JavaScript
+    const serverData = {
+        systemStats: <%- JSON.stringify(systemStats) %>,
+        databaseStats: <%- JSON.stringify(databaseStats) %>,
+        applicationStats: <%- JSON.stringify(applicationStats) %>
+    };
+
+    // Update memory chart
+    function updateMemoryChart() {
+        const now = new Date().toLocaleTimeString('hu-HU');
+        const used = serverData.systemStats.server.totalMemory - serverData.systemStats.server.freeMemory;
+        const total = serverData.systemStats.server.totalMemory;
+        const percentage = Math.round((used / total) * 100);
+
+        memoryChart.data.labels.push(now);
+        memoryChart.data.datasets[0].data.push(percentage);
+
+        // Keep only last 20 data points
+        if (memoryChart.data.labels.length > 20) {
+            memoryChart.data.labels.shift();
+            memoryChart.data.datasets[0].data.shift();
+        }
+
+        memoryChart.update('none');
+    }
+
+    // Auto refresh functionality
+    const autoRefreshToggle = document.getElementById('autoRefreshToggle');
+    let refreshInterval;
+
+    function startAutoRefresh() {
+        refreshInterval = setInterval(() => {
+            updateMemoryChart();
+            // Itt lehetne frissíteni a többi metrikát is AJAX-szal
+        }, 30000);
+    }
+
+    function stopAutoRefresh() {
+        if (refreshInterval) {
+            clearInterval(refreshInterval);
+        }
+    }
+
+    autoRefreshToggle.addEventListener('change', function() {
+        if (this.checked) {
+            startAutoRefresh();
+            showToast('Automatikus frissítés bekapcsolva', 'success');
+        } else {
+            stopAutoRefresh();
+            showToast('Automatikus frissítés kikapcsolva', 'info');
+        }
+    });
+
+    // Start auto refresh by default
+    startAutoRefresh();
+
+    // Initial chart update
+    updateMemoryChart();
+
+    // Resume auto refresh function for visibility API
+    window.resumeAutoRefresh = function() {
+        if (autoRefreshToggle.checked) {
+            startAutoRefresh();
+        }
+    };
+});
+</script>
+
+<%- include('../partials/developer/footer') %>

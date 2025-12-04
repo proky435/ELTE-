@@ -1,0 +1,303 @@
+<%# publicHU/html/main/impresszum.ejs %>
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof isEnglish !== 'undefined' && isEnglish ? 'Imprint' : 'Impresszum', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'impresszum', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+    <section class="hero-section hero-section-modern" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url('/images/facilities/facility-placeholder.png'); background-size: cover; background-position: center; background-attachment: fixed;">
+        <div class="hero-content container text-center">
+            <div class="hero-badge mb-3">
+                <span class="badge bg-dark-subtle text-body px-3 py-2 rounded-pill">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Legal Information
+                    <% } else { %>
+                        Jogi Információk
+                    <% } %>
+                </span>
+            </div>
+            <h1 class="display-2 fw-bold mb-4 text-white hero-title">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Imprint
+                <% } else { %>
+                    Impresszum
+                <% } %>
+            </h1>
+            <p class="lead mb-4 text-white-75 hero-subtitle">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Complete service provider information and legal details
+                <% } else { %>
+                    Teljes szolgáltatói információk és jogi adatok
+                <% } %>
+            </p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center bg-transparent">
+                    <li class="breadcrumb-item">
+                        <a href="/" class="text-white-75">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Home
+                            <% } else { %>
+                                Kezdőlap
+                            <% } %>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Imprint
+                        <% } else { %>
+                            Impresszum
+                        <% } %>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <main class="content-area container py-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="card-title mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Service Provider Information
+                            <% } else { %>
+                                A Szolgáltató Adatai
+                            <% } %>
+                        </h2>
+                        <div class="card bg-body-secondary mb-4">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Company Name:
+                                            <% } else { %>
+                                                A szolgáltató neve:
+                                            <% } %>
+                                        </strong><br>ELTE SPORT Sportszolgáltató Kft.</p>
+                                        
+                                        <p><strong>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Headquarters:
+                                            <% } else { %>
+                                                A szolgáltató székhelye:
+                                            <% } %>
+                                        </strong><br>1117 Budapest, Magyar Tudósok körút 7</p>
+                                        
+                                        <p><strong>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Postal Address:
+                                            <% } else { %>
+                                                Postacím:
+                                            <% } %>
+                                        </strong><br>1117 Budapest, Bogdánfy út 10.</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Company Registration Number:
+                                            <% } else { %>
+                                                Cégjegyzékszáma:
+                                            <% } %>
+                                        </strong><br>01-09-909349</p>
+                                        
+                                        <p><strong>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Tax Number:
+                                            <% } else { %>
+                                                Adószáma:
+                                            <% } %>
+                                        </strong><br>14559095-2-43</p>
+                                        
+                                        <p class="mb-0"><strong>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Statistical Number:
+                                            <% } else { %>
+                                                Statisztikai számjel:
+                                            <% } %>
+                                        </strong><br>14559095-9311-113-01</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Contact Information
+                            <% } else { %>
+                                Kapcsolattartási Adatok
+                            <% } %>
+                        </h2>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-envelope fa-2x text-primary mb-3"></i>
+                                        <h5 class="card-title">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Email Contact
+                                            <% } else { %>
+                                                E-mail Kapcsolat
+                                            <% } %>
+                                        </h5>
+                                        <p class="card-text">
+                                            <strong>
+                                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                    General inquiries:
+                                                <% } else { %>
+                                                    Általános kérdések:
+                                                <% } %>
+                                            </strong><br>
+                                            <a href="mailto:info@eltesport.hu">info@eltesport.hu</a>
+                                        </p>
+                                        <p class="card-text">
+                                            <strong>
+                                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                    Facility bookings:
+                                                <% } else { %>
+                                                    Pályafoglalás:
+                                                <% } %>
+                                            </strong><br>
+                                            <a href="mailto:mernok@eltesport.hu">mernok@eltesport.hu</a><br>
+                                            <a href="mailto:bogdanfy@eltesport.hu">bogdanfy@eltesport.hu</a>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-map-marker-alt fa-2x text-success mb-3"></i>
+                                        <h5 class="card-title">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Our Locations
+                                            <% } else { %>
+                                                Telephelyeink
+                                            <% } %>
+                                        </h5>
+                                        <div class="text-start">
+                                            <p class="mb-2"><strong>Bogdánfy Sporttelep:</strong><br>
+                                            1117 Budapest, Bogdánfy Ödön u. 10/A-B</p>
+                                            
+                                            <p class="mb-2"><strong>Mérnök utcai Sporttelep:</strong><br>
+                                            1119 Budapest, Mérnök u. 35.</p>
+                                            
+                                            <p class="mb-0"><strong>Vizisport Sporttelep:</strong><br>
+                                            1237 Budapest, Vizisport u. 48.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Legal Information
+                            <% } else { %>
+                                Jogi Információk
+                            <% } %>
+                        </h2>
+                        <div class="alert alert-info">
+                            <h5 class="mb-3">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    <i class="fas fa-gavel me-2"></i>Court of Registration
+                                <% } else { %>
+                                    <i class="fas fa-gavel me-2"></i>Nyilvántartó Bíróság
+                                <% } %>
+                            </h5>
+                            <p class="mb-2">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    <strong>Court:</strong> Budapest-Capital Regional Court
+                                <% } else { %>
+                                    <strong>Bíróság:</strong> Fővárosi Törvényszék Cégbírósága
+                                <% } %>
+                            </p>
+                            <p class="mb-0">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    <strong>Registration Number:</strong> 01-09-909349
+                                <% } else { %>
+                                    <strong>Cégjegyzékszám:</strong> 01-09-909349
+                                <% } %>
+                            </p>
+                        </div>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Website Information
+                            <% } else { %>
+                                Weboldal Információk
+                            <% } %>
+                        </h2>
+                        <div class="card bg-body-secondary">
+                            <div class="card-body">
+                                <p class="mb-2">
+                                    <strong>
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Official Website:
+                                        <% } else { %>
+                                            Hivatalos weboldal:
+                                        <% } %>
+                                    </strong> 
+                                    <a href="https://www.eltesport.hu" target="_blank">www.eltesport.hu</a>
+                                </p>
+                                <p class="mb-2">
+                                    <strong>
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Website Operator:
+                                        <% } else { %>
+                                            Weboldal üzemeltetője:
+                                        <% } %>
+                                    </strong> ELTE Sport Kft.
+                                </p>
+                                <p class="mb-0">
+                                    <strong>
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Technical Contact:
+                                        <% } else { %>
+                                            Technikai kapcsolattartó:
+                                        <% } %>
+                                    </strong> 
+                                    <a href="mailto:info@eltesport.hu">info@eltesport.hu</a>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-5 pt-4 border-top">
+                            <p class="text-muted">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    This imprint was last updated on August 24, 2024.
+                                <% } else { %>
+                                    Jelen impresszum utolsó frissítése: 2024. augusztus 24.
+                                <% } %>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</div>
+
+    <%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,436 @@
+<%- include('../partials/manager/header', { title: title }) %>
+
+<div class="d-flex">
+    <%- include('../partials/manager/_sidebar', { user: user, csrfToken: csrfToken, current: 'current' }) %>
+
+    <main class="main-content flex-grow-1 p-4">
+        <div class="container-fluid">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/manager"><i class="fas fa-home"></i> Vezérlőpult</a></li>
+                    <li class="breadcrumb-item"><a href="/manager/szamlak">Számlák</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Új számla</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-file-invoice me-2"></i><%= title %></h1>
+                    <p class="text-muted mb-0">Töltse ki az alábbi adatokat a számla létrehozásához</p>
+                </div>
+                <a href="/manager/szamlak" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Vissza a listához
+                </a>
+            </div>
+
+            <div class="modern-card mb-4">
+                <div class="card-header">
+                    <h6 class="m-0 fw-bold text-primary"><i class="fas fa-edit me-2"></i>Számla Adatok</h6>
+                </div>
+                <div class="card-body">
+                    <form id="invoiceForm" action="<%= isEdit ? `/manager/szamlak/edit/${invoice.id}` : '/manager/szamlak/add' %>" method="POST">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                        <div class="row">
+                            <!-- Vevő típus és adatok -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-user me-1"></i>Vevő típusa <span class="text-danger">*</span>
+                                </label>
+                                <div class="mb-2">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="customer_type" id="registered_customer" value="registered" <%= (!isEdit || invoice.customer_type === 'registered') ? 'checked' : '' %>>
+                                        <label class="form-check-label" for="registered_customer">
+                                            Regisztrált ügyfél
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="customer_type" id="guest_customer" value="guest" <%= (isEdit && invoice.customer_type === 'guest') ? 'checked' : '' %>>
+                                        <label class="form-check-label" for="guest_customer">
+                                            Vendég
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Regisztrált ügyfél választó -->
+                                <div id="registered-customer-section" <% if (isEdit && invoice.customer_type === 'guest') { %>style="display: none;"<% } else { %>style="display: block;"<% } %>>
+                                    <select class="form-select" id="user_id" name="user_id">
+                                        <option value="" disabled selected>Válasszon ügyfelet...</option>
+                                        <% users.forEach(user => { %>
+                                            <option value="<%= user.id %>" <%= (isEdit && invoice.user_id == user.id) ? 'selected' : '' %>><%= user.fullname %> (<%= user.email %>)</option>
+                                        <% }) %>
+                                    </select>
+                                    <div class="invalid-feedback">Kérjük válasszon ügyfelet!</div>
+                                </div>
+                                
+                                <!-- Vendég adatok -->
+                                <div id="guest-customer-section" <% if (isEdit && invoice.customer_type === 'guest') { %>style="display: block;"<% } else { %>style="display: none;"<% } %>>
+                                    <div class="mb-2">
+                                        <input type="text" class="form-control" id="guest_name" name="guest_name" placeholder="Vendég teljes neve" value="<%= isEdit ? (invoice.guest_name || '') : '' %>">
+                                        <div class="invalid-feedback">Kérjük adja meg a vendég nevét!</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="guest_email" class="form-label">Email cím</label>
+                                        <input type="email" class="form-control" id="guest_email" name="guest_email" placeholder="vendeg@email.com" value="<%= isEdit ? (invoice.guest_email || '') : '' %>">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="guest_phone" class="form-label">Telefonszám</label>
+                                        <input type="tel" class="form-control" id="guest_phone" name="guest_phone" placeholder="+36 30 123 4567" value="<%= isEdit ? (invoice.guest_phone || '') : '' %>">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="guest_address" class="form-label">Cím</label>
+                                        <textarea class="form-control" id="guest_address" name="guest_address" rows="2" placeholder="1234 Budapest, Példa utca 12."><%= isEdit ? (invoice.guest_address || '') : '' %></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="facility_id" class="form-label">
+                                    <i class="fas fa-building me-1"></i>Létesítmény <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="facility_id" name="facility_id" required>
+                                    <option value="" disabled selected>Válasszon létesítményt...</option>
+                                    <% facilities.forEach(facility => { %>
+                                        <option value="<%= facility.id %>" <%= (isEdit && invoice.facility_id == facility.id) ? 'selected' : '' %>><%= facility.name %></option>
+                                    <% }) %>
+                                </select>
+                                <div class="invalid-feedback">Kérjük válasszon létesítményt!</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Dátumok és Státusz -->
+                            <div class="col-md-4 mb-3">
+                                <label for="issue_date" class="form-label">
+                                    <i class="fas fa-calendar-alt me-1"></i>Kiállítás dátuma <span class="text-danger">*</span>
+                                </label>
+                                <input type="date" class="form-control" id="issue_date" name="issue_date" required value="<%= isEdit ? invoice.issue_date.toISOString().split('T')[0] : new Date().toISOString().split('T')[0] %>">
+                                <div class="invalid-feedback">Kérjük adja meg a kiállítás dátumát!</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="due_date" class="form-label">
+                                    <i class="fas fa-clock me-1"></i>Fizetési határidő <span class="text-danger">*</span>
+                                </label>
+                                <input type="date" class="form-control" id="due_date" name="due_date" required value="<%= isEdit ? invoice.due_date.toISOString().split('T')[0] : new Date(Date.now() + 30*24*60*60*1000).toISOString().split('T')[0] %>">
+                                <div class="invalid-feedback">Kérjük adja meg a fizetési határidőt!</div>
+                                <div class="form-text">Alapértelmezett: 8 nap a kiállítás dátumától</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="status" class="form-label">
+                                    <i class="fas fa-flag me-1"></i>Státusz
+                                </label>
+                                <select class="form-select" id="status" name="status" required>
+                                <option value="draft" <%= (!isEdit || invoice.status === 'draft') ? 'selected' : '' %>>Piszkozat</option>
+                                <option value="sent" <%= (isEdit && invoice.status === 'sent') ? 'selected' : '' %>>Elküldve</option>
+                                <option value="paid" <%= (isEdit && invoice.status === 'paid') ? 'selected' : '' %>>Fizetve</option>
+                                <option value="overdue" <%= (isEdit && invoice.status === 'overdue') ? 'selected' : '' %>>Lejárt</option>
+                                <option value="cancelled" <%= (isEdit && invoice.status === 'cancelled') ? 'selected' : '' %>>Sztornó</option>
+                            </select>
+                            <div class="form-text">Piszkozat állapotban még módosítható a számla</div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+
+                        <!-- Számlatételek -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Számlatételek</h5>
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="add-item-btn">
+                                <i class="fas fa-plus me-1"></i>Új tétel
+                            </button>
+                        </div>
+                        
+                        <div class="modern-card mb-3">
+                            <div class="card-body">
+                                <div id="invoice-items-container">
+                                    <!-- Ide kerülnek a dinamikus tételek -->
+                                </div>
+                                <div id="empty-items-message" class="text-center text-muted py-4">
+                                    <i class="fas fa-clipboard-list fa-2x mb-2"></i>
+                                    <p class="mb-0">Még nincsenek számlatételek hozzáadva</p>
+                                    <small>Kattintson az "Új tétel" gombra a kezdéshez</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Összesítő -->
+                        <div class="modern-card mb-3">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-8"></div>
+                                    <div class="col-md-4">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="h6 mb-0">Végösszeg (ÁFA-val):</span>
+                                            <span id="grand-total" class="h4 mb-0 text-success fw-bold">0 Ft</span>
+                                        </div>
+                                        <small class="text-muted">Az árak tartalmazzák az ÁFÁ-t</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Megjegyzés -->
+                        <div class="mb-4">
+                            <label for="notes" class="form-label">
+                                <i class="fas fa-sticky-note me-1"></i>Megjegyzés
+                            </label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Megjegyzések a számláról..."><%= isEdit ? (invoice.notes || '') : '' %></textarea>
+                            <div class="form-text">Ez a megjegyzés megjelenik a számlán</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted"><span class="text-danger">*</span> Kötelező mezők</small>
+                            </div>
+                            <div>
+                                <a href="/manager/szamlak" class="btn btn-outline-secondary me-2">
+                                    <i class="fas fa-times me-1"></i>Mégse
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">
+                                    <i class="fas fa-save me-2"></i><%= isEdit ? 'Számla Frissítése' : 'Számla Létrehozása' %>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Tétel Sablon (rejtett) -->
+<template id="invoice-item-template">
+    <div class="invoice-item border rounded p-3 mb-3" style="background-color: #f8f9fa;">
+        <div class="row align-items-center">
+            <div class="col-md-5 mb-2">
+                <label class="form-label small text-muted mb-1">Tétel leírása *</label>
+                <input type="text" class="form-control" name="items[][description]" placeholder="pl. Pályabérlés, Edzés, stb." required>
+                <div class="invalid-feedback">Kérjük adja meg a tétel leírását!</div>
+            </div>
+            <div class="col-md-2 mb-2">
+                <label class="form-label small text-muted mb-1">Mennyiség *</label>
+                <input type="number" class="form-control quantity" name="items[][quantity]" placeholder="1" value="1" min="1" step="1" required>
+                <div class="invalid-feedback">Minimum 1!</div>
+            </div>
+            <div class="col-md-2 mb-2">
+                <label class="form-label small text-muted mb-1">Egységár (Ft) *</label>
+                <input type="number" class="form-control unit-price" name="items[][unit_price]" placeholder="0" min="0" step="0.01" required>
+                <div class="invalid-feedback">Minimum 0 Ft!</div>
+            </div>
+            <div class="col-md-2 mb-2">
+                <label class="form-label small text-muted mb-1">Összesen</label>
+                <input type="text" class="form-control total-price" placeholder="0 Ft" readonly style="background-color: #e9ecef;">
+            </div>
+            <div class="col-md-1 mb-2 text-center">
+                <label class="form-label small text-muted mb-1 d-block">&nbsp;</label>
+                <button type="button" class="btn btn-outline-danger btn-sm remove-item-btn" title="Tétel törlése">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('invoice-items-container');
+    const template = document.getElementById('invoice-item-template');
+    const addItemBtn = document.getElementById('add-item-btn');
+    const emptyMessage = document.getElementById('empty-items-message');
+    const form = document.getElementById('invoiceForm');
+
+    let itemIndex = 0;
+
+    function updateEmptyMessage() {
+        const items = container.querySelectorAll('.invoice-item');
+        emptyMessage.style.display = items.length === 0 ? 'block' : 'none';
+    }
+
+    function addNewItem() {
+        const clone = template.content.cloneNode(true);
+        
+        // Név attribútumok beállítása az index alapján a helyes szerver oldali feldolgozáshoz
+        clone.querySelector('[name="items[][description]"]').name = `items[${itemIndex}][description]`;
+        clone.querySelector('[name="items[][quantity]"]').name = `items[${itemIndex}][quantity]`;
+        clone.querySelector('[name="items[][unit_price]"]').name = `items[${itemIndex}][unit_price]`;
+
+        container.appendChild(clone);
+        itemIndex++;
+        updateEmptyMessage();
+        updateTotals();
+        
+        // Focus az új tétel leírás mezőjére
+        const newItem = container.lastElementChild;
+        const descriptionInput = newItem.querySelector('[name*="[description]"]');
+        if (descriptionInput) {
+            descriptionInput.focus();
+        }
+    }
+
+    container.addEventListener('click', function(e) {
+        if (e.target && (e.target.classList.contains('remove-item-btn') || e.target.closest('.remove-item-btn'))) {
+            e.target.closest('.invoice-item').remove();
+            updateEmptyMessage();
+            updateTotals();
+        }
+    });
+
+    container.addEventListener('input', function(e) {
+        if (e.target.classList.contains('quantity') || e.target.classList.contains('unit-price')) {
+            const itemRow = e.target.closest('.invoice-item');
+            const quantity = parseFloat(itemRow.querySelector('.quantity').value) || 0;
+            const unitPrice = parseFloat(itemRow.querySelector('.unit-price').value) || 0;
+            const totalPriceField = itemRow.querySelector('.total-price');
+            
+            const total = quantity * unitPrice;
+            totalPriceField.value = total.toLocaleString('hu-HU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' Ft';
+            
+            updateTotals();
+        }
+    });
+
+    function updateTotals() {
+        let grandTotal = 0;
+        
+        container.querySelectorAll('.invoice-item').forEach(item => {
+            const quantity = parseFloat(item.querySelector('.quantity').value) || 0;
+            const unitPrice = parseFloat(item.querySelector('.unit-price').value) || 0;
+            grandTotal += quantity * unitPrice;
+        });
+        
+        document.getElementById('grand-total').textContent = grandTotal.toLocaleString('hu-HU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' Ft';
+    }
+
+    // Vevő típus váltás kezelése
+    const customerTypeRadios = document.querySelectorAll('input[name="customer_type"]');
+    const registeredSection = document.getElementById('registered-customer-section');
+    const guestSection = document.getElementById('guest-customer-section');
+    const userSelect = document.getElementById('user_id');
+    const guestName = document.getElementById('guest_name');
+    
+    customerTypeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'registered') {
+                registeredSection.style.display = 'block';
+                guestSection.style.display = 'none';
+                userSelect.required = true;
+                guestName.required = false;
+            } else {
+                registeredSection.style.display = 'none';
+                guestSection.style.display = 'block';
+                userSelect.required = false;
+                guestName.required = true;
+            }
+        });
+    });
+
+    // Form validáció
+    form.addEventListener('submit', function(e) {
+        const items = container.querySelectorAll('.invoice-item');
+        if (items.length === 0) {
+            e.preventDefault();
+            alert('Legalább egy számlatételt hozzá kell adni!');
+            return false;
+        }
+        
+        // Vevő validáció
+        const customerType = document.querySelector('input[name="customer_type"]:checked').value;
+        if (customerType === 'registered' && !userSelect.value) {
+            e.preventDefault();
+            alert('Kérjük válasszon regisztrált ügyfelet!');
+            userSelect.focus();
+            return false;
+        }
+        
+        if (customerType === 'guest' && !guestName.value.trim()) {
+            e.preventDefault();
+            alert('Kérjük adja meg a vendég nevét!');
+            guestName.focus();
+            return false;
+        }
+        
+        // Bootstrap validáció
+        if (!form.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        form.classList.add('was-validated');
+    });
+
+    addItemBtn.addEventListener('click', addNewItem);
+
+    // Kezdeti beállítások
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Manager DOM loaded, isEdit:', <%= isEdit || false %>);
+        <% if (isEdit && invoice && invoice.items && invoice.items.length > 0) { %>
+            // Meglévő tételek betöltése szerkesztési módban
+            console.log('Loading <%= invoice.items.length %> existing items...');
+            const itemsContainer = document.getElementById('invoice_items');
+            console.log('Manager items container found:', itemsContainer);
+            if (itemsContainer) {
+                itemsContainer.innerHTML = ''; // Töröljük az alapértelmezett tételt
+            
+            <% invoice.items.forEach(function(item, index) { %>
+                (function() {
+                    // Új tétel hozzáadása
+                    addNewItem();
+                    
+                    // Az utolsó hozzáadott tétel megkeresése
+                    const currentItem = document.querySelector('.invoice-item:last-child');
+                    
+                    // Értékek beállítása - escape special characters
+                    const itemDescription = <%- JSON.stringify(item.description) %>;
+                    const itemQuantity = '<%= item.quantity %>';
+                    const itemUnitPrice = '<%= item.unit_price %>';
+                    
+                    currentItem.querySelector('[name*="[description]"]').value = itemDescription;
+                    currentItem.querySelector('[name*="[quantity]"]').value = itemQuantity;
+                    currentItem.querySelector('[name*="[unit_price]"]').value = itemUnitPrice;
+                    
+                    // Összeg számítása
+                    const quantity = parseFloat(itemQuantity) || 0;
+                    const unitPrice = parseFloat(itemUnitPrice) || 0;
+                    const total = quantity * unitPrice;
+                    currentItem.querySelector('.total-price').value = total.toLocaleString('hu-HU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' Ft';
+                    console.log('Manager added item <%= index %>:', currentItem);
+                })();
+            <% }); %>
+                console.log('Manager set itemCounter to:', <%= invoice.items.length %>);
+            }
+        <% } else { %>
+            // Kezdéskor adjunk hozzá egy tételt automatikusan
+            addNewItem();
+        <% } %>
+        
+        updateEmptyMessage();
+        updateTotals();
+    });
+    
+    // Dátum validáció - a fizetési határidő ne legyen korábbi mint a kiállítás dátuma
+    const issueDateInput = document.getElementById('issue_date');
+    const dueDateInput = document.getElementById('due_date');
+    
+    function updateDueDate() {
+        if (issueDateInput.value) {
+            const issueDate = new Date(issueDateInput.value);
+            const minDueDate = new Date(issueDate);
+            minDueDate.setDate(minDueDate.getDate() + 1); // Minimum 1 nap
+            
+            dueDateInput.min = minDueDate.toISOString().split('T')[0];
+            
+            // Ha a jelenlegi határidő korábbi, állítsuk be alapértelmezett értékre
+            if (dueDateInput.value && new Date(dueDateInput.value) <= issueDate) {
+                const defaultDueDate = new Date(issueDate);
+                defaultDueDate.setDate(defaultDueDate.getDate() + 8);
+                dueDateInput.value = defaultDueDate.toISOString().split('T')[0];
+            }
+        }
+    }
+    
+    issueDateInput.addEventListener('change', updateDueDate);
+    updateDueDate(); // Kezdeti beállítás
+});
+</script>
+
+<%- include('../partials/manager/footer') %>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<%# --- regisztracio.ejs (Frissítve az azonnali validációhoz) --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof isEnglish !== 'undefined' && isEnglish ? 'Registration' : 'Regisztráció', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: typeof currentPage !== 'undefined' ? currentPage : 'regisztracio', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+    <section class="hero-section hero-section-simple">
+        <div class="hero-content container">
+            <h1>
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Registration
+                <% } else { %>
+                    <%= typeof title !== 'undefined' ? title : 'Regisztráció' %>
+                <% } %>
+            </h1>
+            <p class="breadcrumbs">
+                <a href="/">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Home
+                    <% } else { %>
+                        Kezdőlap
+                    <% } %>
+                </a> &gt; 
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Registration
+                <% } else { %>
+                    Regisztráció
+                <% } %>
+            </p>
+        </div>
+    </section>
+
+    <main class="content-area container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7 col-xl-6">
+                <section class="registration-section p-4 p-md-5 border rounded shadow-sm bg-body-tertiary">
+                    <h2 class="text-center mb-3">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Create New Account
+                        <% } else { %>
+                            Új fiók létrehozása
+                        <% } %>
+                    </h2>
+                    <p class="text-center text-muted mb-4">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Please enter your details for registration. Fields marked with * are required.
+                        <% } else { %>
+                            Kérjük, adja meg adatait a regisztrációhoz. A *-gal jelölt mezők kitöltése kötelező.
+                        <% } %>
+                    </p>
+
+                    <%# Hibaüzenet helye (Bootstrap Alert) - Szerver oldali hibákhoz %>
+                    <% if (typeof error_msg !== 'undefined' && error_msg && error_msg.length > 0) { %>
+                        <% error_msg.forEach(function(msg) { %>
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <%= msg %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezár"></button>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                    <% if (typeof success_msg !== 'undefined' && success_msg && success_msg.length > 0) { %>
+                        <% success_msg.forEach(function(msg) { %>
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                <%= msg %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezár"></button>
+                            </div>
+                        <% }); %>
+                    <% } %>
+
+
+                    <form method="POST" action="/regisztracio" class="registration-form needs-validation" novalidate>
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+                        <div class="mb-3"> <%# Bootstrap class a megfelelő térközért és a hibaüzenet szülőjeként %>
+                            <label for="username" class="form-label">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Username <span class="text-danger">*</span>
+                                <% } else { %>
+                                    Felhasználónév <span class="text-danger">*</span>
+                                <% } %>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="username" 
+                                name="username" 
+                                class="form-control" 
+                                required 
+                                minlength="3" 
+                                pattern="^[a-zA-Z0-9áéíóöőúüűÁÉÍÓÖŐÚÜŰ_\-]{3,50}$"
+                                value="<%= typeof formData !== 'undefined' && formData.username ? formData.username : '' %>"
+                                data-validate="required"> <%# MODIFIED: data-validate hozzáadva %>
+                            <%# A JavaScript fogja ide beszúrni az invalid-feedback div-et, ha hiba van %>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="fullname" class="form-label">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Full Name (Optional)
+                                <% } else { %>
+                                    Teljes név (Opcionális)
+                                <% } %>
+                            </label>
+                            <input type="text" id="fullname" name="fullname" class="form-control" value="<%= typeof formData !== 'undefined' && formData.fullname ? formData.fullname : '' %>">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Email Address <span class="text-danger">*</span>
+                                <% } else { %>
+                                    E-mail cím <span class="text-danger">*</span>
+                                <% } %>
+                            </label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                name="email" 
+                                class="form-control" 
+                                required 
+                                value="<%= typeof formData !== 'undefined' && formData.email ? formData.email : '' %>"
+                                data-validate="required email"> <%# MODIFIED: data-validate hozzáadva %>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Password (min. 8 characters) <span class="text-danger">*</span>
+                                <% } else { %>
+                                    Jelszó (min. 8 karakter) <span class="text-danger">*</span>
+                                <% } %>
+                            </label>
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                class="form-control" 
+                                required 
+                                minlength="8"
+                                data-validate="required password"> <%# MODIFIED: data-validate hozzáadva %>
+                            <div id="passwordHelpBlock" class="form-text">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Password must be at least 8 characters long.
+                                <% } else { %>
+                                    A jelszónak legalább 8 karakter hosszúságnak kell lennie.
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password_confirm" class="form-label">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Confirm Password <span class="text-danger">*</span>
+                                <% } else { %>
+                                    Jelszó újra <span class="text-danger">*</span>
+                                <% } %>
+                            </label>
+                            <input 
+                                type="password" 
+                                id="password_confirm" 
+                                name="password_confirm" 
+                                class="form-control" 
+                                required 
+                                minlength="8"
+                                data-validate="required"> <%# MODIFIED: data-validate hozzáadva (az egyezést a JS külön kezeli) %>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input 
+                                class="form-check-input" 
+                                type="checkbox" 
+                                id="terms" 
+                                name="terms" 
+                                value="accepted" 
+                                required 
+                                <%= typeof formData !== 'undefined' && formData.terms === 'accepted' ? 'checked' : '' %>
+                                data-validate="required"> <%# MODIFIED: data-validate hozzáadva %>
+                            <label class="form-check-label small" for="terms">
+                                Elolvastam és elfogadom az <a href="/aszf" target="_blank" class="link-secondary">Általános Szerződési Feltételeket</a> és az <a href="/adatvedelmi-tajekoztato" target="_blank" class="link-secondary">Adatvédelmi tájékoztatót</a>. <span class="text-danger">*</span>
+                            </label>
+                            <%# A JavaScript fogja ide beszúrni az invalid-feedback div-et, ha hiba van %>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Register
+                                <% } else { %>
+                                    Regisztráció
+                                <% } %>
+                            </button>
+                        </div>
+                    </form>
+
+                    <p class="text-center mt-4 mb-0 small text-muted">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Already have an account? <a href="/bejelentkezes" class="link-secondary">Sign in here!</a>
+                        <% } else { %>
+                            Már van fiókod? <a href="/bejelentkezes" class="link-secondary">Jelentkezz be itt!</a>
+                        <% } %>
+                    </p>
+
+                </section>
+            </div>
+        </div>
+    </main>
+
+</div> <%# .site-wrapper vége %>
+
+<%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+<%- include('../partials/_cookie_banner'); %>
+<%- include('../partials/_scroll_top'); %>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script type="module" src="/js/main.js"></script>
+
+<!-- Regisztrációs form specifikus validáció -->
+<script type="module">
+    import { validateField, validateForm, showFieldError, clearFieldError } from '/js/modules/validation.js';
+    import { showToast } from '/js/modules/uiHelpers.js';
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('.registration-form');
+        const passwordField = document.getElementById('password');
+        const passwordConfirmField = document.getElementById('password_confirm');
+        const usernameField = document.getElementById('username');
+        const emailField = document.getElementById('email');
+        const termsField = document.getElementById('terms');
+
+        // Jelszó egyezés validáció
+        function validatePasswordMatch() {
+            const password = passwordField.value;
+            const passwordConfirm = passwordConfirmField.value;
+            
+            if (passwordConfirm && password !== passwordConfirm) {
+                showFieldError(passwordConfirmField, 'A két jelszó nem egyezik!');
+                return false;
+            } else if (passwordConfirm && password === passwordConfirm) {
+                clearFieldError(passwordConfirmField, true);
+                return true;
+            }
+            return true;
+        }
+
+        // Real-time validáció minden mezőn
+        [passwordField, termsField].forEach(field => {
+            if (field) {
+                field.addEventListener('blur', () => {
+                    validateField(field);
+                });
+                
+                field.addEventListener('input', () => {
+                    clearFieldError(field);
+                });
+            }
+        });
+
+        // Speciális kezelés felhasználónév és email mezőkre
+        if (usernameField) {
+            let usernameTimeout;
+            usernameField.addEventListener('input', () => {
+                clearFieldError(usernameField);
+                clearTimeout(usernameTimeout);
+                
+                // Debounce - 800ms után ellenőrzés
+                usernameTimeout = setTimeout(() => {
+                    checkUsernameAvailability(usernameField.value);
+                }, 800);
+            });
+        }
+
+        if (emailField) {
+            let emailTimeout;
+            emailField.addEventListener('input', () => {
+                clearFieldError(emailField);
+                clearTimeout(emailTimeout);
+                
+                // Debounce - 800ms után ellenőrzés
+                emailTimeout = setTimeout(() => {
+                    checkEmailAvailability(emailField.value);
+                }, 800);
+            });
+            
+            emailField.addEventListener('blur', () => {
+                validateField(emailField);
+            });
+        }
+
+        // Felhasználónév elérhetőség ellenőrzése
+        async function checkUsernameAvailability(username) {
+            if (!username || username.length < 3) return;
+            
+            try {
+                const response = await fetch(`/api/check-username?username=${encodeURIComponent(username)}`);
+                const data = await response.json();
+                
+                if (!data.available) {
+                    showFieldError(usernameField, data.message);
+                } else {
+                    clearFieldError(usernameField, true);
+                }
+            } catch (error) {
+                console.error('Felhasználónév ellenőrzési hiba:', error);
+            }
+        }
+
+        // Email elérhetőség ellenőrzése
+        async function checkEmailAvailability(email) {
+            if (!email || !email.includes('@')) return;
+            
+            try {
+                const response = await fetch(`/api/check-email?email=${encodeURIComponent(email)}`);
+                const data = await response.json();
+                
+                if (!data.available) {
+                    showFieldError(emailField, data.message);
+                } else {
+                    clearFieldError(emailField, true);
+                }
+            } catch (error) {
+                console.error('Email ellenőrzési hiba:', error);
+            }
+        }
+
+        // Jelszó megerősítés speciális kezelése
+        if (passwordConfirmField) {
+            passwordConfirmField.addEventListener('blur', validatePasswordMatch);
+            passwordConfirmField.addEventListener('input', () => {
+                clearFieldError(passwordConfirmField);
+            });
+        }
+
+        // Jelszó változásakor is ellenőrizzük az egyezést
+        if (passwordField) {
+            passwordField.addEventListener('input', () => {
+                if (passwordConfirmField.value) {
+                    setTimeout(validatePasswordMatch, 100);
+                }
+            });
+        }
+
+        // Form submit validáció
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Alapvalidáció
+            const isFormValid = validateForm(form);
+            
+            // Jelszó egyezés ellenőrzése
+            const passwordsMatch = validatePasswordMatch();
+            
+            if (isFormValid && passwordsMatch) {
+                // Ha minden rendben, küldjük el a formot hagyományos módon
+                showToast('✅ Adatok ellenőrizve, regisztráció folyamatban...', 'info', 2000);
+                
+                // Kis késleltetés után submit, hogy a toast megjelenjen
+                setTimeout(() => {
+                    form.submit();
+                }, 500);
+            } else {
+                showToast('❌ Kérjük javítsa ki a hibákat!', 'error', 3000);
+                
+                // Scroll az első hibás mezőhöz
+                const firstError = form.querySelector('.is-invalid');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstError.focus();
+                }
+            }
+        });
+
+        console.log('🔐 Regisztrációs form validáció inicializálva');
+    });
+</script>
+
+</body>
+</html>

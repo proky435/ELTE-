@@ -1,0 +1,471 @@
+<%# publicHU/html/main/adatvedelem.ejs %>
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof isEnglish !== 'undefined' && isEnglish ? 'Privacy Policy' : 'Adatvédelmi Tájékoztató', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'adatvedelem', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+    <section class="hero-section hero-section-modern" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url('/images/facilities/facility-placeholder.png'); background-size: cover; background-position: center; background-attachment: fixed;">
+        <div class="hero-content container text-center">
+            <div class="hero-badge mb-3">
+                <span class="badge bg-dark-subtle text-body px-3 py-2 rounded-pill">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Data Protection
+                    <% } else { %>
+                        Adatvédelem
+                    <% } %>
+                </span>
+            </div>
+            <h1 class="display-2 fw-bold mb-4 text-white hero-title">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Privacy Policy
+                <% } else { %>
+                    Adatvédelmi Tájékoztató
+                <% } %>
+            </h1>
+            <p class="lead mb-4 text-white-75 hero-subtitle">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Information about data processing and your privacy rights
+                <% } else { %>
+                    Információk az adatkezelésről és adatvédelmi jogairól
+                <% } %>
+            </p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center bg-transparent">
+                    <li class="breadcrumb-item">
+                        <a href="/" class="text-white-75">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Home
+                            <% } else { %>
+                                Kezdőlap
+                            <% } %>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Privacy Policy
+                        <% } else { %>
+                            Adatvédelem
+                        <% } %>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <main class="content-area container py-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="mb-4 p-3 bg-body-secondary rounded">
+                            <p class="mb-0"><strong>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Effective Date:
+                                <% } else { %>
+                                    Hatálybalépés dátuma:
+                                <% } %>
+                            </strong> 2024. augusztus 24.</p>
+                        </div>
+
+                        <h2 class="card-title mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                1. Introduction
+                            <% } else { %>
+                                1. Bevezetés
+                            <% } %>
+                        </h2>
+                        <p>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                The purpose of this Privacy Notice is to provide information to users of the website operated by ELTE Sport Ltd. (hereinafter: Data Controller) (elte-sport.hu or the project's current domain) about the processing of their personal data. The protection of your personal data is important to us, therefore we comply with all legal requirements, especially the GDPR (Regulation 2016/679 of the European Parliament and of the Council), during data processing.
+                            <% } else { %>
+                                Jelen Adatvédelmi Tájékoztató célja, hogy tájékoztatást nyújtson az ELTE Sport Kft. (a továbbiakban: Adatkezelő) által üzemeltetett weboldal (elte-sport.hu vagy a projekt aktuális domainje) felhasználóinak a személyes adataik kezeléséről. Fontos számunkra az Ön személyes adatainak védelme, ezért az adatok kezelése során minden jogszabályi előírásnak, különösen a GDPR-nak (az Európai Parlament és a Tanács 2016/679 rendelete) megfelelően járunk el.
+                            <% } %>
+                        </p>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                2. Data Controller Information
+                            <% } else { %>
+                                2. Az Adatkezelő Adatai
+                            <% } %>
+                        </h2>
+                        <div class="card bg-body-secondary">
+                            <div class="card-body">
+                                <p><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Name:
+                                    <% } else { %>
+                                        Név:
+                                    <% } %>
+                                </strong> ELTE Sport Kft.</p>
+                                <p><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Headquarters:
+                                    <% } else { %>
+                                        Székhely:
+                                    <% } %>
+                                </strong> 1117 Budapest, Bogdánfy Ödön utca 10./B</p>
+                                <p class="mb-0"><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Email:
+                                    <% } else { %>
+                                        E-mail cím:
+                                    <% } %>
+                                </strong> info@eltesport.hu</p>
+                            </div>
+                        </div>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                3. Scope of Processed Personal Data, Purpose and Legal Basis of Data Processing
+                            <% } else { %>
+                                3. A Kezelt Személyes Adatok Köre, az Adatkezelés Célja és Jogalapja
+                            <% } %>
+                        </h2>
+
+                        <h3 class="mt-4 mb-3">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                a) Registration and Profile Data
+                            <% } else { %>
+                                a) Regisztráció és Profil Adatok
+                            <% } %>
+                        </h3>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-secondary">
+                                    <tr>
+                                        <th>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Processed Data
+                                            <% } else { %>
+                                                Kezelt Adatok
+                                            <% } %>
+                                        </th>
+                                        <th>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Purpose
+                                            <% } else { %>
+                                                Cél
+                                            <% } %>
+                                        </th>
+                                        <th>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Legal Basis
+                                            <% } else { %>
+                                                Jogalap
+                                            <% } %>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Username, full name, email address, password (encrypted), user group (e.g. "Student", "Employee")
+                                            <% } else { %>
+                                                Felhasználónév, teljes név, e-mail cím, jelszó (titkosított formában), felhasználói csoport (pl. "Diák", "Dolgozó")
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                User identification on the website, account creation, access to services (booking, profile management)
+                                            <% } else { %>
+                                                A felhasználó azonosítása a weboldalon, fiók létrehozása, a szolgáltatásokhoz való hozzáférés biztosítása (foglalás, profilkezelés)
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Performance of contract created during registration (GDPR Article 6(1)(b))
+                                            <% } else { %>
+                                                A regisztráció során létrejövő szerződés teljesítése (GDPR 6. cikk (1) bekezdés b) pont)
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="mt-4 mb-3">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                b) Booking Data
+                            <% } else { %>
+                                b) Foglalási Adatok
+                            <% } %>
+                        </h3>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Booking user data, booked resource (court/hall), booking start and end times, payment status
+                                            <% } else { %>
+                                                Foglaló felhasználó adatai, foglalt erőforrás (pálya/terem), foglalás kezdő és befejező időpontja, fizetési státusz
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Processing the booking process, providing services, billing
+                                            <% } else { %>
+                                                A foglalási folyamat lebonyolítása, a szolgáltatás nyújtása, számlázás
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Performance of booking contract (GDPR Article 6(1)(b))
+                                            <% } else { %>
+                                                A foglalási szerződés teljesítése (GDPR 6. cikk (1) bekezdés b) pont)
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="mt-4 mb-3">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                c) Discount Eligibility Documents
+                            <% } else { %>
+                                c) Kedvezményre Jogosító Igazolványok
+                            <% } %>
+                        </h3>
+                        <div class="alert alert-info">
+                            <p class="mb-2">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    <strong>Processed Data:</strong> Uploaded document images and associated user data
+                                <% } else { %>
+                                    <strong>Kezelt Adatok:</strong> A feltöltött igazolványképek, a hozzájuk tartozó felhasználói adatok
+                                <% } %>
+                            </p>
+                            <p class="mb-2">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    <strong>Purpose:</strong> Verification and approval of user's eligibility for discounts (e.g., student or employee status verification)
+                                <% } else { %>
+                                    <strong>Cél:</strong> A felhasználó kedvezményre való jogosultságának ellenőrzése és jóváhagyása (pl. diák- vagy dolgozói jogviszony igazolása)
+                                <% } %>
+                            </p>
+                            <p class="mb-0">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    <strong>Legal Basis:</strong> Your consent (GDPR Article 6(1)(a)). Document upload is voluntary. Images are deleted after approval or stored only for the minimum necessary time.
+                                <% } else { %>
+                                    <strong>Jogalap:</strong> Az Ön hozzájárulása (GDPR 6. cikk (1) bekezdés a) pont). Az igazolványok feltöltése önkéntes. A képeket a jóváhagyást követően töröljük, vagy csak a legszükségesebb ideig tároljuk.
+                                <% } %>
+                            </p>
+                        </div>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                4. Data Retention Period
+                            <% } else { %>
+                                4. Az Adatkezelés Időtartama
+                            <% } %>
+                        </h2>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Registered user data:
+                                    <% } else { %>
+                                        Regisztrált felhasználók adatai:
+                                    <% } %>
+                                </strong> 
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Until user account deletion or as required by law
+                                <% } else { %>
+                                    A felhasználói fiók törléséig, vagy a jogszabályok által előírt ideig
+                                <% } %>
+                            </li>
+                            <li class="list-group-item">
+                                <strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Booking data:
+                                    <% } else { %>
+                                        Foglalási adatok:
+                                    <% } %>
+                                </strong> 
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    5 years after the booking
+                                <% } else { %>
+                                    A foglalást követő 5 évig
+                                <% } %>
+                            </li>
+                            <li class="list-group-item">
+                                <strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Document images:
+                                    <% } else { %>
+                                        Igazolványképek:
+                                    <% } %>
+                                </strong> 
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Deleted immediately after eligibility verification or within 30 days
+                                <% } else { %>
+                                    A jogosultság ellenőrzését követően azonnal vagy 30 napon belül törlésre kerülnek
+                                <% } %>
+                            </li>
+                            <li class="list-group-item">
+                                <strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Audit logs:
+                                    <% } else { %>
+                                        Audit naplók:
+                                    <% } %>
+                                </strong> 
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Log entries are stored for 180 days for security reasons
+                                <% } else { %>
+                                    A naplóbejegyzéseket 180 napig tároljuk biztonsági okokból
+                                <% } %>
+                            </li>
+                        </ul>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                5. Your Rights
+                            <% } else { %>
+                                5. Az Ön Jogai
+                            <% } %>
+                        </h2>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                <i class="fas fa-eye text-primary me-2"></i>Right of Access
+                                            <% } else { %>
+                                                <i class="fas fa-eye text-primary me-2"></i>Hozzáféréshez Való Jog
+                                            <% } %>
+                                        </h5>
+                                        <p class="card-text">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                You may request information about your processed data.
+                                            <% } else { %>
+                                                Tájékoztatást kérhet a kezelt adatairól.
+                                            <% } %>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                <i class="fas fa-edit text-success me-2"></i>Right to Rectification
+                                            <% } else { %>
+                                                <i class="fas fa-edit text-success me-2"></i>Helyesbítéshez Való Jog
+                                            <% } %>
+                                        </h5>
+                                        <p class="card-text">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                You may request correction of inaccurate data.
+                                            <% } else { %>
+                                                Kérheti a pontatlan adatok helyesbítését.
+                                            <% } %>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mt-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                <i class="fas fa-trash text-danger me-2"></i>Right to Erasure
+                                            <% } else { %>
+                                                <i class="fas fa-trash text-danger me-2"></i>Törléshez Való Jog
+                                            <% } %>
+                                        </h5>
+                                        <p class="card-text">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                You may request deletion of your personal data, except when data processing is based on legal obligation.
+                                            <% } else { %>
+                                                Kérheti személyes adatainak törlését, kivéve ha az adatkezelés jogszabályi kötelezettségen alapul.
+                                            <% } %>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mt-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                <i class="fas fa-download text-info me-2"></i>Right to Data Portability
+                                            <% } else { %>
+                                                <i class="fas fa-download text-info me-2"></i>Adathordozhatósághoz Való Jog
+                                            <% } %>
+                                        </h5>
+                                        <p class="card-text">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                You may request your data in a structured, commonly used, machine-readable format.
+                                            <% } else { %>
+                                                Kérheti, hogy adatait tagolt, széles körben használt, géppel olvasható formátumban megkapja.
+                                            <% } %>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                6. Right to Lodge a Complaint
+                            <% } else { %>
+                                6. Panasztételhez Való Jog
+                            <% } %>
+                        </h2>
+                        <div class="alert alert-warning">
+                            <p class="mb-2">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    If you believe that our data processing violates the GDPR, you may lodge a complaint with the National Authority for Data Protection and Freedom of Information (NAIH).
+                                <% } else { %>
+                                    Ha úgy érzi, hogy az adatkezelésünk sérti a GDPR-t, panaszt tehet a Nemzeti Adatvédelmi és Információszabadság Hatóságnál (NAIH).
+                                <% } %>
+                            </p>
+                            <p class="mb-2"><strong>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    NAIH Address:
+                                <% } else { %>
+                                    NAIH Címe:
+                                <% } %>
+                            </strong> 1055 Budapest, Falk Miksa utca 9-11.</p>
+                            <p class="mb-0"><strong>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    NAIH Website:
+                                <% } else { %>
+                                    NAIH Honlapja:
+                                <% } %>
+                            </strong> www.naih.hu</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</div>
+
+    <%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

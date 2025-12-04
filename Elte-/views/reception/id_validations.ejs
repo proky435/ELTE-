@@ -1,0 +1,136 @@
+<%# publicHU/html/reception/id_validations.ejs %>
+<%- include('../partials/reception/header', { title: 'Személyazonosság Ellenőrzés' }) %>
+
+<%- include('../partials/reception/navbar', { user: user, csrfToken: csrfToken, current: 'id_validations' }) %>
+
+        <%- include('../partials/admin/_messages') %>
+
+        <div class="w-100">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="bi bi-person-badge me-2"></i>Igazolvány Ellenőrzés</h5>
+                </div>
+                <div class="card-body">
+                    <% if (validations.length === 0) { %>
+                        <div class="alert alert-info">Nincs ellenőrzésre váró igazolvány.</div>
+                    <% } else { %>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Kép</th>
+                                        <th>Felhasználó</th>
+                                        <th>Csoport</th>
+                                        <th>Feltöltés ideje</th>
+                                        <th>Művelet</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% validations.forEach(v => { %>
+                                        <tr>
+                                            <td style="max-width:180px;">
+                                                <img src="/protected/id_cards/<%= v.image_path %>" alt="Igazolványkép" class="img-fluid rounded" style="max-width:160px; max-height:120px;">
+                                            </td>
+                                            <td>
+                                                <strong><%= v.username %></strong><br>
+                                                <%= v.fullname %><br>
+                                                <small class="text-muted"><%= v.email %></small>
+                                            </td>
+                                            <td>
+                                              <span class="badge bg-primary">
+                                                <% 
+                                                  const groupTypeDisplay = {
+                                                    'diak': 'Diák',
+                                                    'alumni': 'Alumnus', 
+                                                    'dolgozo': 'Dolgozó',
+                                                    'vendeg': 'Vendég'
+                                                  };
+                                                %>
+                                                <%= groupTypeDisplay[v.group_type] || v.group_type %>
+                                              </span>
+                                            </td>
+                                            <td><%= new Date(v.uploaded_at).toLocaleString('hu-HU') %></td>
+                                            <td>
+                                                <form action="/reception/id-validations/<%= v.id %>/approve" method="POST" style="display:inline-block;">
+                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                    <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Biztosan jóváhagyod?')">
+                                                        <i class="bi bi-check-circle me-1"></i>Jóváhagyás
+                                                    </button>
+                                                </form>
+                                                <form action="/reception/id-validations/<%= v.id %>/reject" method="POST" style="display:inline-block; margin-left:4px;">
+                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Biztosan elutasítod?')">
+                                                        <i class="bi bi-x-circle me-1"></i>Elutasítás
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <% if (typeof checkedValidations !== 'undefined' && checkedValidations.length > 0) { %>
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="bi bi-clock-history me-2"></i>Ellenőrzött igazolványok (utolsó 20)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Kép</th>
+                                        <th>Felhasználó</th>
+                                        <th>Csoport</th>
+                                        <th>Feltöltés ideje</th>
+                                        <th>Státusz</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% checkedValidations.forEach(v => { %>
+                                        <tr>
+                                            <td style="max-width:180px;">
+                                                <img src="/protected/id_cards/<%= v.image_path %>" alt="Igazolványkép" class="img-fluid rounded" style="max-width:160px; max-height:120px;">
+                                            </td>
+                                            <td>
+                                                <strong><%= v.username %></strong><br>
+                                                <%= v.fullname %><br>
+                                                <small class="text-muted"><%= v.email %></small>
+                                            </td>
+                                            <td>
+                                              <span class="badge bg-primary">
+                                                <% 
+                                                  const groupTypeDisplay = {
+                                                    'diak': 'Diák',
+                                                    'alumni': 'Alumnus', 
+                                                    'dolgozo': 'Dolgozó',
+                                                    'vendeg': 'Vendég'
+                                                  };
+                                                %>
+                                                <%= groupTypeDisplay[v.group_type] || v.group_type %>
+                                              </span>
+                                            </td>
+                                            <td><%= new Date(v.uploaded_at).toLocaleString('hu-HU') %></td>
+                                            <td>
+                                                <span class="badge <%= v.status === 'approved' ? 'bg-success' : 'bg-danger' %>">
+                                                    <i class="bi <%= v.status === 'approved' ? 'bi-check-circle' : 'bi-x-circle' %> me-1"></i>
+                                                    <%= v.status === 'approved' ? 'Jóváhagyva' : 'Elutasítva' %>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/reception/footer') %> 

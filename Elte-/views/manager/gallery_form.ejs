@@ -1,0 +1,136 @@
+<%- include('../partials/manager/header', { title: title }) %>
+
+    <div class="d-flex">
+        <%- include('../partials/manager/_sidebar', {user: user, csrfToken: csrfToken, current: current }) %>
+
+        <main class="main-content flex-grow-1 p-4">
+            <div class="container-fluid">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/manager"><i class="fas fa-home"></i> Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="/manager/gallery">Galéria</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><%= isEdit ? 'Szerkesztés' : 'Hozzáadás' %></li>
+                    </ol>
+                </nav>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="h2 mb-2">
+                            <i class="fas fa-images text-primary me-3"></i>
+                            <%= title %>
+                        </h1>
+                        <p class="text-muted mb-0">Galéria képek feltöltése és kezelése</p>
+                    </div>
+                    <a href="/manager/gallery" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-2"></i>Vissza a galériához
+                    </a>
+                </div>
+
+                <% if (success_msg && success_msg.length > 0) { %>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <%= success_msg %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+                
+                <% if (error_msg && error_msg.length > 0) { %>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <%= error_msg %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% } %>
+
+                <form method="POST" action="<%= isEdit ? `/manager/gallery/edit/${galleryItem.id}` : '/manager/gallery/add' %>" enctype="multipart/form-data" class="needs-validation" novalidate>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-7">
+                            <div class="modern-card">
+                                <div class="modern-card-header">
+                                    <i class="fas fa-edit me-2"></i>Kép Adatai
+                                </div>
+                                <div class="modern-card-body">
+                                    <div class="mb-3">
+                                        <label for="title" class="form-label">Kép Címe (opcionális)</label>
+                                        <input type="text" class="form-control" id="title" name="title" 
+                                               value="<%= isEdit ? galleryItem.title : '' %>">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="category" class="form-label">Kategória (opcionális)</label>
+                                        <input type="text" class="form-control" id="category" name="category" 
+                                               value="<%= isEdit ? galleryItem.category : '' %>">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="galleryImageFile" class="form-label">
+                                            <%= isEdit ? 'Új képfájl (ha cserélni szeretnéd)' : 'Képfájl kiválasztása' %>
+                                            <% if (!isEdit) { %><span class="text-danger">*</span><% } %>
+                                        </label>
+                                        <input class="form-control" type="file" id="galleryImageFile" name="galleryImage" 
+                                               accept="image/jpeg, image/png, image/gif, image/webp" <%= !isEdit ? 'required' : '' %>>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <div class="modern-card">
+                                <div class="modern-card-header">
+                                    <i class="fas fa-eye me-2"></i>Előnézet
+                                </div>
+                                <div class="modern-card-body text-center">
+                                    <div id="imagePreview" class="mb-3" style="min-height: 150px; border: 1px dashed var(--bs-border-color); display: flex; align-items: center; justify-content: center; background-color: var(--bs-tertiary-bg);">
+                                        <% if (isEdit && galleryItem && galleryItem.image_url) { %>
+                                            <img src="<%= galleryItem.image_url %>" class="img-thumbnail" style="max-height: 200px; object-fit: contain;" alt="Jelenlegi kép">
+                                        <% } else { %>
+                                            <span class="text-muted">Kép előnézete itt jelenik meg</span>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="/manager/gallery" class="btn btn-modern btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Mégse
+                        </a>
+                        <button type="submit" class="btn btn-modern btn-primary">
+                            <i class="fas fa-<%= isEdit ? 'save' : 'upload' %> me-2"></i>
+                            <%= isEdit ? 'Módosítások Mentése' : 'Kép Feltöltése' %>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('galleryImageFile');
+        const imagePreview = document.getElementById('imagePreview');
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        imagePreview.innerHTML = `
+                            <img src="${e.target.result}" class="img-thumbnail" 
+                                 style="max-height: 200px; object-fit: contain;" alt="Kép előnézet">
+                        `;
+                    };
+                    reader.readAsDataURL(file);
+                } else if (file) {
+                    alert('Csak képfájlokat lehet feltölteni!');
+                    fileInput.value = '';
+                }
+            });
+        }
+    });
+    </script>
+
+<%- include('../partials/manager/footer') %>

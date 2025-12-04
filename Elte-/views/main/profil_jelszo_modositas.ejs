@@ -1,0 +1,92 @@
+<%# publicHU/html/main/profil_jelszo_modositas.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<%# --- profil_jelszo_modositas.ejs --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: 'Jelszó Módosítása', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="true" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: true, username: typeof username !== 'undefined' ? username : null }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'profil' }); %>
+
+    <section class="hero-section hero-section-simple">
+        <div class="hero-content container">
+            <h1>Jelszó Módosítása</h1>
+            <p class="breadcrumbs"><a href="/">Kezdőlap</a> &gt; <a href="/profil">Profilom</a> &gt; Jelszó Módosítása</p>
+        </div>
+    </section>
+
+    <main class="content-area container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6 col-xl-5">
+                <div class="card shadow-sm auth-form-section"> <%# Használhatjuk a korábbi auth stílust %>
+                    <div class="card-body p-4 p-md-5">
+                        <h2 class="text-center h4 mb-4">Új jelszó beállítása</h2>
+
+                        <%# Hiba/Siker üzenetek %>
+                        <% if (typeof error !== 'undefined' && error) { %>
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <%= error %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        <% } %>
+                        <% if (typeof success !== 'undefined' && success) { %>
+                             <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                 <%= success %>
+                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                             </div>
+                         <% } %>
+
+                        <form method="POST" action="/profil/jelszo-modositas" class="needs-validation" novalidate>
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                            <div class="mb-3">
+                                <label for="current_password" class="form-label">Jelenlegi jelszó <span class="text-danger">*</span></label>
+                                <input type="password" id="current_password" name="current_password" class="form-control" required>
+                                <div class="invalid-feedback">A jelenlegi jelszó megadása kötelező.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="new_password" class="form-label">Új jelszó (min. 8 karakter) <span class="text-danger">*</span></label>
+                                <input type="password" id="new_password" name="new_password" class="form-control" required minlength="8">
+                                <div class="form-text small">Legalább 8 karakter hosszúnak kell lennie.</div>
+                                <div class="invalid-feedback">Az új jelszónak legalább 8 karakternek kell lennie.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="new_password_confirm" class="form-label">Új jelszó megerősítése <span class="text-danger">*</span></label>
+                                <input type="password" id="new_password_confirm" name="new_password_confirm" class="form-control" required minlength="8">
+                                <div class="invalid-feedback">Kérjük, erősítse meg az új jelszót (egyeznie kell).</div>
+                            </div>
+
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg">Jelszó Módosítása</button>
+                            </div>
+                        </form>
+                        <p class="text-center mt-3 mb-0">
+                            <a href="/profil" class="link-secondary small"><i class="fas fa-arrow-left me-1"></i>Vissza a profilomhoz</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</div>
+
+    <%- include('../partials/_footer'); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script> <%# Ez aktiválja a jelszó egyezés validációt is %>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+<%# publicHU/html/partials/_cookie_banner.ejs %>
+<%# Ez a partial felelős a süti elfogadási sáv megjelenítéséért. %>
+<%# A JavaScript (uiHelpers.js) kezeli a láthatóságát és a gombok működését. %>
+
+<div id="cookieConsentBanner" class="cookie-consent-banner"> <%# Fő konténer, ID a JS-hez %>
+    <p class="cookie-consent-text mb-0"> <%# Szöveg konténere %>
+        Oldalunk süti fájlokat használ. Ezeket a fájlokat az Ön gépén tárolja a rendszer.
+        A cookie-k személyek azonosítására nem alkalma…lja
+        <a href="/adatvedelem" target="_blank" rel="noopener noreferrer">Adatvédelmi tájékoztatónkban</a>.
+    </p>
+    <div class="cookie-buttons ms-md-auto"> <%# Gombok konténere, nagyobb képernyőn jobbra tolva %>
+        <button type="button" id="cookieRejectBtn" class="btn btn-sm btn-outline-light me-2 cookie-btn reject">Elutasítom</button>
+        <button type="button" id="cookieAcceptBtn" class="btn btn-sm btn-primary cookie-btn accept">Elfogadom</button>
+    </div>
+</div>

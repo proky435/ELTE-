@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validáció Teszt - ELTE Sport</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/css.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🧪 Client-side Validáció Teszt</h3>
+                        <p class="mb-0 text-muted">Teszteld az új validációs funkciókat!</p>
+                    </div>
+                    <div class="card-body">
+                        <form id="testForm" novalidate>
+                            <!-- Minimális hossz teszt -->
+                            <div class="mb-3">
+                                <label for="minLengthTest" class="form-label">
+                                    <strong>Minimális hossz teszt</strong> (min. 5 karakter)
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="minLengthTest"
+                                       data-validate="required minlength" 
+                                       data-validate-minlength="5"
+                                       placeholder="Írj be legalább 5 karaktert...">
+                            </div>
+
+                            <!-- Maximális hossz teszt -->
+                            <div class="mb-3">
+                                <label for="maxLengthTest" class="form-label">
+                                    <strong>Maximális hossz teszt</strong> (max. 20 karakter)
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="maxLengthTest"
+                                       data-validate="maxlength" 
+                                       data-validate-maxlength="20"
+                                       placeholder="Maximum 20 karakter...">
+                            </div>
+
+                            <!-- Szám validáció teszt -->
+                            <div class="mb-3">
+                                <label for="numberTest" class="form-label">
+                                    <strong>Szám validáció teszt</strong> (csak számok)
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="numberTest"
+                                       data-validate="number"
+                                       placeholder="Írj be egy számot...">
+                            </div>
+
+                            <!-- Telefonszám teszt -->
+                            <div class="mb-3">
+                                <label for="phoneTest" class="form-label">
+                                    <strong>Telefonszám teszt</strong> (+36 vagy 06 formátum)
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="phoneTest"
+                                       data-validate="phone"
+                                       placeholder="+36301234567 vagy 06301234567">
+                            </div>
+
+                            <!-- Felhasználónév teszt -->
+                            <div class="mb-3">
+                                <label for="usernameTest" class="form-label">
+                                    <strong>Felhasználónév teszt</strong> (3-20 karakter, betűk, számok, _ és -)
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="usernameTest"
+                                       data-validate="username"
+                                       placeholder="felhasznalo_123">
+                            </div>
+
+                            <!-- Email teszt -->
+                            <div class="mb-3">
+                                <label for="emailTest" class="form-label">
+                                    <strong>Email teszt</strong> (standard email validáció)
+                                </label>
+                                <input type="email" 
+                                       class="form-control" 
+                                       id="emailTest"
+                                       data-validate="email"
+                                       placeholder="pelda@email.com">
+                            </div>
+
+                            <!-- Kombinált validáció teszt -->
+                            <div class="mb-3">
+                                <label for="combinedTest" class="form-label">
+                                    <strong>Kombinált teszt</strong> (kötelező + min 8 + max 50 karakter)
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="combinedTest"
+                                       data-validate="required minlength maxlength" 
+                                       data-validate-minlength="8"
+                                       data-validate-maxlength="50"
+                                       placeholder="Minimum 8, maximum 50 karakter...">
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    🔍 Validáció Tesztelése
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="clearForm">
+                                    🗑️ Form Törlése
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="mt-4">
+                            <h5>📋 Tesztelési útmutató:</h5>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">1. Próbálj ki minden mezőt helyes és helytelen adatokkal</li>
+                                <li class="list-group-item">2. Figyeld meg a hibaüzenetek megjelenését</li>
+                                <li class="list-group-item">3. Ellenőrizd a Bootstrap validációs stílusokat (piros/zöld keretek)</li>
+                                <li class="list-group-item">4. Nyomd meg a "Validáció Tesztelése" gombot a teljes form ellenőrzéséhez</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        import { validateField, validateForm, showFieldError, clearFieldError } from '/js/modules/validation.js';
+        import { showToast } from '/js/modules/uiHelpers.js';
+
+        const form = document.getElementById('testForm');
+        const clearBtn = document.getElementById('clearForm');
+
+        // Real-time validáció minden input mezőn
+        form.querySelectorAll('input').forEach(input => {
+            input.addEventListener('blur', () => {
+                const isValid = validateField(input);
+                console.log(`${input.id} validáció:`, isValid);
+            });
+
+            input.addEventListener('input', () => {
+                // Töröljük a korábbi hibát gépelés közben
+                clearFieldError(input);
+            });
+        });
+
+        // Form submit validáció
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const isFormValid = validateForm(form);
+            
+            if (isFormValid) {
+                showToast('✅ Minden mező valid! A validáció sikeres.', 'success', 4000);
+                console.log('✅ Form validáció sikeres!');
+            } else {
+                showToast('❌ Van hibás mező! Ellenőrizd a piros mezőket.', 'error', 4000);
+                console.log('❌ Form validáció sikertelen!');
+            }
+        });
+
+        // Form törlése
+        clearBtn.addEventListener('click', () => {
+            form.reset();
+            form.querySelectorAll('input').forEach(input => {
+                clearFieldError(input);
+            });
+            showToast('🗑️ Form törölve!', 'info', 2000);
+        });
+
+        console.log('🧪 Validáció teszt oldal betöltve!');
+    </script>
+</body>
+</html>

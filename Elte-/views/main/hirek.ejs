@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<%# --- hirek.ejs (Hírek Lista - Eredeti, szerveroldali lapozással) --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof pageTitle !== 'undefined' ? pageTitle : 
+            (typeof isEnglish !== 'undefined' && isEnglish ? 'News' : 'Hírek'), 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'hirek', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+    <section class="hero-section hero-section-modern" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url('/images/facilities/facility-placeholder.png'); background-size: cover; background-position: center; background-attachment: fixed;">
+        <div class="hero-content container text-center">
+            <div class="hero-badge mb-3">
+                <span class="badge bg-dark-subtle text-body px-3 py-2 rounded-pill">
+                    <i class="fas fa-newspaper me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Latest News
+                    <% } else { %>
+                        Friss Hírek
+                    <% } %>
+                </span>
+            </div>
+            <h1 class="display-2 fw-bold mb-4 text-white hero-title">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    News
+                <% } else { %>
+                    Hírek
+                <% } %>
+            </h1>
+            <p class="lead mb-4 text-white-75 hero-subtitle">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Stay updated with the latest news and announcements
+                <% } else { %>
+                    Maradjon naprakész a legfrissebb híreinkkel és bejelentéseinkkel
+                <% } %>
+            </p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center bg-transparent">
+                    <li class="breadcrumb-item">
+                        <a href="/" class="text-white-75">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Home
+                            <% } else { %>
+                                Kezdőlap
+                            <% } %>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            News
+                        <% } else { %>
+                            Hírek
+                        <% } %>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <main class="content-area container py-5">
+        <%# === Hírek Lista (Bootstrap Card-okkal) === %>
+        <%# A newsListContainer ID-t itt nem használjuk aktívan az AJAX-hoz, de maradhat %>
+        <div id="newsListContainer"> 
+            <% let newsItemsFound = typeof newsItems !== 'undefined' && newsItems.length > 0; %>
+            <% if (newsItemsFound) { %>
+                <% newsItems.forEach(item => { %>
+                    <div class="card mb-4 shadow-sm news-card-bs">
+                        <div class="row g-0">
+                            <% if (item.image_url) { %>
+                                <div class="col-md-4">
+                                    <a href="/hirek/<%= item.slug %>">
+                                        <img src="<%= item.image_url %>" class="img-fluid rounded-start" alt="<%= item.title %>" style="object-fit: cover; height: 100%; min-height: 180px;">
+                                    </a>
+                                </div>
+                            <% } %>
+                            <div class="<%= item.image_url ? 'col-md-8' : 'col-12' %>"> 
+                                <div class="card-body d-flex flex-column h-100">
+                                    <h2 class="card-title h4 mb-1">
+                                        <a href="/hirek/<%= item.slug %>" class="text-decoration-none"><%= item.title %></a>
+                                        <% if (item.pdf_url) { %>
+                                            <span class="badge bg-danger ms-2" title="PDF melléklet">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </span>
+                                        <% } %>
+                                    </h2>
+                                    <p class="card-subtitle mb-2 text-muted">
+                                        <small>
+                                            <i class="fas fa-calendar-alt fa-fw me-1"></i>
+                                            <%# A formatted_publish_date-et a szerveroldalnak kell biztosítania, ha használjuk %>
+                                            <%= item.formatted_publish_date || (item.publish_date ? new Date(item.publish_date).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }) : '') %>
+                                        </small>
+                                    </p>
+                                    <% if(item.excerpt) { %>
+                                        <p class="card-text news-excerpt flex-grow-1"><%- item.excerpt %></p>
+                                    <% } else { %>
+                                        <div class="flex-grow-1"></div>
+                                    <% } %>
+                                    <a href="/hirek/<%= item.slug %>" class="btn btn-sm btn-primary align-self-start read-more-bs mt-auto">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Read more <i class="fas fa-arrow-right ms-1"></i>
+                                        <% } else { %>
+                                            Tovább olvasom <i class="fas fa-arrow-right ms-1"></i>
+                                        <% } %>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <p class="text-center fst-italic my-5">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Currently there are no news items to display.
+                    <% } else { %>
+                        Jelenleg nincsenek megjeleníthető hírek.
+                    <% } %>
+                </p>
+            <% } %>
+        </div>
+        <%# === Hírek Lista VÉGE === %>
+
+        
+     <%# === LAPOZÁS === %>
+
+<% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+<nav aria-label="<% if (typeof isEnglish !== 'undefined' && isEnglish) { %>News pagination<% } else { %>Hírek lapozó<% } %>" class="mt-5 d-flex justify-content-center">
+<ul class="pagination">
+<%# Előző oldal gomb %>
+<li class="page-item <%= page <= 1 ? 'disabled' : '' %>">
+<a class="page-link" href="/hirek?page=<%= page - 1 %>" aria-label="<% if (typeof isEnglish !== 'undefined' && isEnglish) { %>Previous<% } else { %>Előző<% } %>">
+<span aria-hidden="true">&laquo;</span>
+</a>
+</li>
+<%# Oldalszámok (Egyszerűsített verzió - Mindig kiírja az összeset) %>
+<%# TODO: Később lehetne okosabb logikát írni (pl. ...-tal rövidíteni), ha sok oldal van %>
+<% for(let i = 1; i <= totalPages; i++) { %>
+<li class="page-item <%= i === page ? 'active' : '' %>">
+<a class="page-link" href="/hirek?page=<%= i %>"><%= i %></a>
+</li>
+<% } %>
+
+<%# Következő oldal gomb %>
+
+<li class="page-item <%= page >= totalPages ? 'disabled' : '' %>">
+<a class="page-link" href="/hirek?page=<%= page + 1 %>" aria-label="<% if (typeof isEnglish !== 'undefined' && isEnglish) { %>Next<% } else { %>Következő<% } %>">
+<span aria-hidden="true">&raquo;</span>
+</a>
+</li>
+</ul>
+</nav>
+<% } %>
+
+<%# === LAPOZÁS VÉGE === %>
+        
+    </main>
+</div>
+
+    <%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+    <%# include('../partials/_modals'); %> 
+    <%- include('../partials/_global_spinner'); %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script> 
+</body>
+</html>

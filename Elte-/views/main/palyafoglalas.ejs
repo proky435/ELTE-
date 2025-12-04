@@ -1,0 +1,238 @@
+<%# publicHU/html/main/palyafoglalas.ejs %>
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof isEnglish !== 'undefined' && isEnglish ? 'Court Booking' : 'Pályafoglalás', 
+        isAdminPage: false 
+    }); %>
+
+    <%# === FullCalendar Scriptek (HEAD-ben) === %>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/interaction@6.1.15/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.15/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/timegrid@6.1.15/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/list@6.1.15/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/hu.global.min.js'></script>
+
+    
+    <%# ======================================= %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" 
+      data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'palyafoglalas', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+    <section class="hero-section hero-section-modern" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url('/images/facilities/facility-placeholder.png'); background-size: cover; background-position: center; background-attachment: fixed;">
+        <div class="hero-content container text-center">
+            <div class="hero-badge mb-3">
+                <span class="badge bg-dark-subtle text-body px-3 py-2 rounded-pill">
+                    <i class="fas fa-calendar-check me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Online Booking
+                    <% } else { %>
+                        Online Foglalás
+                    <% } %>
+                </span>
+            </div>
+            <h1 class="display-2 fw-bold mb-4 text-white hero-title">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Court Booking
+                <% } else { %>
+                    Pályafoglalás
+                <% } %>
+            </h1>
+            <p class="lead mb-4 text-white-75 hero-subtitle">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Book your favorite sports courts quickly and easily
+                <% } else { %>
+                    Foglalja le kedvenc sportpályáit gyorsan és egyszerűen
+                <% } %>
+            </p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center bg-transparent">
+                    <li class="breadcrumb-item">
+                        <a href="/" class="text-white-75">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Home
+                            <% } else { %>
+                                Kezdőlap
+                            <% } %>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Court Booking
+                        <% } else { %>
+                            Pályafoglalás
+                        <% } %>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <main class="content-area container py-4">
+
+        <%# === Szűrők (Bootstrap Form/Grid) === %>
+        <div class="row g-2 align-items-end mb-4 p-3 border rounded bg-body-tertiary booking-filters-bs">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-2 mb-sm-0">
+                <label for="select-helyszin" class="form-label fw-bold small mb-1">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Location:
+                    <% } else { %>
+                        Helyszín:
+                    <% } %>
+                </label>
+                <select class="form-select form-select-sm" name="helyszin" id="select-helyszin">
+                    <option value="">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            All locations
+                        <% } else { %>
+                            Összes helyszín
+                        <% } %>
+                    </option>
+                    <% if (typeof facilities !== 'undefined' && facilities.length > 0) { %>
+                        <% facilities.forEach(facility => { %>
+                            <%# Az URL query paraméter alapján előre kiválasztjuk, ha van %>
+                            <option value="<%= facility.slug %>" <%= (typeof selectedFacilitySlug !== 'undefined' && selectedFacilitySlug === facility.slug) ? 'selected' : '' %>>
+                                <%= facility.name %>
+                            </option>
+                        <% }); %>
+                    <% } %>
+                </select>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-2 mb-sm-0">
+                <label for="select-sportag" class="form-label fw-bold small mb-1">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Sport:
+                    <% } else { %>
+                        Sportág:
+                    <% } %>
+                </label>
+                <select class="form-select form-select-sm" name="sportag" id="select-sportag">
+                    <option value="">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            All sports
+                        <% } else { %>
+                            Összes sportág
+                        <% } %>
+                    </option>
+                    <% if (typeof sportTypes !== 'undefined' && sportTypes.length > 0) { %>
+                        <% sportTypes.forEach(sport => { %>
+                            <option value="<%= sport.id %>" <%= (typeof selectedSportType !== 'undefined' && selectedSportType === sport.id) ? 'selected' : '' %>>
+                                <%= sport.name.charAt(0).toUpperCase() + sport.name.slice(1) %>
+                            </option>
+                        <% }); %>
+                    <% } else { %>
+                        <option value="" disabled>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                -- Choose location first (or no sports available) --
+                            <% } else { %>
+                                -- Válassz helyszínt előbb (vagy nincsenek sportágak) --
+                            <% } %>
+                        </option>
+                    <% } %>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-4 col-lg-3">
+                 <label for="select-resource" class="form-label fw-bold small mb-1">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Court/Room:
+                    <% } else { %>
+                        Pálya/Terem:
+                    <% } %>
+                </label>
+                 <select class="form-select form-select-sm" name="resource" id="select-resource" disabled>
+                     <option value="">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            -- Choose location/sport --
+                        <% } else { %>
+                            -- Válassz helyszínt/sportágat --
+                        <% } %>
+                    </option>
+                     <%# Ezt a JS tölti fel dinamikusan az apiClient.fetchResources alapján %>
+                     <%# Ha van selectedResourceId (URL-ből), akkor a JS-nek kell kiválasztania %>
+                 </select>
+             </div>
+             <%# Opcionális "Szűrők törlése" gomb, ha van aktív szűrő %>
+             <% if (typeof selectedFacilitySlug !== 'undefined' && selectedFacilitySlug || typeof selectedSportType !== 'undefined' && selectedSportType) { %>
+                 <div class="col-auto ms-md-auto mt-2 mt-md-0">
+                     <a href="/palyafoglalas" class="btn btn-sm btn-outline-secondary">
+                         <i class="fas fa-times fa-fw"></i>
+                         <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Clear filters
+                        <% } else { %>
+                            Szűrők törlése
+                        <% } %>
+                     </a>
+                 </div>
+             <% } %>
+        </div>
+        <%# === Szűrők VÉGE === %>
+
+        <%# Naptár Töltésjelző %>
+        <div id="calendar-loading" style="display: none; text-align: center; padding: 20px;">
+             <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                 <span class="visually-hidden">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Loading...
+                    <% } else { %>
+                        Töltés...
+                    <% } %>
+                </span>
+             </div>
+             <p class="mt-2 text-muted">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Loading calendar...
+                <% } else { %>
+                    Naptár betöltése...
+                <% } %>
+            </p>
+        </div>
+
+        
+
+        <%# Naptár Akció Visszajelző (pl. hiba esetén a FullCalendar-ből) %>
+        <div id="calendarActionStatus" class="alert" role="alert" style="display: none; margin-top: 1rem; margin-bottom: 1rem;"></div>
+
+        <%# FullCalendar Konténer %>
+        <div id='calendar' class="mb-4 p-md-3 border rounded shadow-sm bg-body"></div>
+
+        <%# Figyelmeztetés, ha nincs bejelentkezve %>
+        <% if (typeof loggedIn === 'undefined' || !loggedIn) { %>
+            <div class="alert alert-info text-center mt-4" role="alert">
+                <i class="fas fa-info-circle me-2"></i>
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    To make a booking, please <a href="/bejelentkezes?returnTo=/palyafoglalas" class="alert-link">log in</a> or <a href="/regisztracio" class="alert-link">register</a>!
+                <% } else { %>
+                    A foglaláshoz kérjük, <a href="/bejelentkezes?returnTo=/palyafoglalas" class="alert-link">jelentkezzen be</a> vagy <a href="/regisztracio" class="alert-link">regisztráljon</a>!
+                <% } %>
+            </div>
+        <% } %>
+
+    </main>
+
+    <%# Modális Ablakok (Kiszervezve Partialokba) %>
+    <%- include('../partials/modals/_booking_new_modal'); %>
+    <%- include('../partials/modals/_booking_detail_modal'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+
+</div> <%# .site-wrapper vége %>
+
+    <%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+
+    <%# JavaScript Fájlok %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,681 @@
+<%# views/manager/shift_monitoring.ejs %>
+<%- include('../partials/manager/header', { title: 'Műszak Figyelés' }) %>
+<%- include('../partials/manager/_sidebar', { user: user, csrfToken: csrfToken, current: 'shift-monitoring' }) %>
+
+<style>
+    /* Sötét téma támogatás */
+    [data-bs-theme="dark"] .shift-card {
+        background-color: var(--bs-dark);
+        border-color: var(--bs-gray-700);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .shift-card:hover {
+        background-color: var(--bs-gray-800);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255,255,255,0.1);
+    }
+    
+    [data-bs-theme="dark"] .stats-card {
+        background: linear-gradient(135deg, var(--bs-primary), var(--bs-primary-dark));
+        border: none;
+    }
+    
+    [data-bs-theme="dark"] .handover-item {
+        background-color: var(--bs-gray-800) !important;
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .bg-body-secondary {
+        background-color: var(--bs-gray-800) !important;
+    }
+    
+    [data-bs-theme="dark"] .text-body {
+        color: var(--bs-light) !important;
+    }
+    
+    .shift-card {
+        border-left: 4px solid var(--bs-primary);
+        transition: all 0.3s ease;
+    }
+    
+    .shift-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .stats-card {
+        background: linear-gradient(135deg, var(--bs-primary), var(--bs-primary-dark));
+        color: white;
+        border: none;
+    }
+    
+    .stats-number {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+    
+    .shift-card {
+        transition: all 0.3s ease;
+        border-left: 4px solid #dee2e6;
+    }
+    .shift-card.active {
+        border-left-color: #198754;
+        background-color: #f8fff9;
+    }
+    .shift-card.late {
+        border-left-color: #ffc107;
+        background-color: #fffbf0;
+    }
+    .shift-card.absent {
+        border-left-color: #dc3545;
+        background-color: #fff5f5;
+    }
+    .shift-card.replacement {
+        border-left-color: #0d6efd;
+        background-color: #f0f8ff;
+    }
+    .stats-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    .stats-card .card-body {
+        padding: 1.5rem;
+    }
+    .stats-number {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+    .auto-refresh-indicator {
+        animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+</style>
+
+<div class="main-content flex-grow-1 d-flex flex-column" style="margin-left:220px;">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="mb-0"><i class="bi bi-clock-history me-2"></i>Műszak Figyelés</h1>
+            </div>
+
+            <style>
+                .shift-card {
+                    transition: all 0.3s ease;
+                    border-left: 4px solid #dee2e6;
+                }
+                .shift-card.active {
+                    border-left-color: #198754;
+                    background-color: #f8fff9;
+                }
+                .shift-card.late {
+                    border-left-color: #ffc107;
+                    background-color: #fffbf0;
+                }
+                .shift-card.absent {
+                    border-left-color: #dc3545;
+                    background-color: #fff5f5;
+                }
+                .shift-card.replacement {
+                    border-left-color: #0d6efd;
+                    background-color: #f0f8ff;
+                }
+                .stats-card {
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                }
+                .stats-card .card-body {
+                    padding: 1.5rem;
+                }
+                .stats-number {
+                    font-size: 2rem;
+                    font-weight: bold;
+                }
+                .auto-refresh-indicator {
+                    animation: pulse 2s infinite;
+                }
+                @keyframes pulse {
+                    0% { opacity: 1; }
+                    50% { opacity: 0.5; }
+                    100% { opacity: 1; }
+                }
+            </style>
+
+            <!-- Vezérlőpanel -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label for="facilitySelect" class="form-label">Létesítmény</label>
+                            <select class="form-select" id="facilitySelect">
+                                <% facilities.forEach(facility => { %>
+                                    <option value="<%= facility.id %>"><%= facility.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="dateInput" class="form-label">Dátum</label>
+                            <input type="date" class="form-control" id="dateInput" value="<%= new Date().toISOString().split('T')[0] %>">
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="autoRefresh" checked>
+                                <label class="form-check-label" for="autoRefresh">
+                                    <span id="autoRefreshLabel">Automatikus frissítés (30s)</span>
+                                    <i class="bi bi-arrow-clockwise auto-refresh-indicator ms-2" id="refreshIcon"></i>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary w-100" id="refreshBtn">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Frissítés
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statisztikák -->
+            <div class="row mb-4" id="statsRow">
+                <!-- Dinamikusan töltődik -->
+            </div>
+
+            <!-- Műszakok -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-people"></i> Személyzeti Műszakok
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="shiftsContainer" class="row">
+                        <div class="col-12 text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Betöltés...</span>
+                            </div>
+                            <p class="mt-2 text-muted">Műszakok betöltése...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recepciós Műszakátadások -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-journal-text"></i> Műszakátadások
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="handoversContainer">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Betöltés...</span>
+                            </div>
+                            <p class="mt-2 text-muted">Műszakátadások betöltése...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Helyettesítés modal -->
+<div class="modal fade" id="replacementModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Helyettesítés</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="replacementForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="replacementStaff" class="form-label">Helyettes</label>
+                        <select id="replacementStaff" name="replacement_staff_id" class="form-select" required>
+                            <option value="">Válassz helyettest...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="replacementReason" class="form-label">Indok</label>
+                        <textarea id="replacementReason" name="reason" class="form-control" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Mégse</button>
+                    <button type="submit" class="btn btn-primary">Helyettesítés</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // showToast függvény helyi implementációja
+    function showToast(message, type = 'info') {
+        // Egyszerű toast implementáció
+        const toastContainer = document.getElementById('toast-container') || createToastContainer();
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info'} alert-dismissible fade show`;
+        toast.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        toastContainer.appendChild(toast);
+        setTimeout(() => toast.remove(), 5000);
+    }
+    
+    function createToastContainer() {
+        const container = document.createElement('div');
+        container.id = 'toast-container';
+        container.style.position = 'fixed';
+        container.style.top = '20px';
+        container.style.right = '20px';
+        container.style.zIndex = '9999';
+        document.body.appendChild(container);
+        return container;
+    }
+    
+    // DOM elemek
+    const facilitySelect = document.getElementById('facilitySelect');
+    const dateInput = document.getElementById('dateInput');
+    const autoRefresh = document.getElementById('autoRefresh');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const statsRow = document.getElementById('statsRow');
+    const shiftsContainer = document.getElementById('shiftsContainer');
+    let replacementModal;
+    const replacementForm = document.getElementById('replacementForm');
+    
+    // Bootstrap modal inicializálása a DOM betöltése után
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof bootstrap !== 'undefined') {
+            replacementModal = new bootstrap.Modal(document.getElementById('replacementModal'));
+        }
+    });
+    
+    let refreshInterval = null;
+    let currentShiftId = null;
+    
+    // Műszakok betöltése
+    async function loadShifts() {
+        if (!facilitySelect.value) return;
+        
+        try {
+            const params = new URLSearchParams({
+                facility_id: facilitySelect.value,
+                date: dateInput.value
+            });
+            
+            const response = await fetch(`/manager/api/shifts/monitoring?${params}`);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            // Ellenőrizzük a válasz struktúráját
+            console.log('API Response:', data);
+            
+            // Biztonságos adatkezelés
+            const stats = data.stats || {};
+            const shifts = data.shifts || data || []; // Ha a data maga a shifts array
+            const handovers = data.handovers || []; // Recepciós műszakátadások
+            
+            renderStats(stats);
+            renderShifts(Array.isArray(shifts) ? shifts : []);
+            renderHandovers(handovers);
+            
+        } catch (error) {
+            console.error('Hiba a műszakok betöltésekor:', error);
+            showToast('Hiba a műszakok betöltésekor: ' + error.message, 'error');
+            
+            // Alapértelmezett üres adatok megjelenítése
+            renderStats({});
+            renderShifts([]);
+            renderHandovers([]);
+        }
+    }
+    
+    // Recepciós műszakátadások renderelése
+    function renderHandovers(handovers) {
+        const handoversContainer = document.getElementById('handoversContainer');
+        
+        if (handovers.length === 0) {
+            handoversContainer.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="bi bi-journal-x display-4 text-muted"></i>
+                    <p class="mt-2 text-muted">Nincsenek műszakátadások a kiválasztott napra.</p>
+                </div>
+            `;
+            return;
+        }
+
+        let handoversHtml = '';
+        handovers.forEach(handover => {
+            const time = new Date(handover.created_at).toLocaleTimeString('hu-HU', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            const typeColor = handover.handover_type === 'checkin' ? 'success' : 
+                             handover.handover_type === 'checkout' ? 'warning' : 'info';
+            
+            handoversHtml += `
+                <div class="border-start border-3 border-${typeColor} bg-body-secondary p-3 mb-3 rounded-end">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <strong class="text-body">${handover.user_name}</strong>
+                        <small class="text-muted">${time}</small>
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge bg-secondary me-2">${handover.shift_type}</span>
+                        <span class="badge bg-${typeColor} me-2">${getHandoverTypeName(handover.handover_type)}</span>
+                    </div>
+                    ${handover.handover_details ? `<div class="small text-muted">${handover.handover_details}</div>` : ''}
+                    ${handover.cash_amount ? `<div class="mt-1 small text-body"><strong>Készpénz:</strong> ${handover.cash_amount} Ft</div>` : ''}
+                    ${handover.keys_handed ? `<div class="mt-1 small text-body"><strong>Kulcsok átadva:</strong> Igen</div>` : ''}
+                </div>
+            `;
+        });
+        
+        handoversContainer.innerHTML = handoversHtml;
+    }
+    
+    // Segédfüggvény a műszakátadás típus nevéhez
+    function getHandoverTypeName(type) {
+        const names = {
+            'checkin': 'Belépés',
+            'checkout': 'Kilépés',
+            'handover': 'Átadás',
+            'note': 'Megjegyzés'
+        };
+        return names[type] || type;
+    }
+    
+    // Statisztikák renderelése
+    function renderStats(stats) {
+        // Biztonsági ellenőrzés a stats objektumra
+        const safeStats = stats || {};
+        
+        statsRow.innerHTML = `
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <div class="stats-number">${safeStats.total || 0}</div>
+                        <div>Összes műszak</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <div class="stats-number">${safeStats.active || 0}</div>
+                        <div>Aktív</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <div class="stats-number">${safeStats.late || 0}</div>
+                        <div>Késő</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <div class="stats-number">${safeStats.absent || 0}</div>
+                        <div>Hiányzó</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // Műszakok renderelése
+    function renderShifts(shifts) {
+        if (shifts.length === 0) {
+            shiftsContainer.innerHTML = '<div class="col-12 text-center py-4 text-muted">Nincsenek műszakok erre a napra</div>';
+            return;
+        }
+        
+        shiftsContainer.innerHTML = shifts.map(shift => `
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card shift-card ${getShiftStatusClass(shift.status)}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="card-title mb-0">${shift.staff_name}</h6>
+                            <span class="badge bg-${getStatusColor(shift.status)}">${getStatusName(shift.status)}</span>
+                        </div>
+                        <p class="card-text small text-muted mb-2">${shift.role || 'Munkatárs'}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="time-display">${formatTime(shift.start_time)} - ${formatTime(shift.end_time)}</span>
+                            <div class="btn-group btn-group-sm">
+                                ${shift.status === 'scheduled' ? `
+                                    <button class="btn btn-outline-success btn-sm shift-checkin-btn" data-shift-id="${shift.id}">
+                                        <i class="bi bi-check-circle"></i>
+                                    </button>
+                                ` : ''}
+                                ${shift.status === 'in-progress' ? `
+                                    <button class="btn btn-outline-warning btn-sm shift-checkout-btn" data-shift-id="${shift.id}">
+                                        <i class="bi bi-x-circle"></i>
+                                    </button>
+                                ` : ''}
+                                <button class="btn btn-outline-primary btn-sm shift-replacement-btn" data-shift-id="${shift.id}">
+                                    <i class="bi bi-person-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        ${shift.replacement_staff_name ? `
+                            <div class="mt-2 pt-2 border-top">
+                                <small class="text-info">
+                                    <i class="bi bi-arrow-right me-1"></i>Helyettes: ${shift.replacement_staff_name}
+                                </small>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    // Segédfüggvények
+    function getShiftStatusClass(status) {
+        const classes = {
+            'scheduled': '',
+            'in-progress': 'active',
+            'late': 'late',
+            'absent': 'absent',
+            'completed': 'active',
+            'replaced': 'replacement'
+        };
+        return classes[status] || '';
+    }
+    
+    function getStatusColor(status) {
+        const colors = {
+            'scheduled': 'secondary',
+            'in-progress': 'warning',
+            'late': 'warning',
+            'absent': 'danger',
+            'completed': 'success',
+            'replaced': 'info'
+        };
+        return colors[status] || 'secondary';
+    }
+    
+    function getStatusName(status) {
+        const names = {
+            'scheduled': 'Tervezett',
+            'in-progress': 'Folyamatban',
+            'late': 'Késő',
+            'absent': 'Hiányzó',
+            'completed': 'Befejezve',
+            'replaced': 'Helyettesítve'
+        };
+        return names[status] || status;
+    }
+    
+    function formatTime(timeString) {
+        return new Date(`2000-01-01T${timeString}`).toLocaleTimeString('hu-HU', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+    
+    // Műszak műveletek
+    window.checkIn = async function(shiftId) {
+        try {
+            const response = await fetch(`/manager/api/shifts/${shiftId}/checkin`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            });
+            
+            if (response.ok) {
+                showToast('Belépés rögzítve', 'success');
+                loadShifts();
+            } else {
+                throw new Error('Hiba a belépés rögzítésekor');
+            }
+        } catch (error) {
+            console.error('Hiba:', error);
+            showToast('Hiba a belépés rögzítésekor', 'error');
+        }
+    };
+    
+    window.checkOut = async function(shiftId) {
+        try {
+            const response = await fetch(`/manager/api/shifts/${shiftId}/checkout`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            });
+            
+            if (response.ok) {
+                showToast('Kilépés rögzítve', 'success');
+                loadShifts();
+            } else {
+                throw new Error('Hiba a kilépés rögzítésekor');
+            }
+        } catch (error) {
+            console.error('Hiba:', error);
+            showToast('Hiba a kilépés rögzítésekor', 'error');
+        }
+    };
+    
+    window.showReplacement = function(shiftId) {
+        currentShiftId = shiftId;
+        loadStaffMembers();
+        if (replacementModal) {
+            replacementModal.show();
+        } else {
+            console.error('Replacement modal not initialized');
+        }
+    };
+    
+    // Személyzet betöltése
+    async function loadStaffMembers() {
+        try {
+            const response = await fetch('/manager/api/staff-members');
+            const staff = await response.json();
+            
+            const select = document.getElementById('replacementStaff');
+            select.innerHTML = '<option value="">Válassz helyettest...</option>' +
+                staff.map(member => `<option value="${member.id}">${member.fullname}</option>`).join('');
+                
+        } catch (error) {
+            console.error('Hiba a személyzet betöltésekor:', error);
+        }
+    }
+    
+    // Event listener-ek
+    facilitySelect.addEventListener('change', loadShifts);
+    dateInput.addEventListener('change', loadShifts);
+    
+    // Shift action gombok event listener-ei (CSP compliance)
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.shift-checkin-btn')) {
+            const shiftId = e.target.closest('.shift-checkin-btn').dataset.shiftId;
+            checkIn(shiftId);
+        } else if (e.target.closest('.shift-checkout-btn')) {
+            const shiftId = e.target.closest('.shift-checkout-btn').dataset.shiftId;
+            checkOut(shiftId);
+        } else if (e.target.closest('.shift-replacement-btn')) {
+            const shiftId = e.target.closest('.shift-replacement-btn').dataset.shiftId;
+            showReplacement(shiftId);
+        }
+    });
+    
+    refreshBtn.addEventListener('click', loadShifts);
+    
+    // Automatikus frissítés
+    autoRefresh.addEventListener('change', function() {
+        if (this.checked) {
+            refreshInterval = setInterval(loadShifts, 30000);
+            document.getElementById('refreshIcon').style.display = 'inline';
+        } else {
+            clearInterval(refreshInterval);
+            document.getElementById('refreshIcon').style.display = 'none';
+        }
+    });
+    
+    // Helyettesítés form
+    replacementForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (!currentShiftId) return;
+        
+        try {
+            const formData = new FormData(this);
+            
+            const response = await fetch(`/manager/api/shifts/${currentShiftId}/replace`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({
+                    replacement_staff_id: formData.get('replacement_staff_id'),
+                    reason: formData.get('reason')
+                })
+            });
+            
+            if (response.ok) {
+                showToast('Helyettesítés rögzítve', 'success');
+                if (replacementModal) {
+                    replacementModal.hide();
+                }
+                loadShifts();
+            } else {
+                throw new Error('Hiba a helyettesítés rögzítésekor');
+            }
+        } catch (error) {
+            console.error('Hiba:', error);
+            showToast('Hiba a helyettesítés rögzítésekor', 'error');
+        }
+    });
+    
+    // Kezdeti betöltés
+    if (facilitySelect.options.length > 0) {
+        facilitySelect.selectedIndex = 0;
+        loadShifts();
+        
+        // Automatikus frissítés indítása
+        if (autoRefresh.checked) {
+            refreshInterval = setInterval(loadShifts, 30000);
+        }
+    }
+</script>
+
+<%- include('../partials/manager/footer') %>

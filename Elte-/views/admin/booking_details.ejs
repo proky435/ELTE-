@@ -1,0 +1,325 @@
+<%# publicHU/html/admin/booking_details.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: (typeof booking !== 'undefined' && booking) ? `Foglalás Részletei (ID: ${booking.booking_id})` : 'Foglalás Részletei', 
+        isAdminPage: true 
+    }); %>
+</head>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper">
+
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'bookings' }) %>
+
+    <main class="admin-content container py-4">
+
+        <% if (typeof booking !== 'undefined' && booking) { %>
+            <%# === Modern Page Header === %>
+            <div class="modern-page-header mb-4">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="/admin/bookings">Foglalások</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Részletek</li>
+                    </ol>
+                </nav>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="page-title mb-2">
+                            <i class="fas fa-calendar-check text-primary me-3"></i>
+                            Foglalás Részletei
+                        </h1>
+                        <p class="page-subtitle mb-0">ID: <%= booking.booking_id %></p>
+                    </div>
+                    <a href="/admin/bookings" class="btn btn-modern btn-outline-primary">
+                        <i class="fas fa-arrow-left me-2"></i>Vissza a listához
+                    </a>
+                </div>
+            </div>
+
+            <%# === Flash Üzenet Megjelenítés === %>
+            <% if (locals.success_msg && success_msg.length > 0 && success_msg[0] !== '') { %>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <%= success_msg %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <% } %>
+            <% if (locals.error_msg && error_msg.length > 0 && error_msg[0] !== '') { %>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <%= error_msg %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <% } %>
+            <% if (locals.info_msg && info_msg.length > 0 && info_msg[0] !== '') { %>
+                <div class="alert alert-info alert-dismissible fade show" role="alert">
+                    <%= info_msg %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <% } %>
+            <%# === Flash Üzenet VÉGE === %>
+
+            <div class="row g-4">
+                <%# Bal oldali oszlop: Foglalási és Felhasználói adatok %>
+                <div class="col-lg-7">
+                    <div class="modern-card mb-4">
+                        <div class="modern-card-header">
+                            <i class="fas fa-calendar-check me-2"></i>Foglalási Adatok
+                        </div>
+                        <div class="modern-card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Foglalás ID:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1"><%= booking.booking_id %></dd>
+
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Státusz:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1">
+                                    <span class="badge rounded-pill 
+                                        <% if (booking.status === 'cancelled') { %>
+                                            text-bg-danger
+                                        <% } else if (booking.payment_status === 'paid') { %>
+                                            text-bg-success
+                                        <% } else if (booking.payment_status === 'pending_payment') { %>
+                                            text-bg-warning
+                                        <% } else if (booking.payment_status === 'expired_unpaid') { %>
+                                            text-bg-secondary
+                                        <% } else { %>
+                                            text-bg-light text-dark border
+                                        <% } %>
+                                    ">
+                                        <% if (booking.status === 'cancelled') { %>
+                                            <%= booking.payment_status === 'cancelled_paid' ? 'Lemondva (fizetett)' : 'Lemondva' %>
+                                        <% } else if (booking.payment_status === 'paid') { %>
+                                            Fizetve
+                                        <% } else if (booking.payment_status === 'pending_payment') { %>
+                                            Fizetésre vár
+                                        <% } else if (booking.payment_status === 'expired_unpaid') { %>
+                                            Lejárt, nem fizetett
+                                        <% } else { %>
+                                            <%= booking.status ? (booking.status.charAt(0).toUpperCase() + booking.status.slice(1)) : 'Ismeretlen' %>
+                                        <% } %>
+                                    </span>
+                                </dd>
+
+                                <% if (booking.payment_status === 'pending_payment' && booking.payment_deadline) { %>
+                                    <dt class="col-sm-4 col-md-3 fw-semibold">Fiz. határidő:</dt>
+                                    <dd class="col-sm-8 col-md-9 mb-1"><%= new Date(booking.payment_deadline).toLocaleString('hu-HU', {dateStyle: 'short', timeStyle: 'short'}) %></dd>
+                                <% } %>
+                                <% if (booking.payment_status === 'paid' && booking.paid_at) { %>
+                                    <dt class="col-sm-4 col-md-3 fw-semibold">Fizetve ekkor:</dt>
+                                    <dd class="col-sm-8 col-md-9 mb-1"><%= new Date(booking.paid_at).toLocaleString('hu-HU', {dateStyle: 'short', timeStyle: 'short'}) %></dd>
+                                <% } %>
+
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Kezdés:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1"><%= booking.start_time ? new Date(booking.start_time).toLocaleString('hu-HU', { dateStyle: 'medium', timeStyle: 'short'}) : '-' %></dd>
+
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Vége:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1"><%= booking.end_time ? new Date(booking.end_time).toLocaleString('hu-HU', { dateStyle: 'medium', timeStyle: 'short'}) : '-' %></dd>
+
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Foglalás ideje:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1"><%= booking.booking_created_at ? new Date(booking.booking_created_at).toLocaleString('hu-HU', { dateStyle: 'medium', timeStyle: 'short'}) : '-' %></dd>
+
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Megjegyzés:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1"><%- booking.booking_notes || '-' %></dd> <%# Unescaped a HTML-hez %>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <% if (booking.payment_status === 'paid' || booking.price) { %>
+                    <div class="modern-card mb-4">
+                        <div class="modern-card-header">
+                            <i class="fas fa-credit-card me-2"></i>Fizetési Információk
+                        </div>
+                        <div class="modern-card-body">
+                            <dl class="row mb-0">
+                                <% if (booking.price) { %>
+                                    <dt class="col-sm-4 col-md-3 fw-semibold">Eredeti ár:</dt>
+                                    <dd class="col-sm-8 col-md-9 mb-1"><%= booking.price %> Ft</dd>
+                                <% } %>
+                                
+                                <% if (booking.payment_status === 'paid') { %>
+                                    <% if (booking.amount_paid) { %>
+                                        <dt class="col-sm-4 col-md-3 fw-semibold">Fizetett összeg:</dt>
+                                        <dd class="col-sm-8 col-md-9 mb-1">
+                                            <span class="text-success fw-bold"><%= booking.amount_paid %> Ft</span>
+                                        </dd>
+                                    <% } %>
+                                    
+                                    <% if (booking.credit_used && booking.credit_used > 0) { %>
+                                        <dt class="col-sm-4 col-md-3 fw-semibold">Felhasznált kredit:</dt>
+                                        <dd class="col-sm-8 col-md-9 mb-1">
+                                            <span class="text-info fw-bold"><%= booking.credit_used %> Ft</span>
+                                            <i class="fas fa-coins text-warning ms-1"></i>
+                                        </dd>
+                                    <% } %>
+                                    
+                                    <% if (booking.discount_amount && booking.discount_amount > 0) { %>
+                                        <dt class="col-sm-4 col-md-3 fw-semibold">Kedvezmény:</dt>
+                                        <dd class="col-sm-8 col-md-9 mb-1">
+                                            <span class="text-primary fw-bold">-<%= booking.discount_amount %> Ft</span>
+                                            <% if (booking.discount_type) { %>
+                                                <small class="text-muted">(<%= booking.discount_type %>)</small>
+                                            <% } %>
+                                        </dd>
+                                    <% } %>
+                                    
+                                    <% if (booking.payment_method) { %>
+                                        <dt class="col-sm-4 col-md-3 fw-semibold">Fizetési mód:</dt>
+                                        <dd class="col-sm-8 col-md-9 mb-1">
+                                            <% if (booking.payment_method === 'card') { %>
+                                                <i class="fas fa-credit-card me-1"></i>Bankkártya
+                                            <% } else if (booking.payment_method === 'credit') { %>
+                                                <i class="fas fa-coins me-1"></i>Kredit
+                                            <% } else if (booking.payment_method === 'mixed') { %>
+                                                <i class="fas fa-coins me-1"></i><i class="fas fa-credit-card me-1"></i>Vegyes
+                                            <% } else { %>
+                                                <%= booking.payment_method %>
+                                            <% } %>
+                                        </dd>
+                                    <% } %>
+                                    
+                                    <% if (booking.transaction_id) { %>
+                                        <dt class="col-sm-4 col-md-3 fw-semibold">Tranzakció ID:</dt>
+                                        <dd class="col-sm-8 col-md-9 mb-1">
+                                            <code class="small"><%= booking.transaction_id %></code>
+                                        </dd>
+                                    <% } %>
+                                <% } %>
+                            </dl>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <div class="modern-card mb-4">
+                        <div class="modern-card-header">
+                            <i class="fas fa-user me-2"></i>Foglaló Adatai
+                        </div>
+                         <div class="modern-card-body">
+                            <dl class="row mb-0">
+                                 <% if (booking.guest_name) { %>
+                                     <dt class="col-sm-4 col-md-3 fw-semibold">Vendég neve:</dt>
+                                     <dd class="col-sm-8 col-md-9 mb-1"><%= booking.guest_name %> <span class="badge bg-info">Vendég</span></dd>
+                                     <dt class="col-sm-4 col-md-3 fw-semibold">Felhasználó ID:</dt>
+                                     <dd class="col-sm-8 col-md-9 mb-1">N/A (vendég foglalás)</dd>
+                                 <% } else { %>
+                                     <dt class="col-sm-4 col-md-3 fw-semibold">Felhasználó ID:</dt>
+                                     <dd class="col-sm-8 col-md-9 mb-1"><%= booking.user_id || 'N/A' %></dd>
+                                     <dt class="col-sm-4 col-md-3 fw-semibold">Felhasználónév:</dt>
+                                     <dd class="col-sm-8 col-md-9 mb-1"><%= booking.username || 'N/A' %></dd>
+                                     <dt class="col-sm-4 col-md-3 fw-semibold">Teljes Név:</dt>
+                                     <dd class="col-sm-8 col-md-9 mb-1"><%= booking.user_fullname || '-' %></dd>
+                                 <% } %>
+                                 <dt class="col-sm-4 col-md-3 fw-semibold">Email:</dt>
+                                 <dd class="col-sm-8 col-md-9 mb-1"><a href="mailto:<%= booking.user_email %>"><%= booking.user_email || 'N/A' %></a></dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <%# Jobb oldali oszlop: Létesítmény és Műveletek %>
+                <div class="col-lg-5">
+                    <div class="modern-card mb-4">
+                        <div class="modern-card-header">
+                            <i class="fas fa-map-marked-alt me-2"></i>Létesítmény és Erőforrás
+                        </div>
+                         <div class="modern-card-body">
+                            <dl class="row mb-0">
+                                 <dt class="col-sm-4">Létesítmény:</dt>
+                                 <dd class="col-sm-8 mb-1"><%= booking.facility_name || 'N/A' %></dd>
+                                 <dt class="col-sm-4">Cím:</dt>
+                                 <dd class="col-sm-8 mb-1"><%= booking.facility_address || '-' %></dd>
+                                 <dt class="col-sm-4">Erőforrás:</dt>
+                                 <dd class="col-sm-8 mb-1"><%= booking.resource_name || 'N/A' %></dd>
+                                 <dt class="col-sm-4">Típus:</dt>
+                                 <dd class="col-sm-8 mb-1"><%= booking.resource_type || '-' %></dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <div class="modern-card">
+                        <div class="modern-card-header">
+                            <i class="fas fa-cogs me-2"></i>Műveletek
+                        </div>
+                        <div class="modern-card-body text-center d-grid gap-2">
+                            <% if (booking.payment_status === 'paid') { %>
+                                <form method="POST"
+                                      action="/admin/invoices/generate/<%= booking.id %>"
+                                       class="d-inline admin-delete-form needs-confirmation-admin" 
+                                      data-confirm-message="Automatikus számla generálása a(z) <%= booking.id %> ID-jú foglaláshoz?"
+                                      data-confirm-title="Számla Generálás Megerősítése">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn-modern btn-info w-100">
+                                        <i class="fas fa-file-invoice me-2"></i>Számla Generálása
+                                    </button>
+                                </form>
+                            <% } %>
+
+                            <% if (booking.status !== 'cancelled' && booking.payment_status !== 'paid') { %>
+                                <form method="POST"
+                                      action="/admin/bookings/markaspaid/<%= booking.id %>"
+                                       class="d-inline admin-delete-form needs-confirmation-admin" 
+                                      data-confirm-message="Biztosan fizetettnek jelöli a(z) <%= booking.id %> ID-jú foglalást?"
+                                      data-confirm-title="Fizetettnek Jelölés Megerősítése">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn-modern btn-success w-100">
+                                        <i class="fas fa-check-circle me-2"></i>Fizetettnek Jelölés
+                                    </button>
+                                </form>
+                            <% } %>
+
+                            <% if (booking.status !== 'cancelled') { %>
+                                <form method="POST"
+                                      action="/admin/bookings/cancel/<%= booking.booking_id %>"
+                                       class="d-inline admin-delete-form needs-confirmation-admin"
+                                      data-confirm-message="Biztosan lemondja a(z) <%= booking.booking_id %> ID-jú foglalást?"
+                                      data-confirm-title="Lemondás Megerősítése">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn-modern btn-warning w-100">
+                                        <i class="fas fa-ban me-2"></i>Foglalás Lemondása
+                                    </button>
+                                </form>
+                            <% } %>
+
+                            <form method="POST"
+                                  action="/admin/bookings/delete/<%= booking.booking_id %>"
+                                   class="d-inline admin-delete-form needs-confirmation-admin"
+                                  data-confirm-message="FIGYELEM! Biztosan VÉGLEG törli a(z) <%= booking.booking_id %> ID-jú foglalást? Ez nem vonható vissza!"
+                                  data-confirm-title="Végleges Törlés Megerősítése">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <button type="submit" class="btn btn-modern btn-danger w-100">
+                                    <i class="fas fa-trash-alt me-2"></i>Foglalás Törlése
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <% } else { %>
+            <div class="modern-card border-danger">
+                <div class="modern-card-body text-center">
+                    <div class="empty-state py-5">
+                        <div class="empty-state-icon mb-3 text-danger">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h4 class="empty-state-title text-danger">Hiba</h4>
+                        <p class="empty-state-text">A keresett foglalás nem található.</p>
+                        <a href="/admin/bookings" class="btn btn-modern btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Vissza a foglalások listájához
+                        </a>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+    </main>
+
+    <%- include('../partials/admin/_admin_footer'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

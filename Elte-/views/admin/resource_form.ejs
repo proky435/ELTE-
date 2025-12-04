@@ -1,0 +1,187 @@
+<%# --- views/admin/resource_form.ejs --- %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof titleAction !== 'undefined' ? titleAction : 'Erőforrás Kezelése', 
+        isAdminPage: true 
+    }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+<body>
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'resources' }) %>
+
+    <main class="admin-content" style="margin-left:280px; min-height:100vh; padding: 2rem; transition: margin-left 0.3s ease;">
+        <%# === Modern Page Header === %>
+        <div class="modern-page-header mb-4">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="/admin/resources">Erőforrások</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><%= typeof resource !== 'undefined' && resource ? 'Szerkesztés' : 'Hozzáadás' %></li>
+                </ol>
+            </nav>
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-cogs text-primary me-3"></i>
+                        <%= typeof titleAction !== 'undefined' ? titleAction : 'Erőforrás Kezelése' %>
+                    </h1>
+                    <p class="page-subtitle mb-0">Pályák és termek kezelése</p>
+                </div>
+                <a href="/admin/resources" class="btn btn-modern btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Vissza a listához
+                </a>
+            </div>
+        </div>
+
+        <%# Hibaüzenetek %>
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-danger" role="alert">
+                <%= error %>
+            </div>
+        <% } %>
+        <%- include('../partials/admin/_messages') %>
+
+        <%# Az űrlap action attribútuma dinamikus lesz (add vs edit) %>
+        <form method="POST" 
+              id="resourceForm" <%# Hozzáadva: egyedi ID %>
+              action="<%= typeof resource !== 'undefined' && resource ? '/admin/resources/edit/' + resource.id : '/admin/resources/add' %>" 
+              novalidate> <%# 'needs-confirmation-admin' class eltávolítva %>
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+            <div class="row g-3">
+                <%# Bal oszlop %>
+                <div class="col-md-8">
+                    <div class="modern-card">
+                        <div class="modern-card-header">
+                            <i class="fas fa-edit me-2"></i>Alapvető Adatok
+                        </div>
+                        <div class="modern-card-body">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Név*</label>
+                                <input type="text" class="form-control" id="name" name="name" value="<%= typeof formData !== 'undefined' ? formData.name : (typeof resource !== 'undefined' && resource ? resource.name : '') %>" required>
+                                <div class="invalid-feedback">A név megadása kötelező.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="type" class="form-label">Típus (Sportág)*</label>
+                                <input type="text" class="form-control" id="type" name="type" value="<%= typeof formData !== 'undefined' ? formData.type : (typeof resource !== 'undefined' && resource ? resource.type : '') %>" required>
+                                <div class="invalid-feedback">A típus megadása kötelező (pl. tenisz, foci, fitnesz).</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="facility_id" class="form-label">Létesítmény*</label>
+                                <select class="form-select" id="facility_id" name="facility_id" required>
+                                    <option value="">-- Válassz létesítményt --</option>
+                                    <% if (typeof facilities !== 'undefined' && facilities.length > 0) { %>
+                                        <% facilities.forEach(facility => { %>
+                                            <% let selected = false; %>
+                                            <% if (typeof formData !== 'undefined' && formData.facility_id == facility.id) { selected = true; } %>
+                                            <% if (!selected && typeof resource !== 'undefined' && resource && resource.facility_id == facility.id) { selected = true; } %>
+                                            <option value="<%= facility.id %>" <%= selected ? 'selected' : '' %>>
+                                                <%= facility.name %>
+                                            </option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                                <div class="invalid-feedback">A létesítmény kiválasztása kötelező.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="details" class="form-label">Részletek / Leírás</label>
+                                <textarea class="form-control" id="details" name="details" rows="4"><%= typeof formData !== 'undefined' ? formData.details : (typeof resource !== 'undefined' && resource ? resource.details : '') %></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <%# Jobb oszlop %>
+                <div class="col-md-4">
+                    <div class="modern-card">
+                        <div class="modern-card-header">
+                            <i class="fas fa-info-circle me-2"></i>Kiegészítő Információk
+                        </div>
+                        <div class="modern-card-body">
+                             <div class="mb-3">
+                                <label for="capacity" class="form-label">Kapacitás</label>
+                                <input type="number" class="form-control" id="capacity" name="capacity" min="0" step="1" value="<%= typeof formData !== 'undefined' ? formData.capacity : (typeof resource !== 'undefined' && resource ? resource.capacity : '') %>">
+                                <div class="form-text">Pl. hány fő fér el.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="image_url" class="form-label">Kép URL</label>
+                                <input type="url" class="form-control" id="image_url" name="image_url" value="<%= typeof formData !== 'undefined' ? formData.image_url : (typeof resource !== 'undefined' && resource ? resource.image_url : '') %>">
+                                <% let imageUrl = typeof formData !== 'undefined' ? formData.image_url : (typeof resource !== 'undefined' && resource ? resource.image_url : ''); %>
+                                <% if (imageUrl) { %>
+                                    <img src="<%= imageUrl %>" alt="Kép előnézete" class="img-thumbnail mt-2" style="max-height: 150px;">
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="/admin/resources" class="btn btn-modern btn-outline-secondary">
+                    <i class="fas fa-times me-2"></i>Mégse
+                </a>
+                <button type="submit" class="btn btn-modern btn-success">
+                    <i class="fas fa-save me-2"></i>Erőforrás Mentése
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <%- include('../partials/admin/_admin_footer') %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+
+<!-- JAVÍTOTT SCRIPT BLOKK A HELYES MEGERŐSÍTÉSHEZ -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('resourceForm');
+        const confirmationModalElement = document.getElementById('confirmationModal');
+        
+        if (form && confirmationModalElement) {
+            const confirmationModal = new bootstrap.Modal(confirmationModalElement);
+            const confirmBtn = document.getElementById('confirmActionBtn');
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault(); // Megakadályozzuk az űrlap azonnali elküldését
+
+                // Bootstrap validáció
+                if (!form.checkValidity()) {
+                    event.stopPropagation();
+                    form.classList.add('was-validated');
+                    return;
+                }
+
+                // Megerősítő ablak megjelenítése
+                const modalTitle = confirmationModalElement.querySelector('.modal-title');
+                const modalBody = confirmationModalElement.querySelector('.modal-body');
+                
+                if(modalTitle) modalTitle.textContent = 'Mentés megerősítése';
+                if(modalBody) modalBody.textContent = 'Biztosan menteni szeretné a változtatásokat?';
+
+                // Az "Igen" gomb eseménykezelőjének frissítése, hogy a helyes űrlapot küldje el
+                const newConfirmBtn = confirmBtn.cloneNode(true);
+                confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+
+                newConfirmBtn.addEventListener('click', function () {
+                    form.submit(); // Az űrlap elküldése
+                });
+                
+                confirmationModal.show();
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

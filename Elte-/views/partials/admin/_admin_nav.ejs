@@ -1,0 +1,766 @@
+<%# publicHU/html/partials/admin/_admin_nav.ejs %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<aside class="sidebar admin-sidebar" id="adminSidebar">
+    <div class="sidebar-content">
+        <div class="sidebar-header">
+            <button id="sidebarToggleBtn" class="sidebar-brand sidebar-toggle-brand" type="button" title="Sidebar összecsukása/kinyitása">
+                <div class="brand-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <span class="brand-text sidebar-label">Admin Panel</span>
+                <div class="toggle-icon">
+                    <i class="fas fa-angle-double-left" id="sidebarToggleIcon"></i>
+                </div>
+            </button>
+        </div>
+        
+        <div class="sidebar-divider"></div>
+        
+        <!-- Fő navigáció -->
+        <nav class="sidebar-nav">
+            <!-- Vezérlőpult -->
+            <div class="nav-section">
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'dashboard') ? 'active' : '' %>" href="/admin">
+                    <div class="nav-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Vezérlőpult</span>
+                    <div class="nav-indicator"></div>
+                </a>
+            </div>
+            
+            <!-- Ütemezés és Foglalások -->
+            <div class="nav-section">
+                <div class="nav-section-title sidebar-label">
+                    <i class="fas fa-calendar-check me-2"></i>
+                    Ütemezés
+                </div>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'daily_schedule') ? 'active' : '' %>" href="/admin/schedule">
+                    <div class="nav-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Napi Menetrend</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'monthly_schedule') ? 'active' : '' %>" href="/admin/schedule/monthly">
+                    <div class="nav-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Havi Naptár</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'bookings') ? 'active' : '' %>" href="/admin/bookings">
+                    <div class="nav-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Foglalások</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'recurring_bookings') ? 'active' : '' %>" href="/admin/recurring-bookings">
+                    <div class="nav-icon">
+                        <i class="fas fa-redo-alt"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Sorozatfoglalások</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'custom_events') ? 'active' : '' %>" href="/admin/schedule/manage-custom-events">
+                    <div class="nav-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Egyedi Események</span>
+                    <div class="nav-indicator"></div>
+                </a>
+            </div>
+            
+            <!-- Erőforrások és Létesítmények -->
+            <div class="nav-section">
+                <div class="nav-section-title sidebar-label">
+                    <i class="fas fa-building me-2"></i>
+                    Erőforrások
+                </div>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'facilities') ? 'active' : '' %>" href="/admin/facilities">
+                    <div class="nav-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Létesítmények</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'resources') ? 'active' : '' %>" href="/admin/resources">
+                    <div class="nav-icon">
+                        <i class="fas fa-futbol"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Pályák</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'prices') ? 'active' : '' %>" href="/admin/prices">
+                    <div class="nav-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Árak</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'products') ? 'active' : '' %>" href="/admin/products">
+                    <div class="nav-icon">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Termékek</span>
+                    <div class="nav-indicator"></div>
+                </a>
+            </div>
+            
+            <!-- Felhasználók és Jogosultságok -->
+            <div class="nav-section">
+                <div class="nav-section-title sidebar-label">
+                    <i class="fas fa-users me-2"></i>
+                    Felhasználók
+                </div>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'users') ? 'active' : '' %>" href="/admin/users">
+                    <div class="nav-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Felhasználók</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'id_validations') ? 'active' : '' %>" href="/admin/users/id-validations">
+                    <div class="nav-icon">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Igazolvány Ellenőrzés</span>
+                    <div class="nav-indicator"></div>
+                </a>
+            </div>
+            
+            <!-- Tartalom és Média -->
+            <div class="nav-section">
+                <div class="nav-section-title sidebar-label">
+                    <i class="fas fa-newspaper me-2"></i>
+                    Tartalom
+                </div>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'news') ? 'active' : '' %>" href="/admin/news">
+                    <div class="nav-icon">
+                        <i class="fas fa-newspaper"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Hírek</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'gallery') ? 'active' : '' %>" href="/admin/gallery">
+                    <div class="nav-icon">
+                        <i class="fas fa-images"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Galéria</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'calendar') ? 'active' : '' %>" href="/admin/calendar">
+                    <div class="nav-icon">
+                        <i class="fas fa-calendar"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">uj funkcio??</span>
+                    <div class="nav-indicator"></div>
+                </a>
+            </div>
+            
+            <!-- Rendszer -->
+            <div class="nav-section">
+                <div class="nav-section-title sidebar-label">
+                    <i class="fas fa-cogs me-2"></i>
+                    Rendszer
+                </div>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'settings') ? 'active' : '' %>" href="/admin/settings">
+                    <div class="nav-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Beállítások</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'invoices') ? 'active' : '' %>" href="/admin/invoices">
+                    <div class="nav-icon">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Számlák</span>
+                    <div class="nav-indicator"></div>
+                </a>
+                <a class="nav-item <%= (typeof current !== 'undefined' && current === 'audit_logs') ? 'active' : '' %>" href="/admin/audit-logs">
+                    <div class="nav-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <span class="nav-text sidebar-label">Audit Napló</span>
+                    <div class="nav-indicator"></div>
+                </a>
+            </div>
+        </nav>
+    </div>
+</aside>
+
+<style>
+/* Modern Admin Sidebar Styling */
+.admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh;
+    background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+    z-index: 1040;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.sidebar-content {
+    padding: 1.5rem 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Sidebar Header */
+.sidebar-header {
+    padding: 1rem 1.5rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 1rem;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: #fff;
+    transition: all 0.3s ease;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.sidebar-toggle-brand {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.sidebar-brand:hover,
+.sidebar-toggle-brand:hover {
+    color: #74b9ff;
+    transform: translateY(-2px);
+}
+
+.toggle-icon {
+    margin-left: auto;
+    transition: transform 0.3s ease;
+    opacity: 0.7;
+}
+
+.sidebar-toggle-brand:hover .toggle-icon {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    box-shadow: 0 4px 12px rgba(116, 185, 255, 0.3);
+}
+
+.brand-icon i {
+    font-size: 1.3rem;
+    color: #fff;
+}
+
+.brand-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+/* Régi sidebar-toggle CSS eltávolítva - most a brand gomb a toggle */
+
+.sidebar-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    margin: 0 1.5rem 1.5rem;
+}
+
+/* Navigation Sections */
+.sidebar-nav {
+    flex: 1;
+    padding: 0 1rem;
+}
+
+.nav-section {
+    margin-bottom: 2rem;
+}
+
+.nav-section-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0 0.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    margin: 0.25rem 0;
+    border-radius: 12px;
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.8);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    transform: translateX(5px);
+}
+
+.nav-item.active {
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(116, 185, 255, 0.4);
+}
+
+.nav-item.active .nav-indicator {
+    opacity: 1;
+    transform: scaleY(1);
+}
+
+.nav-icon {
+    width: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+}
+
+.nav-icon i {
+    font-size: 1.1rem;
+}
+
+.nav-text {
+    flex: 1;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.nav-indicator {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%) scaleY(0);
+    width: 3px;
+    height: 20px;
+    background: #fff;
+    border-radius: 2px;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+/* Sidebar footer CSS eltávolítva - profil a header-ben lesz */
+
+/* Collapsed State */
+.admin-sidebar.collapsed {
+    width: 70px;
+}
+
+.admin-sidebar.collapsed .sidebar-label {
+    display: none;
+}
+
+.admin-sidebar.collapsed .nav-section-title {
+    display: none;
+}
+
+.admin-sidebar.collapsed .nav-item {
+    justify-content: center;
+    padding: 0.75rem;
+}
+
+.admin-sidebar.collapsed .nav-icon {
+    margin-right: 0;
+}
+
+.admin-sidebar.collapsed .user-info {
+    display: none;
+}
+
+.admin-sidebar.collapsed .dropdown-arrow {
+    display: none;
+}
+
+.admin-sidebar.collapsed .user-dropdown-toggle {
+    justify-content: center;
+    padding: 1rem 0.5rem;
+}
+
+/* Dark Mode Support */
+[data-bs-theme="dark"] .admin-sidebar {
+    background: linear-gradient(180deg, #1a1a1a 0%, #2d2d2d 100%);
+}
+
+[data-bs-theme="dark"] .brand-icon {
+    background: linear-gradient(135deg, #4a90e2, #357abd);
+}
+
+[data-bs-theme="dark"] .nav-item.active {
+    background: linear-gradient(135deg, #4a90e2, #357abd);
+}
+
+/* Responsive Design */
+@media (max-width: 991.98px) {
+    .admin-sidebar {
+        position: fixed;
+        transform: translateX(-100%);
+        z-index: 1050;
+    }
+    
+    .admin-sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .sidebar-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1040;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .sidebar-backdrop.show {
+        opacity: 1;
+    }
+}
+
+/* Tooltip Styling */
+.nav-tooltip {
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(-50%) translateX(-10px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.nav-tooltip.show {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+}
+
+.nav-tooltip::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 5px solid transparent;
+    border-right-color: rgba(0, 0, 0, 0.9);
+}
+
+/* Ripple Effect */
+.nav-item {
+    position: relative;
+    overflow: hidden;
+}
+
+.ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(0);
+    animation: ripple-animation 0.6s linear;
+    pointer-events: none;
+}
+
+@keyframes ripple-animation {
+    to {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+/* Enhanced Navigation Items */
+.nav-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+    border-radius: 0 4px 4px 0;
+}
+
+.nav-item.active::before {
+    transform: scaleY(1);
+}
+
+.nav-item:hover::before {
+    transform: scaleY(0.6);
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Improved Section Titles */
+.nav-section-title {
+    position: relative;
+    padding-left: 1rem;
+}
+
+.nav-section-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 20px;
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+    border-radius: 2px;
+}
+
+/* Scrollbar Styling */
+.admin-sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.admin-sidebar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* Loading Animation for Sidebar */
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.admin-sidebar {
+    animation: slideInLeft 0.3s ease-out;
+}
+
+/* Enhanced Mobile Backdrop */
+.sidebar-backdrop {
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.getElementById('adminSidebar');
+    const toggleBtn = document.getElementById('sidebarToggleBtn');
+    const toggleIcon = document.getElementById('sidebarToggleIcon');
+    const mainContentElements = document.querySelectorAll('main.admin-content, main.main-content');
+    const navItems = document.querySelectorAll('.nav-item');
+    
+    // Mobile detection
+    const isMobile = window.innerWidth <= 991.98;
+    
+    function setCollapsed(collapsed) {
+        if (isMobile) {
+            // Mobile behavior - show/hide sidebar
+            if (collapsed) {
+                sidebar.classList.remove('show');
+                removeMobileBackdrop();
+            } else {
+                sidebar.classList.add('show');
+                createMobileBackdrop();
+            }
+        } else {
+            // Desktop behavior - collapse/expand
+            if (collapsed) {
+                sidebar.classList.add('collapsed');
+                document.body.classList.add('sidebar-collapsed');
+                toggleIcon.classList.remove('fa-angle-double-left');
+                toggleIcon.classList.add('fa-angle-double-right');
+                mainContentElements.forEach(el => {
+                    el.style.transition = 'margin-left 0.3s ease';
+                    el.style.marginLeft = '70px';
+                });
+            } else {
+                sidebar.classList.remove('collapsed');
+                document.body.classList.remove('sidebar-collapsed');
+                toggleIcon.classList.remove('fa-angle-double-right');
+                toggleIcon.classList.add('fa-angle-double-left');
+                mainContentElements.forEach(el => {
+                    el.style.transition = 'margin-left 0.3s ease';
+                    el.style.marginLeft = '280px';
+                });
+            }
+        }
+        
+        // Save state to localStorage
+        try {
+            localStorage.setItem('adminSidebarCollapsed', collapsed ? '1' : '0');
+        } catch (e) {
+            console.error("LocalStorage nem elérhető.", e);
+        }
+    }
+    
+    function createMobileBackdrop() {
+        if (document.querySelector('.sidebar-backdrop')) return;
+        
+        const backdrop = document.createElement('div');
+        backdrop.className = 'sidebar-backdrop show';
+        backdrop.addEventListener('click', () => setCollapsed(true));
+        document.body.appendChild(backdrop);
+    }
+    
+    function removeMobileBackdrop() {
+        const backdrop = document.querySelector('.sidebar-backdrop');
+        if (backdrop) {
+            backdrop.classList.remove('show');
+            setTimeout(() => backdrop.remove(), 300);
+        }
+    }
+    
+    // Initialize sidebar state
+    let initialState = false;
+    try {
+        initialState = localStorage.getItem('adminSidebarCollapsed') === '1';
+    } catch (e) {
+        console.error("LocalStorage nem elérhető.", e);
+    }
+    
+    if (isMobile) {
+        initialState = true; // Start collapsed on mobile
+        mainContentElements.forEach(el => {
+            el.style.marginLeft = '0';
+        });
+    }
+    
+    setCollapsed(initialState);
+    
+    // Toggle button event listener
+    toggleBtn.addEventListener('click', function() {
+        const isCurrentlyCollapsed = isMobile ? 
+            !sidebar.classList.contains('show') : 
+            sidebar.classList.contains('collapsed');
+        setCollapsed(!isCurrentlyCollapsed);
+    });
+    
+    // Add hover effects and tooltips for collapsed state
+    navItems.forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            if (!isMobile && sidebar.classList.contains('collapsed')) {
+                const tooltip = this.querySelector('.nav-text').textContent;
+                showTooltip(this, tooltip);
+            }
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            hideTooltip();
+        });
+        
+        // Add ripple effect
+        item.addEventListener('click', function(e) {
+            createRipple(e, this);
+        });
+    });
+    
+    // Tooltip functions
+    function showTooltip(element, text) {
+        hideTooltip(); // Remove any existing tooltip
+        
+        const tooltip = document.createElement('div');
+        tooltip.className = 'nav-tooltip';
+        tooltip.textContent = text;
+        
+        const rect = element.getBoundingClientRect();
+        tooltip.style.position = 'fixed';
+        tooltip.style.left = rect.right + 10 + 'px';
+        tooltip.style.top = rect.top + (rect.height / 2) + 'px';
+        tooltip.style.transform = 'translateY(-50%)';
+        
+        document.body.appendChild(tooltip);
+        
+        // Animate in
+        setTimeout(() => tooltip.classList.add('show'), 10);
+    }
+    
+    function hideTooltip() {
+        const tooltip = document.querySelector('.nav-tooltip');
+        if (tooltip) {
+            tooltip.classList.remove('show');
+            setTimeout(() => tooltip.remove(), 200);
+        }
+    }
+    
+    // Ripple effect
+    function createRipple(event, element) {
+        const ripple = document.createElement('span');
+        const rect = element.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = event.clientX - rect.left - size / 2;
+        const y = event.clientY - rect.top - size / 2;
+        
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        ripple.classList.add('ripple');
+        
+        element.appendChild(ripple);
+        
+        setTimeout(() => ripple.remove(), 600);
+    }
+    
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        const newIsMobile = window.innerWidth <= 991.98;
+        if (newIsMobile !== isMobile) {
+            location.reload(); // Simple solution for layout changes
+        }
+    });
+    
+    // Auto-close mobile sidebar on navigation
+    if (isMobile) {
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                setTimeout(() => setCollapsed(true), 150);
+            });
+        });
+    }
+});
+</script>

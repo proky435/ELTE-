@@ -1,0 +1,77 @@
+<%# views/admin/user_add.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { title: titleAction, isAdminPage: true }); %>
+</head>
+<body>
+<div class="site-wrapper">
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'users' }) %>
+
+    <main class="admin-content container py-4">
+        <h1 class="mb-4"><%= titleAction %></h1>
+        <%- include('../partials/admin/_messages') %>
+
+        <form method="POST" id="userAddForm" action="/admin/users/add" novalidate>
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold bg py-3">Felhasználói adatok</div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">Felhasználónév <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="username" name="username" value="<%= formData.username || '' %>" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="fullname" class="form-label">Teljes név</label>
+                            <input type="text" class="form-control" id="fullname" name="fullname" value="<%= formData.fullname || '' %>">
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="email" class="form-label">E-mail cím <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" value="<%= formData.email || '' %>" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">Jelszó <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                         <div class="col-md-6 mb-3">
+                            <label for="password_confirm" class="form-label">Jelszó megerősítése <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="password_confirm" name="password_confirm" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-end">
+                <a href="/admin/users" class="btn btn-outline-secondary me-2">Mégse</a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus fa-fw me-1"></i> Felhasználó Létrehozása
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <%- include('../partials/admin/_admin_footer') %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('userAddForm');
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+</script>
+</body>
+</html>

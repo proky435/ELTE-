@@ -1,0 +1,783 @@
+<%# Scheduler - Feladat ütemező oldal %>
+<%- include('../partials/developer/header', { title: title }) %>
+<%- include('../partials/developer/_sidebar', { user: user, csrfToken: csrfToken, current: current }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid fade-in">
+            <!-- Header Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h1 class="h3 mb-2">
+                                <i class="bi bi-clock text-primary me-2"></i>
+                                Feladat Ütemező
+                            </h1>
+                            <p class="text-muted mb-0">Automatizált feladatok és cron job-ok kezelése</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scheduler Status -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="card stats-card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-play-circle fs-1 mb-2 opacity-75"></i>
+                            <div class="stats-number" id="activeJobsCount">
+                                <%= scheduledJobs.filter(job => job.status === 'active').length %>
+                            </div>
+                            <div class="small opacity-75">Aktív Feladatok</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card stats-card h-100" style="background: linear-gradient(135deg, #ffc107, #e0a800);">
+                        <div class="card-body text-center">
+                            <i class="bi bi-pause-circle fs-1 mb-2 opacity-75"></i>
+                            <div class="stats-number" id="pausedJobsCount">
+                                <%= scheduledJobs.filter(job => job.status === 'paused').length %>
+                            </div>
+                            <div class="small opacity-75">Szüneteltetett</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card stats-card h-100" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                        <div class="card-body text-center">
+                            <i class="bi bi-check-circle fs-1 mb-2 opacity-75"></i>
+                            <div class="stats-number" id="completedJobsCount">24</div>
+                            <div class="small opacity-75">Ma Lefutott</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card stats-card h-100" style="background: linear-gradient(135deg, #dc3545, #c82333);">
+                        <div class="card-body text-center">
+                            <i class="bi bi-x-circle fs-1 mb-2 opacity-75"></i>
+                            <div class="stats-number" id="failedJobsCount">1</div>
+                            <div class="small opacity-75">Sikertelen</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scheduled Jobs -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-calendar-event me-2"></i>
+                                Ütemezett Feladatok
+                            </h5>
+                            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#newJobModal">
+                                <i class="bi bi-plus me-1"></i>
+                                Új Feladat
+                            </button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>Feladat Neve</th>
+                                            <th>Ütemezés</th>
+                                            <th>Státusz</th>
+                                            <th>Utolsó Futás</th>
+                                            <th>Következő Futás</th>
+                                            <th>Műveletek</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% scheduledJobs.forEach(job => { %>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="bi bi-gear me-2 text-primary"></i>
+                                                    <div>
+                                                        <div class="fw-semibold"><%= job.name %></div>
+                                                        <small class="text-muted">ID: <%= job.id %></small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <code class="small"><%= job.schedule %></code>
+                                                <br>
+                                                <small class="text-muted" id="cronDescription-<%= job.id %>">
+                                                    <!-- Cron description will be populated by JS -->
+                                                </small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-<%= job.status === 'active' ? 'success' : job.status === 'paused' ? 'warning' : 'secondary' %>">
+                                                    <%= job.status === 'active' ? 'Aktív' : job.status === 'paused' ? 'Szünetelve' : 'Inaktív' %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% if (job.lastRun) { %>
+                                                    <span class="job-datetime" data-datetime="<%= job.lastRun %>"><%= job.lastRun %></span>
+                                                <% } else { %>
+                                                    <span class="text-muted">Még nem futott</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (job.nextRun) { %>
+                                                    <span class="job-datetime" data-datetime="<%= job.nextRun %>"><%= job.nextRun %></span>
+                                                <% } else { %>
+                                                    <span class="text-muted">-</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                    <% if (job.status === 'active') { %>
+                                    <button class="btn btn-outline-warning job-pause-btn" data-job-id="<%= job.id %>">
+                                        <i class="bi bi-pause"></i>
+                                    </button>
+                                    <% } else { %>
+                                    <button class="btn btn-outline-success job-resume-btn" data-job-id="<%= job.id %>">
+                                        <i class="bi bi-play"></i>
+                                    </button>
+                                    <% } %>
+                                    <button class="btn btn-outline-primary job-run-btn" data-job-id="<%= job.id %>">
+                                        <i class="bi bi-play-circle"></i>
+                                    </button>
+                                    <button class="btn btn-outline-info job-edit-btn" data-job-id="<%= job.id %>">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger job-delete-btn" data-job-id="<%= job.id %>">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>                </div>
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Execution History -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-clock-history me-2"></i>
+                                Futási Előzmények
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Időpont</th>
+                                            <th>Feladat</th>
+                                            <th>Státusz</th>
+                                            <th>Futási Idő</th>
+                                            <th>Eredmény</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="executionHistory">
+                                        <!-- Mock execution history -->
+                                        <tr>
+                                            <td><span class="execution-datetime" data-datetime="<%= new Date(Date.now() - 3600000).toISOString() %>"><%= new Date(Date.now() - 3600000).toLocaleString('hu-HU') %></span></td>
+                                            <td>Napi jelentés generálása</td>
+                                            <td><span class="badge bg-success">Sikeres</span></td>
+                                            <td>2.3s</td>
+                                            <td><small class="text-muted">Jelentés sikeresen generálva</small></td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="execution-datetime" data-datetime="<%= new Date(Date.now() - 7200000).toISOString() %>"><%= new Date(Date.now() - 7200000).toLocaleString('hu-HU') %></span></td>
+                                            <td>Adatbázis tisztítás</td>
+                                            <td><span class="badge bg-success">Sikeres</span></td>
+                                            <td>15.7s</td>
+                                            <td><small class="text-muted">1,247 régi rekord törölve</small></td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="execution-datetime" data-datetime="<%= new Date(Date.now() - 10800000).toISOString() %>"><%= new Date(Date.now() - 10800000).toLocaleString('hu-HU') %></span></td>
+                                            <td>E-mail küldés</td>
+                                            <td><span class="badge bg-danger">Sikertelen</span></td>
+                                            <td>0.5s</td>
+                                            <td><small class="text-danger">SMTP kapcsolat hiba</small></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cron Expression Helper -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-question-circle me-2"></i>
+                                Cron Kifejezés Segítő
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="cronExpression" class="form-label">Cron Kifejezés</label>
+                                    <input type="text" class="form-control" id="cronExpression" placeholder="0 6 * * *" value="0 6 * * *">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Leírás</label>
+                                    <div class="form-control-plaintext" id="cronDescription">
+                                        Minden nap 06:00-kor
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <h6>Gyakori Cron Kifejezések:</h6>
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <button class="btn btn-outline-secondary btn-sm w-100 text-start cron-preset-btn" data-cron="0 * * * *">
+                                            <code>0 * * * *</code> - Minden órában
+                                        </button>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <button class="btn btn-outline-secondary btn-sm w-100 text-start cron-preset-btn" data-cron="0 0 * * *">
+                                            <code>0 0 * * *</code> - Minden nap éjfélkor
+                                        </button>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <button class="btn btn-outline-secondary btn-sm w-100 text-start cron-preset-btn" data-cron="0 0 * * 0">
+                                            <code>0 0 * * 0</code> - Minden vasárnap éjfélkor
+                                        </button>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <button class="btn btn-outline-secondary btn-sm w-100 text-start cron-preset-btn" data-cron="0 0 1 * *">
+                                            <code>0 0 1 * *</code> - Minden hónap 1-jén
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- New Job Modal -->
+<div class="modal fade" id="newJobModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Új Ütemezett Feladat
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="newJobForm">
+                    <div class="mb-3">
+                        <label for="jobName" class="form-label">Feladat Neve</label>
+                        <input type="text" class="form-control" id="jobName" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="jobSchedule" class="form-label">Cron Kifejezés</label>
+                        <input type="text" class="form-control" id="jobSchedule" placeholder="0 6 * * *" required>
+                        <div class="form-text" id="jobScheduleDescription"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="jobType" class="form-label">Feladat Típusa</label>
+                        <select class="form-select" id="jobType" required>
+                            <option value="">Válasszon...</option>
+                            <option value="database_cleanup">Adatbázis Tisztítás</option>
+                            <option value="report_generation">Jelentés Generálás</option>
+                            <option value="email_notification">E-mail Értesítés</option>
+                            <option value="backup">Biztonsági Mentés</option>
+                            <option value="custom">Egyéni Script</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="jobDescription" class="form-label">Leírás</label>
+                        <textarea class="form-control" id="jobDescription" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Mégse</button>
+                <button type="button" class="btn btn-primary" data-action="create-job">Létrehozás</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Utility functions
+function formatDateTime(dateString) {
+    if (!dateString) return 'N/A';
+    try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return 'N/A';
+        return date.toLocaleString('hu-HU', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+    } catch (error) {
+        console.error('Dátum formázási hiba:', error);
+        return 'N/A';
+    }
+}
+
+function showSpinner() {
+    // Show loading spinner
+    const spinner = document.createElement('div');
+    spinner.id = 'loadingSpinner';
+    spinner.className = 'position-fixed top-50 start-50 translate-middle';
+    spinner.innerHTML = '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Betöltés...</span></div>';
+    document.body.appendChild(spinner);
+}
+
+function hideSpinner() {
+    // Hide loading spinner
+    const spinner = document.getElementById('loadingSpinner');
+    if (spinner) {
+        spinner.remove();
+    }
+}
+
+function showToast(message, type = 'info') {
+    // Create toast notification
+    const toastContainer = document.getElementById('toastContainer') || createToastContainer();
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-bg-${type} border-0`;
+    toast.setAttribute('role', 'alert');
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">${message}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    toastContainer.appendChild(toast);
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    // Remove toast after it's hidden
+    toast.addEventListener('hidden.bs.toast', () => {
+        toast.remove();
+    });
+}
+
+function createToastContainer() {
+    const container = document.createElement('div');
+    container.className = 'toast-container position-fixed top-0 end-0 p-3';
+    container.style.zIndex = '1055';
+    document.body.appendChild(container);
+    return container;
+}
+
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    const cronExpression = document.getElementById('cronExpression');
+    const cronDescription = document.getElementById('cronDescription');
+    const jobSchedule = document.getElementById('jobSchedule');
+    const jobScheduleDescription = document.getElementById('jobScheduleDescription');
+    
+    // Initialize cron descriptions for existing jobs
+    <% scheduledJobs.forEach(job => { %>
+    document.getElementById('cronDescription-<%= job.id %>').textContent = describeCron('<%= job.schedule %>');
+    <% }); %>
+    
+    // Cron expression helper
+    cronExpression.addEventListener('input', function() {
+        cronDescription.textContent = describeCron(this.value);
+    });
+    
+    jobSchedule.addEventListener('input', function() {
+        jobScheduleDescription.textContent = describeCron(this.value);
+    });
+    
+    function describeCron(expression) {
+        // Simple cron description logic
+        const parts = expression.split(' ');
+        if (parts.length !== 5) return 'Érvénytelen cron kifejezés';
+        
+        const [minute, hour, day, month, weekday] = parts;
+        
+        if (expression === '0 * * * *') return 'Minden órában';
+        if (expression === '0 0 * * *') return 'Minden nap éjfélkor';
+        if (expression === '0 0 * * 0') return 'Minden vasárnap éjfélkor';
+        if (expression === '0 0 1 * *') return 'Minden hónap 1-jén éjfélkor';
+        if (expression === '0 6 * * *') return 'Minden nap 06:00-kor';
+        if (expression === '0 2 * * 0') return 'Minden vasárnap 02:00-kor';
+        
+        // Basic description
+        let desc = 'Futás: ';
+        if (minute === '0' && hour !== '*') {
+            desc += `${hour}:00-kor`;
+        } else if (minute !== '*' && hour !== '*') {
+            desc += `${hour}:${minute.padStart(2, '0')}-kor`;
+        } else {
+            desc += 'egyéni ütemezés szerint';
+        }
+        
+        return desc;
+    }
+    
+    // Utility functions are now defined globally above
+    
+    window.setCronExpression = function(expr) {
+        cronExpression.value = expr;
+        cronDescription.textContent = describeCron(expr);
+    };
+    
+    window.pauseJob = function(jobId) {
+        if (confirm('Biztosan szünetelteti ezt a feladatot?')) {
+            showSpinner('Feladat szüneteltetése...');
+            
+            setTimeout(() => {
+                hideSpinner();
+                showToast('Feladat szüneteltetve', 'warning');
+                location.reload();
+            }, 1000);
+        }
+    };
+    
+    window.resumeJob = function(jobId) {
+        showSpinner('Feladat folytatása...');
+        
+        setTimeout(() => {
+            hideSpinner();
+            showToast('Feladat folytatva', 'success');
+            location.reload();
+        }, 1000);
+    };
+    
+    window.runJobNow = function(jobId) {
+        if (confirm('Biztosan futtatja most ezt a feladatot?')) {
+            showSpinner('Feladat futtatása...');
+            
+            setTimeout(() => {
+                hideSpinner();
+                showToast('Feladat sikeresen lefutott', 'success');
+                
+                // Add to execution history
+                const historyTable = document.getElementById('executionHistory');
+                const newRow = historyTable.insertRow(0);
+                newRow.innerHTML = `
+                    <td>${formatDateTime(new Date().toISOString())}</td>
+                    <td>Manuális futtatás</td>
+                    <td><span class="badge bg-success">Sikeres</span></td>
+                    <td>1.2s</td>
+                    <td><small class="text-muted">Manuálisan elindítva</small></td>
+                `;
+            }, 2000);
+        }
+    };
+    
+    window.editJob = function(jobId) {
+        showToast('Szerkesztési funkció fejlesztés alatt', 'info');
+    };
+    
+    window.deleteJob = function(jobId) {
+        if (confirm('Biztosan törli ezt a feladatot? Ez a művelet nem vonható vissza.')) {
+            showSpinner('Feladat törlése...');
+            
+            setTimeout(() => {
+                hideSpinner();
+                showToast('Feladat törölve', 'success');
+                location.reload();
+            }, 1000);
+        }
+    };
+    
+    window.createJob = function() {
+        const form = document.getElementById('newJobForm');
+        const formData = new FormData(form);
+        
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+        
+        showSpinner('Új feladat létrehozása...');
+        
+        setTimeout(() => {
+            hideSpinner();
+            showToast('Új feladat sikeresen létrehozva', 'success');
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('newJobModal'));
+            modal.hide();
+            
+            location.reload();
+        }, 1500);
+    };
+    
+    // Initialize cron description
+    cronDescription.textContent = describeCron(cronExpression.value);
+    
+    // Format all datetime elements
+    document.querySelectorAll('.job-datetime, .execution-datetime').forEach(element => {
+        const datetime = element.getAttribute('data-datetime');
+        if (datetime) {
+            element.textContent = formatDateTime(datetime);
+        }
+    });
+    
+    // Add event listeners for job action buttons and cron presets
+    document.addEventListener('click', function(e) {
+        // Handle create job button
+        if (e.target.closest('[data-action="create-job"]')) {
+            createJob();
+            return;
+        }
+        
+        // Handle cron preset buttons
+        if (e.target.closest('.cron-preset-btn')) {
+            const cronExpression = e.target.closest('.cron-preset-btn').getAttribute('data-cron');
+            setCronExpression(cronExpression);
+            return;
+        }
+        
+        const jobId = e.target.closest('[data-job-id]')?.getAttribute('data-job-id');
+        if (!jobId) return;
+        
+        if (e.target.closest('.job-pause-btn')) {
+            pauseJob(jobId);
+        } else if (e.target.closest('.job-resume-btn')) {
+            resumeJob(jobId);
+        } else if (e.target.closest('.job-run-btn')) {
+            runJobNow(jobId);
+        } else if (e.target.closest('.job-edit-btn')) {
+            editJob(jobId);
+        } else if (e.target.closest('.job-delete-btn')) {
+            deleteJob(jobId);
+        }
+    });
+    
+    // Job action functions
+    function pauseJob(jobId) {
+        showSpinner();
+        
+        fetch(`/developer/api/scheduler/jobs/${jobId}/pause`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideSpinner();
+            if (data.success) {
+                showToast('Feladat szüneteltetve', 'success');
+                location.reload();
+            } else {
+                showToast('Hiba a feladat szüneteltetésekor', 'error');
+            }
+        })
+        .catch(error => {
+            hideSpinner();
+            showToast('Hiba történt', 'error');
+            console.error('Error:', error);
+        });
+    }
+    
+    function resumeJob(jobId) {
+        showSpinner();
+        
+        fetch(`/developer/api/scheduler/jobs/${jobId}/resume`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideSpinner();
+            if (data.success) {
+                showToast('Feladat folytatva', 'success');
+                location.reload();
+            } else {
+                showToast('Hiba a feladat folytatásakor', 'error');
+            }
+        })
+        .catch(error => {
+            hideSpinner();
+            showToast('Hiba történt', 'error');
+            console.error('Error:', error);
+        });
+    }
+    
+    function runJobNow(jobId) {
+        if (confirm('Biztosan futtatja most ezt a feladatot?')) {
+            showSpinner();
+            
+            fetch(`/developer/api/scheduler/jobs/${jobId}/run`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideSpinner();
+                if (data.success) {
+                    showToast('Feladat sikeresen lefutott', 'success');
+                    
+                    // Add to execution history
+                    const historyTable = document.querySelector('#executionHistory tbody');
+                    if (historyTable) {
+                        const newRow = historyTable.insertRow(0);
+                        const now = new Date();
+                        const formattedDate = now.toLocaleString('hu-HU', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                        newRow.innerHTML = `
+                            <td>${formattedDate}</td>
+                            <td>Manuális futtatás</td>
+                            <td><span class="badge bg-success">Sikeres</span></td>
+                            <td>1.2s</td>
+                            <td><small class="text-muted">Manuálisan elindítva</small></td>
+                        `;
+                    }
+                } else {
+                    showToast('Hiba a feladat futtatásakor', 'error');
+                }
+            })
+            .catch(error => {
+                hideSpinner();
+                showToast('Hiba történt', 'error');
+                console.error('Error:', error);
+            });
+        }
+    }
+    
+    function editJob(jobId) {
+        showToast('Szerkesztési funkció fejlesztés alatt', 'info');
+    }
+    
+    function deleteJob(jobId) {
+        if (confirm('Biztosan törli ezt a feladatot? Ez a művelet nem vonható vissza.')) {
+            showSpinner();
+            
+            fetch(`/developer/api/scheduler/jobs/${jobId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideSpinner();
+                if (data.success) {
+                    showToast('Feladat törölve', 'success');
+                    location.reload();
+                } else {
+                    showToast('Hiba a feladat törlésekor', 'error');
+                }
+            })
+            .catch(error => {
+                hideSpinner();
+                showToast('Hiba történt', 'error');
+                console.error('Error:', error);
+            });
+        }
+    }
+    
+    // Create new job function
+    function createJob() {
+        const jobName = document.getElementById('jobName').value;
+        const jobSchedule = document.getElementById('jobSchedule').value;
+        const jobType = document.getElementById('jobType').value;
+        const jobDescription = document.getElementById('jobDescription').value;
+        
+        if (!jobName || !jobSchedule || !jobType) {
+            showToast('Kérjük, töltse ki az összes kötelező mezőt', 'warning');
+            return;
+        }
+        
+        showSpinner();
+        
+        fetch('/developer/api/scheduler/jobs', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+            },
+            body: JSON.stringify({
+                name: jobName,
+                schedule: jobSchedule,
+                type: jobType,
+                description: jobDescription
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideSpinner();
+            if (data.success) {
+                showToast('Feladat sikeresen létrehozva', 'success');
+                // Close modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('newJobModal'));
+                if (modal) modal.hide();
+                // Reset form
+                document.getElementById('newJobForm').reset();
+                // Reload page
+                location.reload();
+            } else {
+                showToast('Hiba a feladat létrehozásakor: ' + (data.message || 'Ismeretlen hiba'), 'error');
+            }
+        })
+        .catch(error => {
+            hideSpinner();
+            showToast('Hiba történt', 'error');
+            console.error('Error:', error);
+        });
+    }
+    
+    // Set cron expression function
+    function setCronExpression(expression) {
+        const cronInput = document.getElementById('cronExpression');
+        const jobScheduleInput = document.getElementById('jobSchedule');
+        
+        if (cronInput) {
+            cronInput.value = expression;
+            cronDescription.textContent = describeCron(expression);
+        }
+        
+        if (jobScheduleInput) {
+            jobScheduleInput.value = expression;
+            const jobScheduleDescription = document.getElementById('jobScheduleDescription');
+            if (jobScheduleDescription) {
+                jobScheduleDescription.textContent = describeCron(expression);
+            }
+        }
+    }
+});
+</script>
+
+<%- include('../partials/developer/footer') %>

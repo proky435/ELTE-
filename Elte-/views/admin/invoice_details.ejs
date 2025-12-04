@@ -1,0 +1,240 @@
+<%# publicHU/html/admin/invoice_details.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: (typeof invoice !== 'undefined' && invoice) ? `Számla Részletei (${invoice.invoice_number})` : 'Számla Részletei', 
+        isAdminPage: true 
+    }); %>
+</head>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper">
+
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'invoices' }) %>
+
+    <main class="admin-content container py-4">
+
+        <% if (typeof invoice !== 'undefined' && invoice) { %>
+            <%# === Modern Page Header === %>
+            <div class="modern-page-header mb-4">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="/admin/invoices">Számlák</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Részletek</li>
+                    </ol>
+                </nav>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="page-title mb-2">
+                            <i class="fas fa-file-invoice text-primary me-3"></i>
+                            Számla Részletei
+                        </h1>
+                        <p class="page-subtitle mb-0"><%= invoice.invoice_number %></p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="/admin/invoices/download/<%= invoice.id %>" class="btn btn-modern btn-success">
+                            <i class="fas fa-download me-2"></i>PDF letöltés
+                        </a>
+                        <a href="/admin/invoices" class="btn btn-modern btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Vissza a listához
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <%# === Flash Üzenet Megjelenítés === %>
+            <% if (locals.success_msg && success_msg.length > 0 && success_msg[0] !== '') { %>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <%= success_msg %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <% } %>
+            <% if (locals.error_msg && error_msg.length > 0 && error_msg[0] !== '') { %>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <%= error_msg %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <% } %>
+
+            <div class="row g-4">
+                <%# Bal oldali oszlop: Számla és Ügyfél adatok %>
+                <div class="col-lg-7">
+                    <div class="modern-card mb-4">
+                        <div class="modern-card-header">
+                            <i class="fas fa-file-invoice me-2"></i>Számla Adatok
+                        </div>
+                        <div class="modern-card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Számlaszám:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1"><%= invoice.invoice_number %></dd>
+
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Státusz:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1">
+                                    <span class="badge rounded-pill 
+                                        <% if (invoice.status === 'paid') { %>
+                                            text-bg-success
+                                        <% } else if (invoice.status === 'issued') { %>
+                                            text-bg-warning
+                                        <% } else if (invoice.status === 'overdue') { %>
+                                            text-bg-danger
+                                        <% } else { %>
+                                            text-bg-secondary
+                                        <% } %>
+                                    ">
+                                        <% if (invoice.status === 'paid') { %>
+                                            Fizetve
+                                        <% } else if (invoice.status === 'issued') { %>
+                                            Kiállítva
+                                        <% } else if (invoice.status === 'overdue') { %>
+                                            Lejárt
+                                        <% } else { %>
+                                            <%= invoice.status %>
+                                        <% } %>
+                                    </span>
+                                </dd>
+
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Kiállítás dátuma:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1"><%= new Date(invoice.issue_date).toLocaleDateString('hu-HU') %></dd>
+
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Fizetési határidő:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1"><%= new Date(invoice.due_date).toLocaleDateString('hu-HU') %></dd>
+
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Végösszeg:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1">
+                                    <strong class="text-success fs-5"><%= invoice.total_amount %> Ft</strong>
+                                </dd>
+
+                                <% if (invoice.booking_id) { %>
+                                    <dt class="col-sm-4 col-md-3 fw-semibold">Kapcsolódó foglalás:</dt>
+                                    <dd class="col-sm-8 col-md-9 mb-1">
+                                        <a href="/admin/bookings/details/<%= invoice.booking_id %>" class="text-decoration-none">
+                                            #<%= invoice.booking_id %>
+                                        </a>
+                                    </dd>
+                                <% } %>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <div class="modern-card mb-4">
+                        <div class="modern-card-header">
+                            <i class="fas fa-user me-2"></i>Ügyfél Adatai
+                        </div>
+                        <div class="modern-card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Név:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1"><%= invoice.user_fullname || invoice.username %></dd>
+
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Email:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1">
+                                    <a href="mailto:<%= invoice.user_email %>"><%= invoice.user_email %></a>
+                                </dd>
+
+                                <dt class="col-sm-4 col-md-3 fw-semibold">Létesítmény:</dt>
+                                <dd class="col-sm-8 col-md-9 mb-1"><%= invoice.facility_name %></dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <%# Jobb oldali oszlop: Számla tételek és Műveletek %>
+                <div class="col-lg-5">
+                    <div class="modern-card mb-4">
+                        <div class="modern-card-header">
+                            <i class="fas fa-list me-2"></i>Számla Tételek
+                        </div>
+                        <div class="modern-card-body p-0">
+                            <% if (items && items.length > 0) { %>
+                                <div class="table-responsive">
+                                    <table class="table table-sm mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Leírás</th>
+                                                <th class="text-center">Menny.</th>
+                                                <th class="text-end">Egységár</th>
+                                                <th class="text-end">Összesen</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% items.forEach(item => { %>
+                                                <tr>
+                                                    <td><%= item.description %></td>
+                                                    <td class="text-center"><%= item.quantity %></td>
+                                                    <td class="text-end"><%= item.unit_price %> Ft</td>
+                                                    <td class="text-end"><strong><%= item.total_price %> Ft</strong></td>
+                                                </tr>
+                                            <% }); %>
+                                        </tbody>
+                                        <tfoot class="table-light">
+                                            <tr>
+                                                <th colspan="3" class="text-end">Végösszeg:</th>
+                                                <th class="text-end text-success">
+                                                    <strong><%= invoice.total_amount %> Ft</strong>
+                                                </th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            <% } else { %>
+                                <div class="p-3 text-center text-muted">
+                                    Nincsenek számla tételek
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="modern-card">
+                        <div class="modern-card-header">
+                            <i class="fas fa-cogs me-2"></i>Műveletek
+                        </div>
+                        <div class="modern-card-body text-center d-grid gap-2">
+                            <a href="/admin/invoices/download/<%= invoice.id %>" 
+                               class="btn btn-modern btn-success w-100">
+                                <i class="fas fa-download me-2"></i>PDF letöltés
+                            </a>
+
+                            <form method="POST"
+                                  action="/admin/invoices/delete/<%= invoice.id %>"
+                                  class="d-inline admin-delete-form needs-confirmation-admin"
+                                  data-confirm-message="FIGYELEM! Biztosan VÉGLEG törli a(z) <%= invoice.invoice_number %> számlát? Ez nem vonható vissza!"
+                                  data-confirm-title="Végleges Törlés Megerősítése">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <button type="submit" class="btn btn-modern btn-danger w-100">
+                                    <i class="fas fa-trash-alt me-2"></i>Számla Törlése
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <% } else { %>
+            <div class="modern-card border-danger">
+                <div class="modern-card-body text-center">
+                    <div class="empty-state py-5">
+                        <div class="empty-state-icon mb-3 text-danger">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h4 class="empty-state-title text-danger">Hiba</h4>
+                        <p class="empty-state-text">A keresett számla nem található.</p>
+                        <a href="/admin/invoices" class="btn btn-modern btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Vissza a számlák listájához
+                        </a>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+    </main>
+
+    <%- include('../partials/admin/_admin_footer'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

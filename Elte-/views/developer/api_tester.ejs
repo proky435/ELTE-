@@ -1,0 +1,434 @@
+<%# API Tester - API tesztelő oldal %>
+<%- include('../partials/developer/header', { title: title }) %>
+<%- include('../partials/developer/_sidebar', { user: user, csrfToken: csrfToken, current: current }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid fade-in">
+            <!-- Header Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h1 class="h3 mb-2">
+                                <i class="bi bi-api text-primary me-2"></i>
+                                API Tesztelő
+                            </h1>
+                            <p class="text-muted mb-0">REST API endpoint-ok tesztelése és dokumentációja</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- API Request Form -->
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-send me-2"></i>
+                                API Kérés
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="apiTestForm">
+                                <!-- HTTP Method -->
+                                <div class="mb-3">
+                                    <label for="httpMethod" class="form-label">HTTP Metódus</label>
+                                    <select class="form-select" id="httpMethod" name="method">
+                                        <option value="GET" selected>GET</option>
+                                        <option value="POST">POST</option>
+                                        <option value="PUT">PUT</option>
+                                        <option value="DELETE">DELETE</option>
+                                        <option value="PATCH">PATCH</option>
+                                    </select>
+                                </div>
+
+                                <!-- Endpoint URL -->
+                                <div class="mb-3">
+                                    <label for="endpointUrl" class="form-label">Endpoint URL</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <small class="text-muted">${window.location.origin}</small>
+                                        </span>
+                                        <input type="text" class="form-control" id="endpointUrl" name="endpoint" 
+                                               placeholder="/api/users" value="/api/users">
+                                    </div>
+                                </div>
+
+                                <!-- Headers -->
+                                <div class="mb-3">
+                                    <label for="requestHeaders" class="form-label">Headers (JSON)</label>
+                                    <textarea class="form-control" id="requestHeaders" name="headers" rows="4" 
+                                              placeholder='{"Content-Type": "application/json", "Authorization": "Bearer token"}'>{"Content-Type": "application/json"}</textarea>
+                                </div>
+
+                                <!-- Request Body -->
+                                <div class="mb-3" id="requestBodySection">
+                                    <label for="requestBody" class="form-label">Request Body (JSON)</label>
+                                    <textarea class="form-control" id="requestBody" name="body" rows="6" 
+                                              placeholder='{"key": "value"}'></textarea>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-play-circle me-2"></i>
+                                        Kérés Küldése
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Response -->
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-arrow-down-circle me-2"></i>
+                                API Válasz
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="responseSection" class="d-none">
+                                <!-- Status -->
+                                <div class="mb-3">
+                                    <label class="form-label">Státusz</label>
+                                    <div class="d-flex align-items-center">
+                                        <span id="responseStatus" class="badge me-2"></span>
+                                        <small id="responseTime" class="text-muted"></small>
+                                    </div>
+                                </div>
+
+                                <!-- Response Headers -->
+                                <div class="mb-3">
+                                    <label class="form-label">Response Headers</label>
+                                    <pre id="responseHeaders" class="code-block small"></pre>
+                                </div>
+
+                                <!-- Response Body -->
+                                <div class="mb-3">
+                                    <label class="form-label">Response Body</label>
+                                    <pre id="responseBody" class="code-block"></pre>
+                                </div>
+                            </div>
+
+                            <div id="noResponseMessage" class="text-center text-muted py-5">
+                                <i class="bi bi-arrow-up-circle fs-1 opacity-50"></i>
+                                <p class="mt-3">Küldjön egy API kérést a válasz megtekintéséhez</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Endpoints -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-list-ul me-2"></i>
+                                Elérhető API Endpoint-ok
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <% apiEndpoints.forEach(endpoint => { %>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="api-endpoint card h-100 cursor-pointer" 
+                                         data-method="<%= endpoint.method %>" 
+                                         data-path="<%= endpoint.path %>">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <span class="badge bg-<%= endpoint.method === 'GET' ? 'success' : endpoint.method === 'POST' ? 'primary' : endpoint.method === 'PUT' ? 'warning' : endpoint.method === 'DELETE' ? 'danger' : 'secondary' %> me-2">
+                                                    <%= endpoint.method %>
+                                                </span>
+                                                <code class="text-muted small"><%= endpoint.path %></code>
+                                            </div>
+                                            <p class="card-text small mb-0"><%= endpoint.description %></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <% }); %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Request History -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-clock-history me-2"></i>
+                                Kérés Előzmények
+                            </h5>
+                            <button class="btn btn-outline-secondary btn-sm" id="clearHistoryBtn">
+                                <i class="bi bi-trash me-1"></i>
+                                Törlés
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="requestHistory" class="d-none">
+                                <!-- History items will be populated here -->
+                            </div>
+                            <div id="noHistoryMessage" class="text-center text-muted py-3">
+                                <i class="bi bi-clock fs-1 opacity-50"></i>
+                                <p class="mt-3">Még nincsenek API kérés előzmények</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const apiTestForm = document.getElementById('apiTestForm');
+    const httpMethodSelect = document.getElementById('httpMethod');
+    const endpointUrlInput = document.getElementById('endpointUrl');
+    const requestHeadersTextarea = document.getElementById('requestHeaders');
+    const requestBodyTextarea = document.getElementById('requestBody');
+    const requestBodySection = document.getElementById('requestBodySection');
+    
+    const responseSection = document.getElementById('responseSection');
+    const noResponseMessage = document.getElementById('noResponseMessage');
+    const responseStatus = document.getElementById('responseStatus');
+    const responseTime = document.getElementById('responseTime');
+    const responseHeaders = document.getElementById('responseHeaders');
+    const responseBody = document.getElementById('responseBody');
+    
+    const requestHistory = document.getElementById('requestHistory');
+    const noHistoryMessage = document.getElementById('noHistoryMessage');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+    // Load request history from localStorage
+    let history = JSON.parse(localStorage.getItem('apiTestHistory') || '[]');
+    updateHistoryDisplay();
+
+    // Toggle request body section based on HTTP method
+    httpMethodSelect.addEventListener('change', function() {
+        const method = this.value;
+        if (method === 'GET' || method === 'DELETE') {
+            requestBodySection.style.display = 'none';
+        } else {
+            requestBodySection.style.display = 'block';
+        }
+    });
+
+    // Handle API endpoint clicks
+    document.querySelectorAll('.api-endpoint').forEach(endpoint => {
+        endpoint.addEventListener('click', function() {
+            const method = this.dataset.method;
+            const path = this.dataset.path;
+            
+            httpMethodSelect.value = method;
+            endpointUrlInput.value = path;
+            
+            // Trigger method change event
+            httpMethodSelect.dispatchEvent(new Event('change'));
+            
+            // Scroll to form
+            apiTestForm.scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+
+    // Handle form submission
+    apiTestForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const requestData = {
+            method: formData.get('method'),
+            endpoint: formData.get('endpoint'),
+            headers: formData.get('headers'),
+            body: formData.get('body')
+        };
+
+        // Validate JSON inputs
+        try {
+            if (requestData.headers) {
+                JSON.parse(requestData.headers);
+            }
+            if (requestData.body && (requestData.method !== 'GET' && requestData.method !== 'DELETE')) {
+                JSON.parse(requestData.body);
+            }
+        } catch (error) {
+            showToast('Hibás JSON formátum a headers vagy body mezőben', 'danger');
+            return;
+        }
+
+        // Show loading
+        showSpinner('API kérés küldése...');
+
+        try {
+            const startTime = Date.now();
+            
+            const response = await fetch('/developer/api/test', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': '<%= csrfToken %>'
+                },
+                body: JSON.stringify(requestData)
+            });
+
+            const endTime = Date.now();
+            const executionTime = endTime - startTime;
+            
+            const result = await response.json();
+            
+            // Display response
+            displayResponse(result, executionTime);
+            
+            // Add to history
+            addToHistory(requestData, result, executionTime);
+            
+            showToast('API kérés sikeresen elküldve', 'success');
+            
+        } catch (error) {
+            console.error('API test error:', error);
+            showToast('Hiba történt az API kérés során: ' + error.message, 'danger');
+        } finally {
+            hideSpinner();
+        }
+    });
+
+    // Clear history
+    clearHistoryBtn.addEventListener('click', function() {
+        if (confirm('Biztosan törli az összes kérés előzményt?')) {
+            history = [];
+            localStorage.removeItem('apiTestHistory');
+            updateHistoryDisplay();
+            showToast('Kérés előzmények törölve', 'info');
+        }
+    });
+
+    function displayResponse(result, executionTime) {
+        responseSection.classList.remove('d-none');
+        noResponseMessage.classList.add('d-none');
+
+        // Status
+        responseStatus.textContent = `${result.status || 'N/A'}`;
+        responseStatus.className = `badge ${getStatusBadgeClass(result.status)}`;
+        responseTime.textContent = `${executionTime}ms`;
+
+        // Headers
+        responseHeaders.textContent = JSON.stringify(result.headers || {}, null, 2);
+
+        // Body
+        responseBody.textContent = JSON.stringify(result.response || {}, null, 2);
+
+        // Syntax highlighting
+        if (typeof Prism !== 'undefined') {
+            Prism.highlightElement(responseHeaders);
+            Prism.highlightElement(responseBody);
+        }
+    }
+
+    function getStatusBadgeClass(status) {
+        if (status >= 200 && status < 300) return 'bg-success';
+        if (status >= 300 && status < 400) return 'bg-info';
+        if (status >= 400 && status < 500) return 'bg-warning';
+        if (status >= 500) return 'bg-danger';
+        return 'bg-secondary';
+    }
+
+    function addToHistory(request, response, executionTime) {
+        const historyItem = {
+            timestamp: new Date().toISOString(),
+            request,
+            response,
+            executionTime
+        };
+
+        history.unshift(historyItem);
+        
+        // Keep only last 50 requests
+        if (history.length > 50) {
+            history = history.slice(0, 50);
+        }
+
+        localStorage.setItem('apiTestHistory', JSON.stringify(history));
+        updateHistoryDisplay();
+    }
+
+    function updateHistoryDisplay() {
+        if (history.length === 0) {
+            requestHistory.classList.add('d-none');
+            noHistoryMessage.classList.remove('d-none');
+            return;
+        }
+
+        requestHistory.classList.remove('d-none');
+        noHistoryMessage.classList.add('d-none');
+
+        const historyHtml = history.map(item => `
+            <div class="border rounded p-3 mb-2 cursor-pointer history-item" data-item='${JSON.stringify(item)}'>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-${getMethodBadgeClass(item.request.method)} me-2">
+                            ${item.request.method}
+                        </span>
+                        <code class="text-muted">${item.request.endpoint}</code>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="badge ${getStatusBadgeClass(item.response.status)} me-2">
+                            ${item.response.status}
+                        </span>
+                        <small class="text-muted">${item.executionTime}ms</small>
+                    </div>
+                </div>
+                <small class="text-muted">${formatDateTime(item.timestamp)}</small>
+            </div>
+        `).join('');
+
+        requestHistory.innerHTML = historyHtml;
+
+        // Add click handlers to history items
+        document.querySelectorAll('.history-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const data = JSON.parse(this.dataset.item);
+                loadRequestFromHistory(data.request);
+            });
+        });
+    }
+
+    function getMethodBadgeClass(method) {
+        switch (method) {
+            case 'GET': return 'success';
+            case 'POST': return 'primary';
+            case 'PUT': return 'warning';
+            case 'DELETE': return 'danger';
+            default: return 'secondary';
+        }
+    }
+
+    function loadRequestFromHistory(request) {
+        httpMethodSelect.value = request.method;
+        endpointUrlInput.value = request.endpoint;
+        requestHeadersTextarea.value = request.headers || '';
+        requestBodyTextarea.value = request.body || '';
+        
+        // Trigger method change event
+        httpMethodSelect.dispatchEvent(new Event('change'));
+        
+        // Scroll to form
+        apiTestForm.scrollIntoView({ behavior: 'smooth' });
+        
+        showToast('Kérés betöltve az előzményekből', 'info');
+    }
+
+    // Initial method change trigger
+    httpMethodSelect.dispatchEvent(new Event('change'));
+});
+</script>
+
+<%- include('../partials/developer/footer') %>

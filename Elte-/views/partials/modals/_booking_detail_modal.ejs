@@ -1,0 +1,447 @@
+<%# publicHU/html/partials/modals/_booking_detail_modal.ejs %>
+<div class="modal fade" id="bookingDetailModal" tabindex="-1" aria-labelledby="bookingDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-gradient text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <h5 class="modal-title d-flex align-items-center" id="bookingDetailModalLabel">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Booking Details
+                    <% } else { %>
+                        Foglalás Részletei
+                    <% } %>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <!-- Foglalás alapadatok -->
+                <div class="row g-4 mb-4">
+                    <!-- Erőforrás és létesítmény -->
+                    <div class="col-md-6">
+                        <div class="card h-100 border-primary border-opacity-25">
+                            <div class="card-body">
+                                <h6 class="card-title d-flex align-items-center mb-3">
+                                    <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Location
+                                    <% } else { %>
+                                        Helyszín
+                                    <% } %>
+                                </h6>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold text-muted small">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            RESOURCE
+                                        <% } else { %>
+                                            ERŐFORRÁS
+                                        <% } %>
+                                    </label>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-building text-primary me-2"></i>
+                                        <span class="fw-bold" id="detailResourceName">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Loading...
+                                            <% } else { %>
+                                                Betöltés...
+                                            <% } %>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label fw-semibold text-muted small">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            FACILITY
+                                        <% } else { %>
+                                            LÉTESÍTMÉNY
+                                        <% } %>
+                                    </label>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-home text-secondary me-2"></i>
+                                        <span id="detailFacilityName">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Loading...
+                                            <% } else { %>
+                                                Betöltés...
+                                            <% } %>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Időpontok -->
+                    <div class="col-md-6">
+                        <div class="card h-100 border-success border-opacity-25">
+                            <div class="card-body">
+                                <h6 class="card-title d-flex align-items-center mb-3">
+                                    <i class="fas fa-clock text-success me-2"></i>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Duration
+                                    <% } else { %>
+                                        Időtartam
+                                    <% } %>
+                                </h6>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold text-muted small">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            START
+                                        <% } else { %>
+                                            KEZDÉS
+                                        <% } %>
+                                    </label>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-play text-success me-2"></i>
+                                        <span class="fw-bold" id="detailStartTime">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Loading...
+                                            <% } else { %>
+                                                Betöltés...
+                                            <% } %>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label fw-semibold text-muted small">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            END
+                                        <% } else { %>
+                                            BEFEJEZÉS
+                                        <% } %>
+                                    </label>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-stop text-danger me-2"></i>
+                                        <span id="detailEndTime">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Loading...
+                                            <% } else { %>
+                                                Betöltés...
+                                            <% } %>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Foglaó és státusz -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="card border-info border-opacity-25">
+                            <div class="card-body">
+                                <h6 class="card-title d-flex align-items-center mb-3">
+                                    <i class="fas fa-user text-info me-2"></i>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Booker
+                                    <% } else { %>
+                                        Foglaló
+                                    <% } %>
+                                </h6>
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user-circle text-info me-2 fs-4"></i>
+                                    <span class="fw-bold" id="detailUsername">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Loading...
+                                        <% } else { %>
+                                            Betöltés...
+                                        <% } %>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card border-warning border-opacity-25">
+                            <div class="card-body">
+                                <h6 class="card-title d-flex align-items-center mb-3">
+                                    <i class="fas fa-info-circle text-warning me-2"></i>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Status
+                                    <% } else { %>
+                                        Státusz
+                                    <% } %>
+                                </h6>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-secondary me-2" id="detailStatus">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Loading...
+                                        <% } else { %>
+                                            Betöltés...
+                                        <% } %>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fizetési információk -->
+                <div id="detailPaymentInfoContainer" class="mb-4">
+                    <div class="card border-success border-opacity-25">
+                        <div class="card-body">
+                            <h6 class="card-title d-flex align-items-center mb-3">
+                                <i class="fas fa-credit-card text-success me-2"></i>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Payment Information
+                                <% } else { %>
+                                    Fizetési információk
+                                <% } %>
+                            </h6>
+                            <div id="paymentInfoContent">
+                                <%# Ide tölti be a modals.js a fizetési státuszt és határidőt %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ár megjelenítés -->
+                <div id="bookingPriceDisplay" class="mb-4">
+                    <div class="card bg-gradient text-white" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                        <div class="card-body text-center py-4">
+                            <h6 class="card-title mb-3">
+                                <i class="fas fa-tags me-2"></i>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Booking Cost
+                                <% } else { %>
+                                    Foglalás költsége
+                                <% } %>
+                            </h6>
+                            <div class="price-amount h1 mb-0 fw-bold" id="priceAmountDetail">
+                                <i class="fas fa-spinner fa-spin me-2"></i>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Calculating...
+                                <% } else { %>
+                                    Számítás...
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Figyelmeztetések - csak akkor jelennek meg, ha van tartalom -->
+                <div id="cancelDisabledMessage" class="alert alert-warning d-flex align-items-start d-none">
+                    <i class="fas fa-exclamation-triangle me-2 mt-1"></i>
+                    <div>
+                        <strong>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Attention!
+                            <% } else { %>
+                                Figyelem!
+                            <% } %>
+                        </strong><br>
+                        <span id="cancelDisabledText"></span>
+                    </div>
+                </div>
+
+                <!-- Hibák - csak akkor jelennek meg, ha van tartalom -->
+                <div id="detailError" class="alert alert-danger d-flex align-items-center d-none">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <div id="detailErrorText"></div>
+                </div>
+
+                <input type="hidden" id="detailBookingId">
+            </div>
+           
+            <div class="modal-footer bg-light border-0 p-4">
+                <div class="d-flex justify-content-between w-100 flex-wrap gap-2">
+                    <!-- Bal oldali műveletek (fizetés) -->
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-outline-success" id="markAsPaidBtnModal" style="display:none;">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Mark as Paid
+                            <% } else { %>
+                                Fizetettnek jelöl
+                            <% } %>
+                        </button>
+                        <button type="button" class="btn btn-success" id="payBookingBtn" style="display: none;">
+                            <i class="fas fa-credit-card me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Pay Now
+                            <% } else { %>
+                                Fizetés Most
+                            <% } %>
+                        </button>
+                    </div>
+                    
+                    <!-- Jobb oldali műveletek (lemondás, törlés, bezárás) -->
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-outline-warning" id="cancelBookingBtn" style="display: none;">
+                            <i class="fas fa-ban me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Cancel
+                            <% } else { %>
+                                Lemondás
+                            <% } %>
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" id="deleteBookingBtn" style="display: none;">
+                            <i class="fas fa-trash-alt me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Delete
+                            <% } else { %>
+                                Törlés
+                            <% } %>
+                        </button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Close
+                            <% } else { %>
+                                Bezárás
+                            <% } %>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom CSS for booking detail modal -->
+<style>
+/* Booking detail modal custom styles */
+.modal-content {
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+/* Card hover effects */
+.card {
+    transition: all 0.3s ease;
+    border-radius: 0.75rem;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Badge styling */
+#detailStatus {
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Price display animation */
+.price-amount {
+    transition: all 0.3s ease;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.price-amount:not(:empty) {
+    animation: priceReveal 0.6s ease-out;
+}
+
+@keyframes priceReveal {
+    0% { 
+        transform: scale(0.8) rotateY(-90deg); 
+        opacity: 0; 
+    }
+    50% { 
+        transform: scale(1.1) rotateY(0deg); 
+    }
+    100% { 
+        transform: scale(1) rotateY(0deg); 
+        opacity: 1; 
+    }
+}
+
+/* Button enhancements */
+.modal-footer .btn {
+    border-radius: 0.5rem;
+    font-weight: 500;
+    padding: 0.5rem 1.25rem;
+    transition: all 0.3s ease;
+    border-width: 2px;
+}
+
+.modal-footer .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .modal-footer .d-flex {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .modal-footer .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+    
+    .modal-footer .btn:last-child {
+        margin-bottom: 0;
+    }
+}
+
+/* Loading state */
+.loading-placeholder {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: 0.25rem;
+    height: 1.2em;
+    display: inline-block;
+    min-width: 100px;
+}
+
+@keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Hide toastr messages in modals */
+#bookingDetailModal .toast-container,
+#bookingDetailModal #toast-container {
+    display: none !important;
+}
+
+/* Reduce modal padding for smaller size */
+#bookingDetailModal .modal-body {
+    padding: 1.5rem !important;
+}
+
+#bookingDetailModal .modal-footer {
+    padding: 1rem 1.5rem !important;
+}
+
+/* Adjust card spacing for smaller modal */
+#bookingDetailModal .row.g-4 {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 1rem;
+}
+
+#bookingDetailModal .card-body {
+    padding: 1rem !important;
+}
+
+/* Dark mode support */
+[data-bs-theme="dark"] .card {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-bs-theme="dark"] .card:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+[data-bs-theme="dark"] .modal-footer {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+[data-bs-theme="dark"] .loading-placeholder {
+    background: linear-gradient(90deg, #2d3748 25%, #4a5568 50%, #2d3748 75%);
+    background-size: 200% 100%;
+}
+</style>

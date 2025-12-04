@@ -1,0 +1,714 @@
+<%# publicHU/html/public_booking_table.ejs %>
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof isEnglish !== 'undefined' && isEnglish ? 'Court Booking - Table View' : 'Pályafoglalás - Táblázatos Nézet', 
+        isAdminPage: false 
+    }); %>
+    <style>
+        .schedule-table-wrapper { overflow-x: auto; }
+        .schedule-table { table-layout: auto; min-width: 600px; width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; user-select: none; }
+        .schedule-table th, .schedule-table td { border: 1px solid var(--bs-border-color); padding: 0.35rem; text-align: center; vertical-align: middle; }
+        .schedule-table th { background-color: var(--bs-tertiary-bg); font-weight: 600; position: sticky; top: 0; z-index: 10; }
+        .schedule-table th:first-child { width: 90px; min-width: 90px; font-size: 0.8rem; left: 0; z-index: 15;}
+        .schedule-table td { height: 35px; position: relative; }
+        
+        .schedule-table td.empty-slot { 
+            cursor: pointer; 
+            background-color: var(--bs-info-bg-subtle) !important; /* KÉK a szabad időpontoknak */
+            color: var(--bs-info-text-emphasis) !important;
+            border: 1px solid var(--bs-info) !important;
+            transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out; 
+        }
+        .schedule-table td.empty-slot:hover:not(.selected-slot):not(.selection-start):not(.selection-end) { 
+            background-color: var(--bs-info) !important; 
+            color: var(--bs-white) !important; 
+        }
+
+        .schedule-table td.booked-slot { /* Mások foglalása - PIROS */
+            background-color: var(--bs-danger-bg-subtle) !important; 
+            color: var(--bs-danger-text-emphasis) !important; 
+            cursor: not-allowed; 
+        }
+        
+        .schedule-table td.own-booking-slot { cursor: pointer; } 
+        .schedule-table td.own-booking-slot.status-paid { /* Saját FIZETETT - ZÖLD */
+            background-color: var(--bs-success-bg-subtle) !important; 
+            color: var(--bs-success-text-emphasis) !important; 
+            border: 1px solid var(--bs-success) !important; 
+        }
+        .schedule-table td.own-booking-slot.status-pending_payment { /* Saját FIZETÉSRE VÁR - SÁRGA */
+            background-color: var(--bs-warning-bg-subtle) !important; 
+            color: var(--bs-warning-text-emphasis) !important; 
+            border: 1px solid var(--bs-warning) !important; 
+        }
+        .schedule-table td.own-booking-slot.status-default { /* Saját, de egyéb státusz (pl. confirmed, de nem pending/paid) - KÉKES */
+            background-color: var(--bs-primary-bg-subtle) !important; 
+            color: var(--bs-primary-text-emphasis) !important;
+            border: 1px solid var(--bs-primary) !important;
+        }
+
+        .schedule-table td.custom-event-public { /* Publikus egyedi esemény - SZÜRKE */
+            background-color: var(--bs-secondary-bg-subtle) !important; 
+            color: var(--bs-secondary-text-emphasis) !important; 
+            cursor: help; 
+            font-weight: bold;
+        }
+        .schedule-table td.custom-event-private { /* Nem publikus egyedi esemény - PIROS, mint a foglalt */
+             background-color: var(--bs-danger-bg-subtle) !important; 
+             color: var(--bs-danger-text-emphasis) !important; 
+             cursor: not-allowed;
+        }
+
+        .schedule-table td.selected-slot,
+        .schedule-table td.selection-start,
+        .schedule-table td.selection-end {
+            background-color: var(--bs-primary) !important; 
+            color: white !important;
+            opacity: 0.8;
+        }
+        .filter-card .form-label { margin-bottom: 0.25rem; font-size: 0.9em; }
+        .filter-card .form-select-sm, .filter-card .form-control-sm { font-size: 0.9em; }
+    </style>
+
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>" data-current-user-id="<%= typeof user !== 'undefined' && user ? user.id : '0' %>">
+<div class="site-wrapper">
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header') %>
+    <%- include('../partials/_nav', { currentPage: 'booking_table', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+    <main class="container py-4">
+        <h1 class="mb-4">
+            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                Court Booking
+            <% } else { %>
+                Pályafoglalás
+            <% } %>
+        </h1>
+        <%- include('../partials/admin/_messages') %>
+
+        <div class="card shadow-sm mb-4 filter-card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Filtering
+                    <% } else { %>
+                        Szűrés
+                    <% } %>
+                </h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="facilitySelectPublic" class="form-label">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Facility:
+                            <% } else { %>
+                                Létesítmény:
+                            <% } %>
+                        </label>
+                        <select class="form-select form-select-sm" id="facilitySelectPublic">
+                            <option value="" selected>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    -- Choose facility --
+                                <% } else { %>
+                                    -- Válassz létesítményt --
+                                <% } %>
+                            </option>
+                            <% if (typeof facilities !== 'undefined' && facilities.length > 0) { %>
+                                <% facilities.forEach(facility => { %>
+                                    <option value="<%= facility.id %>" data-facility-slug="<%= facility.slug %>"><%= facility.name %></option>
+                                <% }); %>
+                            <% } else { %>
+                                <option value="" disabled>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        No facilities available.
+                                    <% } else { %>
+                                        Nincsenek létesítmények.
+                                    <% } %>
+                                </option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="sportTypeSelectPublic" class="form-label">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Sport:
+                            <% } else { %>
+                                Sportág:
+                            <% } %>
+                        </label>
+                        <select class="form-select form-select-sm" id="sportTypeSelectPublic" disabled>
+                            <option value="" selected>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    -- Choose facility first --
+                                <% } else { %>
+                                    -- Először válassz létesítményt --
+                                <% } %>
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="dateSelectPublic" class="form-label">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Date:
+                            <% } else { %>
+                                Dátum:
+                            <% } %>
+                        </label>
+                        <div class="input-group input-group-sm">
+                            <button class="btn btn-outline-secondary" type="button" id="prevDayBtnPublic" title="<% if (typeof isEnglish !== 'undefined' && isEnglish) { %>Previous day<% } else { %>Előző nap<% } %>"><i class="fas fa-chevron-left"></i></button>
+                            <input type="date" class="form-control form-control-sm" id="dateSelectPublic" value="<%= new Date().toISOString().split('T')[0] %>" disabled />
+                            <button class="btn btn-outline-secondary" type="button" id="nextDayBtnPublic" title="<% if (typeof isEnglish !== 'undefined' && isEnglish) { %>Next day<% } else { %>Következő nap<% } %>"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" class="btn btn-primary btn-sm w-100" id="showScheduleBtnPublic" disabled>
+                            <i class="fas fa-search fa-fw"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Schedule
+                            <% } else { %>
+                                Menetrend
+                            <% } %>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="publicScheduleTableContainerWrapper" class="schedule-table-wrapper">
+            <div id="publicScheduleTableContainer" class="bg-body shadow-sm rounded border p-2 min-vh-50">
+                <div class="alert alert-info text-center m-3 initial-message">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Please select a facility, sport, and date to display the schedule.
+                    <% } else { %>
+                        Kérjük, válasszon létesítményt, sportágat és dátumot a menetrend megjelenítéséhez.
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/modals/_booking_new_modal', { users: typeof users !== 'undefined' ? users : [] }); %>
+    <%- include('../partials/modals/_booking_detail_modal'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+    <%- include('../partials/_global_spinner'); %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script type="module" src="/js/main.js"></script> 
+
+<script type="module">
+    import * as apiClient from '/js/modules/apiClient.js';
+    import { showNewBookingModal, showBookingDetailsModal } from '/js/modules/modals.js';
+    import { showToast } from '/js/modules/uiHelpers.js';
+
+    const facilitySelect = document.getElementById('facilitySelectPublic');
+    const sportTypeSelect = document.getElementById('sportTypeSelectPublic');
+    const dateSelect = document.getElementById('dateSelectPublic');
+    const showScheduleBtn = document.getElementById('showScheduleBtnPublic');
+    const scheduleTableContainer = document.getElementById('publicScheduleTableContainer');
+    
+    const isLoggedIn = document.body.dataset.loggedIn === 'true';
+    const currentUserId = parseInt(document.body.dataset.currentUserId || '0');
+    console.log('[Public Booking Table] Initial isLoggedIn:', isLoggedIn, 'currentUserId:', currentUserId, 'Raw loggedIn dataset:', document.body.dataset.loggedIn); 
+
+    const allUsersForAdmin = <%- JSON.stringify(typeof users !== 'undefined' ? users : []) %>;
+
+    let isDragging = false;
+    let selectionStartCell = null; 
+    let currentHoverCell = null;  
+    let selectedResourceInfo = null; 
+    let availableResourcesForSelection = []; // Globális a renderelt táblázat erőforrásainak tárolására
+
+    function clearSlotSelectionStyles() {
+        document.querySelectorAll('.schedule-table td.empty-slot').forEach(cell => {
+            cell.classList.remove('selected-slot', 'selection-start', 'selection-end');
+        });
+    }
+
+    function resetDragSelection() {
+        isDragging = false;
+        selectionStartCell = null;
+        currentHoverCell = null;
+        selectedResourceInfo = null;
+        clearSlotSelectionStyles();
+    }
+
+    // Drag-to-select: tiltás 22:00 vagy későbbi kezdésre + login check
+    function handleCellMouseDown(e) {
+        const cell = e.target.closest('.empty-slot');
+        if (!cell) return;
+        if (!isLoggedIn) {
+            showToast('Foglaláshoz be kell jelentkezned! Átirányítás a bejelentkezéshez...', 'warning');
+            setTimeout(() => { window.location.href = '/bejelentkezes'; }, 1200);
+            return;
+        }
+        const slotStartIso = cell.dataset.slotStartIso;
+        if (slotStartIso) {
+            const slotStart = new Date(slotStartIso);
+            if (slotStart.getHours() > 21 || (slotStart.getHours() === 21 && slotStart.getMinutes() > 30) || slotStart.getHours() >= 22) {
+                showToast('Az utolsó foglalható idősáv kezdete 21:30 lehet. 22:00 vagy későbbi kezdés nem engedélyezett.', 'warning');
+                return;
+            }
+        }
+        isDragging = true;
+        selectionStartCell = cell;
+        currentHoverCell = cell;
+        selectedResourceInfo = {
+            id: cell.dataset.resourceId,
+            name: cell.dataset.resourceName 
+        };
+        clearSlotSelectionStyles();
+        cell.classList.add('selection-start');
+    }
+
+    function handleCellMouseOver(event) {
+        if (!isDragging || !selectionStartCell) return;
+        
+        const cell = event.target.closest('td.empty-slot');
+        if (!cell || cell.dataset.resourceId !== selectedResourceInfo.id) {
+            return; 
+        }
+
+        currentHoverCell = cell;
+        clearSlotSelectionStyles(); 
+
+        const allCellsInColumn = Array.from(scheduleTableContainer.querySelectorAll(`.empty-slot[data-resource-id="${selectedResourceInfo.id}"]`));
+        const startIndex = allCellsInColumn.indexOf(selectionStartCell);
+        const hoverIndex = allCellsInColumn.indexOf(currentHoverCell);
+
+        if (startIndex === -1 || hoverIndex === -1) return; 
+
+        const minIndex = Math.min(startIndex, hoverIndex);
+        const maxIndex = Math.max(startIndex, hoverIndex);
+
+        let selectionIsValid = true;
+        for (let i = minIndex; i <= maxIndex; i++) {
+            if (!allCellsInColumn[i] || !allCellsInColumn[i].classList.contains('empty-slot')) {
+                selectionIsValid = false; 
+                break;
+            }
+        }
+
+        if (selectionIsValid) {
+            for (let i = minIndex; i <= maxIndex; i++) {
+                allCellsInColumn[i].classList.add('selected-slot');
+            }
+            allCellsInColumn[minIndex].classList.add('selection-start');
+            allCellsInColumn[maxIndex].classList.add('selection-end');
+        } else {
+            // Ha érvénytelen a kijelölés (foglalt cellát érint), csak a start cellát jelöljük ki
+            selectionStartCell.classList.add('selection-start', 'selected-slot');
+        }
+    }
+
+    function handleCellMouseUp(event) {
+        if (!isDragging || !selectionStartCell || !currentHoverCell) {
+            if(isDragging) resetDragSelection(); // Ha csak mousedown volt, de nem valid a hoverCell, vagy más hiba
+            return;
+        }
+        
+        const finalEndCell = currentHoverCell; 
+
+        if (selectionStartCell.dataset.resourceId !== finalEndCell.dataset.resourceId) {
+            showToast('Csak ugyanazon pálya/terem időpontjait lehet egyszerre kiválasztani.', 'warning');
+            resetDragSelection();
+            return;
+        }
+
+        const allCellsInColumn = Array.from(scheduleTableContainer.querySelectorAll(`.empty-slot[data-resource-id="${selectedResourceInfo.id}"]`));
+        const startIndex = allCellsInColumn.indexOf(selectionStartCell);
+        const endIndex = allCellsInColumn.indexOf(finalEndCell);
+
+        const actualStartCell = allCellsInColumn[Math.min(startIndex, endIndex)];
+        const actualEndCell = allCellsInColumn[Math.max(startIndex, endIndex)];
+
+        // Ellenőrizzük, hogy a teljes kijelölt tartomány üres-e
+        for (let i = Math.min(startIndex, endIndex); i <= Math.max(startIndex, endIndex); i++) {
+            if (!allCellsInColumn[i] || !allCellsInColumn[i].classList.contains('empty-slot')) {
+                showToast('A kijelölt időintervallum foglalt részt tartalmaz. Kérjük, csak szabad időpontokat jelöljön ki.', 'error');
+                resetDragSelection();
+                return;
+            }
+        }
+
+        const startIso = actualStartCell.dataset.slotStartIso;
+        // Az endIso az utolsó KIJELÖLT slot VÉGE kell, hogy legyen, nem pedig a kezdete.
+        // A dataset.slotEndIso már a slot végét tartalmazza.
+        const endIso = actualEndCell.dataset.slotEndIso; 
+
+        if (!startIso || !endIso) {
+             showToast('Hiba az időpontok meghatározásakor.', 'error');
+             resetDragSelection();
+             return;
+        }
+
+        const startDateTime = new Date(startIso);
+        const endDateTime = new Date(endIso); 
+
+        if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime()) || endDateTime <= startDateTime) {
+            showToast('Érvénytelen időintervallum.', 'error');
+            resetDragSelection();
+            return;
+        }
+        
+        const selectedResourceForModal = availableResourcesForSelection.find(r => String(r.id) === selectedResourceInfo.id);
+
+        showNewBookingModal({
+            start: startDateTime,
+            end: endDateTime,
+            resource: {
+                id: selectedResourceInfo.id,
+                title: selectedResourceInfo.name
+            }
+        }, 
+        selectedResourceForModal ? [selectedResourceForModal] : [{id: selectedResourceInfo.id, name: selectedResourceInfo.name }], 
+        selectedResourceInfo.id,
+        allUsersForAdmin
+        );
+        
+        resetDragSelection(); 
+    }
+
+
+    function formatTimeForDisplay(dateStr) { 
+        const date = new Date(dateStr); 
+        if (isNaN(date.getTime())) return "??:??";
+        return date.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Budapest' });
+    }
+
+    facilitySelect.addEventListener('change', async function() {
+        const facilityId = this.value;
+        const selectedOption = this.options[this.selectedIndex];
+        const facilitySlug = selectedOption ? selectedOption.dataset.facilitySlug : null;
+
+        sportTypeSelect.innerHTML = '<option value="">Betöltés...</option>';
+        sportTypeSelect.disabled = true;
+        dateSelect.disabled = true;
+        showScheduleBtn.disabled = true;
+        scheduleTableContainer.innerHTML = '<div class="alert alert-info text-center m-3 initial-message">Kérjük, válasszon sportágat és dátumot.</div>';
+
+        if (facilitySlug) {
+            try {
+                const sportTypesFromServer = await apiClient.fetchSportsForFacility(facilitySlug);
+                sportTypeSelect.innerHTML = '<option value="">-- Válassz sportágat --</option>';
+                if (sportTypesFromServer && Array.isArray(sportTypesFromServer) && sportTypesFromServer.length > 0) {
+                    sportTypesFromServer.forEach(sportName => { 
+                        if (typeof sportName === 'string') { 
+                            const option = document.createElement('option');
+                            option.value = sportName; 
+                            option.textContent = sportName;
+                            sportTypeSelect.appendChild(option);
+                        } else {
+                            console.warn('[Public Booking Table] Invalid sport data received, skipping:', sportName);
+                        }
+                    });
+                    sportTypeSelect.disabled = false;
+                } else {
+                    sportTypeSelect.innerHTML = '<option value="">-- Nincs sportág ehhez a létesítményhez --</option>';
+                }
+            } catch (error) {
+                console.error("Hiba a sportágak lekérésekor:", error);
+                sportTypeSelect.innerHTML = '<option value="">-- Hiba a sportágak betöltésekor --</option>';
+                showToast("Hiba a sportágak betöltésekor.", "error");
+            }
+        } else {
+            sportTypeSelect.innerHTML = '<option value="">-- Először válassz létesítményt --</option>';
+        }
+        // ÚJ: ha minden szükséges mező ki van töltve, automatikusan frissítjük a menetrendet
+        if (facilitySelect.value && sportTypeSelect.value && dateSelect.value) {
+            showScheduleBtn.disabled = false;
+            scheduleTableContainer.innerHTML = '<div class="alert alert-info text-center m-3 initial-message">Menetrend betöltése...</div>';
+            showScheduleBtn.click();
+        }
+    });
+
+    sportTypeSelect.addEventListener('change', function() {
+        if (this.value && facilitySelect.value) {
+            dateSelect.disabled = false;
+            showScheduleBtn.disabled = false;
+            scheduleTableContainer.innerHTML = '<div class="alert alert-info text-center m-3 initial-message">Menetrend betöltése...</div>';
+            if (facilitySelect.value && sportTypeSelect.value && dateSelect.value) {
+                showScheduleBtn.click();
+            }
+        } else {
+            dateSelect.disabled = true;
+            showScheduleBtn.disabled = true;
+        }
+    });
+    
+    const prevDayBtn = document.getElementById('prevDayBtnPublic');
+    const nextDayBtn = document.getElementById('nextDayBtnPublic');
+
+    // ÚJ: Dátum nyilak eseménykezelői
+    function getISODateString(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+    if (prevDayBtn) prevDayBtn.addEventListener('click', () => {
+        const currentDate = new Date(dateSelect.value);
+        currentDate.setDate(currentDate.getDate() - 1);
+        dateSelect.value = getISODateString(currentDate);
+        dateSelect.dispatchEvent(new Event('change'));
+    });
+    if (nextDayBtn) nextDayBtn.addEventListener('click', () => {
+        const currentDate = new Date(dateSelect.value);
+        currentDate.setDate(currentDate.getDate() + 1);
+        dateSelect.value = getISODateString(currentDate);
+        dateSelect.dispatchEvent(new Event('change'));
+    });
+
+    // Módosítás: dátum változáskor automatikusan frissítse a menetrendet, ne kelljen a gombot nyomni
+    dateSelect.addEventListener('change', function() {
+        if (facilitySelect.value && sportTypeSelect.value && this.value) {
+            showScheduleBtn.disabled = false;
+            scheduleTableContainer.innerHTML = '<div class="alert alert-info text-center m-3 initial-message">Menetrend betöltése...</div>';
+            showScheduleBtn.click();
+        } else {
+            showScheduleBtn.disabled = true;
+        }
+    });
+
+
+    showScheduleBtn.addEventListener('click', async function() {
+        const facilityId = facilitySelect.value;
+        const sportType = sportTypeSelect.value; 
+        const selectedDate = dateSelect.value;
+
+        // console.log('[Public Booking Table] Szűrési paraméterek KÜLDÉS ELŐTT:', { facilityId, sportType, typeOfSportType: typeof sportType, selectedDate }); 
+
+        if (!facilityId || !sportType || sportType === "" || !selectedDate) {
+            showToast("Kérjük, válasszon létesítményt, sportágat és dátumot!", "warning");
+            return;
+        }
+        
+        if (typeof sportType !== 'string' || sportType.toLowerCase().includes('[object object]')) {
+            console.error("Kritikus hiba: a sport_type nem megfelelő string formátumú!", sportType);
+            showToast("Hiba a sportág kiválasztásában. Kérjük, válasszon újra sportágat, vagy frissítse az oldalt.", "error");
+            return;
+        }
+
+        scheduleTableContainer.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Betöltés...</span></div><p class="mt-2 text-muted">Menetrend betöltése...</p></div>';
+
+        try {
+            const params = new URLSearchParams({
+                facility_id: facilityId,
+                sport_type: sportType, 
+                date: selectedDate
+            });
+            const scheduleApiResponse = await apiClient.fetchPublicScheduleTable(params); 
+
+            if (scheduleApiResponse && scheduleApiResponse.success) {
+                // A renderPublicScheduleTable-t async-ként hívjuk, ha az is az (jelenleg nem az, de jobb gyakorlat)
+                await renderPublicScheduleTable(scheduleApiResponse.resources, scheduleApiResponse.schedule, scheduleApiResponse.timeSlots, selectedDate);
+            } else {
+                const message = scheduleApiResponse.message || 'Hiba a menetrend adatainak feldolgozásakor.';
+                scheduleTableContainer.innerHTML = `<div class="alert alert-danger text-center m-3">${message}</div>`;
+                showToast(message, 'error');
+            }
+        } catch (error) {
+            console.error("Hiba a publikus menetrend lekérésekor:", error);
+            scheduleTableContainer.innerHTML = `<div class="alert alert-danger text-center m-3">Kritikus hiba a menetrend lekérésekor. (${error.message || ''})</div>`;
+        }
+    });
+
+    async function renderPublicScheduleTable(resources, scheduleData, timeSlots, selectedDateStr) {
+        if (!resources || resources.length === 0) {
+            scheduleTableContainer.innerHTML = '<div class="alert alert-info text-center m-3">Nincsenek elérhető pályák/termek a kiválasztott sportághoz ebben a létesítményben.</div>';
+            return;
+        }
+        availableResourcesForSelection = resources; 
+
+        let tableHtml = '<table class="table table-bordered table-sm schedule-table"><thead><tr><th>Idő</th>';
+        resources.forEach(resource => {
+            tableHtml += `<th>${resource.name}</th>`;
+        });
+        tableHtml += '</tr></thead><tbody>';
+
+        const skipSlots = {}; 
+        timeSlots.forEach((slotLabelStart, idx) => {
+            const [localHour, localMinute] = slotLabelStart.split(':').map(Number);
+            const isLastSlot = (localHour === 22 && localMinute === 0);
+            const tempDateForEndLabel = new Date(2000, 0, 1, localHour, localMinute + 30);
+            const slotLabelEnd = `${String(tempDateForEndLabel.getHours()).padStart(2, '0')}:${String(tempDateForEndLabel.getMinutes()).padStart(2, '0')}`;
+            tableHtml += `<tr><td class="fw-semibold">${slotLabelStart} - ${slotLabelEnd}</td>`;
+            resources.forEach(resource => {
+                const key = `${resource.id}-${localHour}-${localMinute}`;
+                if (skipSlots[key]) return;
+                const eventInSlot = scheduleData[slotLabelStart] ? scheduleData[slotLabelStart][resource.id] : null;
+                if (eventInSlot) {
+                    // --- Esemény/foglalás cella (minden sávban, akár a legalsóban is) ---
+                    const actualEventStart = new Date(eventInSlot.start);
+                    const actualEventEnd = new Date(eventInSlot.end);
+                    const durationMins = (actualEventEnd.getTime() - actualEventStart.getTime()) / (60 * 1000);
+                    let rowspan = Math.max(1, Math.ceil(durationMins / 30));
+                    const maxHour = 21; 
+                    const maxMinute = 30; 
+                    if (localHour + Math.floor((localMinute + (rowspan * 30) -1) / 60) > maxHour || 
+                        (localHour + Math.floor((localMinute + (rowspan * 30) -1) / 60) === maxHour && (localMinute + (rowspan * 30)) % 60 > maxMinute && maxMinute !== 0 ) ||
+                        (localHour + Math.floor((localMinute + (rowspan * 30) -1) / 60) === maxHour && maxMinute === 0 && (localMinute + (rowspan * 30)) % 60 > 0 )
+                        ) {
+                         let currentSlotTime = localHour * 60 + localMinute;
+                         let maxEndTime = maxHour * 60 + maxMinute; 
+                         let availableDuration = maxEndTime - currentSlotTime;
+                         rowspan = Math.max(1, Math.floor(availableDuration / 30));
+                    }
+                    for (let i = 1; i < rowspan; i++) {
+                        const nextSlotLocalMinute = (localMinute + i * 30) % 60;
+                        const nextSlotLocalHour = localHour + Math.floor((localMinute + i * 30) / 60);
+                        skipSlots[`${resource.id}-${nextSlotLocalHour}-${nextSlotLocalMinute}`] = true;
+                    }
+                    let cellHtml = '';
+                    let cellClass = '';
+                    let cellTitle = '';
+                    let datasetAttrs = '';
+                    if (eventInSlot.type === 'custom_event') {
+                        if (eventInSlot.is_public) {
+                            cellClass = 'custom-event-public';
+                            cellTitle = `${eventInSlot.title || 'Esemény'}${eventInSlot.description ? '\n(' + eventInSlot.description + ')' : ''}`;
+                            cellHtml = `<strong>${eventInSlot.title || 'Esemény'}</strong>`;
+                        } else {
+                            cellClass = 'custom-event-private';
+                            cellTitle = 'Foglalt időpont';
+                            cellHtml = 'Foglalt';
+                        }
+                    } else { // 'booking'
+                        if (eventInSlot.isOwn) { 
+                            cellClass = 'own-booking-slot';
+                            if (eventInSlot.payment_status === 'paid') {
+                                cellClass += ' status-paid';
+                            } else if (eventInSlot.payment_status === 'pending_payment') {
+                                cellClass += ' status-pending_payment';
+                            } else {
+                                cellClass += ' status-default';
+                            }
+                            cellTitle = `Saját foglalásod (${formatTimeForDisplay(eventInSlot.start)} - ${formatTimeForDisplay(eventInSlot.end)})`;
+                            cellHtml = `Saját Foglalás`;
+                            datasetAttrs = `data-booking-id="${eventInSlot.id}"`;
+                        } else {
+                            cellClass = 'booked-slot';
+                            cellTitle = 'Foglalt időpont';
+                            cellHtml = 'Foglalt';
+                        }
+                    }
+                    tableHtml += `<td class="${cellClass}" rowspan="${rowspan}" title="${cellTitle.replace(/"/g, '&quot;')}" ${datasetAttrs}>${cellHtml}</td>`;
+                } else if (isLastSlot) {
+                    // Legalsó sor: csak üres slot inaktív
+                    tableHtml += `<td class="disabled-slot" style="background:#eee; color:#bbb; cursor:not-allowed;" title="Ebben az idősávban nem lehet foglalni"></td>`;
+                } else { 
+                    const [year, month, day] = selectedDateStr.split('-').map(Number);
+                    const slotStartDateTimeLocal = new Date(year, month - 1, day, localHour, localMinute, 0);
+                    const slotEndDateTimeLocal = new Date(slotStartDateTimeLocal.getTime() + 30 * 60 * 1000);
+                    tableHtml += `<td class="empty-slot" 
+                                    data-slot-start-iso="${slotStartDateTimeLocal.toISOString()}" 
+                                    data-slot-end-iso="${slotEndDateTimeLocal.toISOString()}" 
+                                    data-resource-id="${resource.id}"
+                                    data-time="${slotLabelStart}"
+                                    data-resource-name="${resource.name}"
+                                    title="Szabad időpont: ${slotLabelStart} - ${slotLabelEnd}"></td>`;
+                }
+            });
+            tableHtml += `</tr>`;
+        }); 
+        tableHtml += '</tbody></table>';
+        scheduleTableContainer.innerHTML = tableHtml;
+
+        const tableElement = scheduleTableContainer.querySelector('.schedule-table');
+        if (tableElement) {
+            tableElement.addEventListener('mousedown', handleCellMouseDown);
+            tableElement.addEventListener('mouseover', handleCellMouseOver);
+        }
+        document.addEventListener('mouseup', handleCellMouseUp); 
+
+        scheduleTableContainer.addEventListener('click', async function(e) {
+            const cell = e.target.closest('.empty-slot');
+            if (!cell) return;
+            if (!isLoggedIn) {
+                showToast('Foglaláshoz be kell jelentkezned! Átirányítás a bejelentkezéshez...', 'warning');
+                setTimeout(() => { window.location.href = '/bejelentkezes'; }, 1200);
+                return;
+            }
+            const slotStartIso = cell.dataset.slotStartIso;
+            if (slotStartIso) {
+                const slotStart = new Date(slotStartIso);
+                if (slotStart.getHours() > 21 || (slotStart.getHours() === 21 && slotStart.getMinutes() > 30) || slotStart.getHours() >= 22) {
+                    showToast('Az utolsó foglalható idősáv kezdete 21:30 lehet. 22:00 vagy későbbi kezdés nem engedélyezett.', 'warning');
+                    return;
+                }
+            }
+            // Csak üres slotra nyitunk modalt
+            const slotEndIso = cell.dataset.slotEndIso;
+            const resourceId = cell.dataset.resourceId;
+            const resourceName = cell.dataset.resourceName;
+            if (slotStartIso && slotEndIso && resourceId && resourceName) {
+                showNewBookingModal({
+                    start: new Date(slotStartIso),
+                    end: new Date(slotEndIso),
+                    resource: { id: resourceId, title: resourceName }
+                }, [{id: resourceId, name: resourceName}], resourceId, allUsersForAdmin);
+            }
+        });
+
+        scheduleTableContainer.querySelectorAll('.own-booking-slot').forEach(slot => {
+            slot.addEventListener('click', async function() {
+                const bookingId = this.dataset.bookingId;
+                try {
+                    const bookingDetailsResponse = await apiClient.fetchBookingDetailsForUser(bookingId); 
+                    if (bookingDetailsResponse && bookingDetailsResponse.success) {
+                        const booking = bookingDetailsResponse.booking;
+                         const fcEvent = { 
+                            id: `booking_${booking.id}`, 
+                            booking_actual_id: booking.id,
+                            start: new Date(booking.start_time), 
+                            end: new Date(booking.end_time),
+                            title: booking.user_fullname || booking.username || 'Foglalás',
+                            extendedProps: {
+                                ...booking, 
+                                type: 'booking',
+                                isOwn: true 
+                            }
+                        };
+                        showBookingDetailsModal(fcEvent);
+                    } else {
+                        showToast(bookingDetailsResponse.message || "Hiba a foglalás részleteinek lekérésekor.", "error");
+                    }
+                } catch (err) {
+                     showToast("Hiba a foglalás részleteinek lekérésekor.", "error");
+                }
+            });
+        });
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialFacilityId = urlParams.get('facility_id');
+    const initialSportType = urlParams.get('sport_type');
+    const initialDate = urlParams.get('date');
+
+    if (initialFacilityId) {
+        facilitySelect.value = initialFacilityId;
+        facilitySelect.dispatchEvent(new Event('change')); 
+        setTimeout(() => {
+            if (initialSportType) {
+                sportTypeSelect.value = initialSportType;
+                sportTypeSelect.dispatchEvent(new Event('change')); 
+            }
+            if (initialDate) {
+                dateSelect.value = initialDate;
+                dateSelect.dispatchEvent(new Event('change'));
+            }
+            if (initialFacilityId && initialSportType && initialDate) {
+                showScheduleBtn.click(); 
+            }
+        }, 500); 
+    }
+
+    import('/js/modules/modals.js').then(m => console.log(m));
+    console.log('main.js loaded as module:', typeof initializeModals);
+</script>
+</body>
+</html>

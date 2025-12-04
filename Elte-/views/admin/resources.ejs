@@ -1,0 +1,185 @@
+<%# --- views/admin/resources.ejs --- %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: 'Erőforrások Kezelése', 
+        isAdminPage: true 
+    }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+<body>
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'resources' }) %>
+
+    <main class="admin-content" style="margin-left:220px; min-height:100vh; padding: 2rem;">
+        <!-- Modern Page Header -->
+        <div class="page-header fade-in">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-cube text-gradient me-3"></i><%= typeof title !== 'undefined' ? title : 'Erőforrások Kezelése' %>
+                    </h1>
+                    <nav aria-label="breadcrumb">
+                        <ol class="modern-breadcrumb breadcrumb">
+                            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Erőforrások</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="header-actions">
+                    <a href="/admin/resources/add" class="btn btn-modern btn-primary">
+                        <i class="fas fa-plus me-2"></i>Új Erőforrás
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <%- include('../partials/admin/_messages') %>
+
+        <!-- Modern Filter Card -->
+        <div class="modern-card slide-in-up mb-4">
+            <div class="modern-card-header">
+                <i class="fas fa-filter me-2"></i>Szűrési Beállítások
+            </div>
+            <div class="card-body p-4">
+                <form method="GET" action="/admin/resources" class="filter-form">
+            <div class="row g-3 align-items-end">
+
+                <%# Létesítmény Szűrő %>
+                <div class="col-md-5">
+                    <label for="filterFacility" class="form-label">Létesítmény:</label>
+                    <select name="facility" id="filterFacility" class="form-select form-select-sm">
+                        <option value="">-- Összes Létesítmény --</option>
+                        <% if(typeof facilities !== 'undefined' && facilities.length > 0) { %>
+                            <% facilities.forEach(fac => { %>
+                                <option value="<%= fac.id %>" <%= (typeof activeFilters !== 'undefined' && activeFilters.facility == fac.id) ? 'selected' : '' %>>
+                                    <%= fac.name %>
+                                </option>
+                            <% }); %>
+                        <% } %>
+                    </select>
+                </div>
+
+                <%# Típus (Sportág) Szűrő %>
+                <div class="col-md-5">
+                     <label for="filterType" class="form-label">Típus (Sportág):</label>
+                     <select name="type" id="filterType" class="form-select form-select-sm">
+                         <option value="">-- Összes Típus --</option>
+                         <% if(typeof resourceTypes !== 'undefined' && resourceTypes.length > 0) { %>
+                             <% resourceTypes.forEach(type => { %>
+                                 <option value="<%= type %>" <%= (typeof activeFilters !== 'undefined' && activeFilters.type == type) ? 'selected' : '' %>>
+                                     <%= type.charAt(0).toUpperCase() + type.slice(1) %>
+                                 </option>
+                             <% }); %>
+                         <% } %>
+                     </select>
+                </div>
+
+                <%# Gombok %>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Szűrés</button>
+                </div>
+                 <% if(typeof activeFilters !== 'undefined' && (activeFilters.facility || activeFilters.type)) { %>
+                    <div class="col-auto d-flex align-items-end">
+                        <a href="/admin/resources" class="btn btn-outline-secondary btn-sm">Szűrők Törlése</a>
+                    </div>
+                 <% } %>
+            </div>
+        </form>
+        <%# === Szűrő Űrlap Vége === %>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Név</th>
+                        <th>Típus (Sportág)</th>
+                        <th>Létesítmény</th>
+                        <th>Kapacitás</th>
+                        <th class="text-center">Műveletek</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (typeof resources !== 'undefined' && resources.length > 0) { %>
+                        <% resources.forEach(resource => { %>
+                            <tr>
+                                <td><%= resource.id %></td>
+                                <td><%= resource.name %></td>
+                                <td><%= resource.type %></td>
+                                <td><%= resource.facility_name || 'N/A' %></td>
+                                <td><%= resource.capacity || '-' %></td>
+                                <td class="text-center text-nowrap">
+                                    <a href="/admin/resources/edit/<%= resource.id %>" class="btn btn-sm btn-warning me-1" title="Szerkesztés">
+                                        <i class="fas fa-edit"></i> <span class="d-none d-md-inline">Szerkesztés</span>
+                                    </a>
+                                    <!-- JAVÍTÁS: A 'needs-confirmation-admin' class eltávolítva -->
+                                    <form method="POST"
+                                        action="/admin/resources/delete/<%= resource.id %>"
+                                        class="d-inline admin-delete-form"
+                                        data-confirm-message="Biztosan törölni szeretnéd ezt az erőforrást: '<%= resource.name %>'? FIGYELEM: Ez törölheti a hozzá tartozó foglalásokat is!">
+                                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Törlés">
+                                            <i class="fas fa-trash-alt"></i> <span class="d-none d-md-inline">Törlés</span>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="6" class="text-center fst-italic p-4">Nincsenek még erőforrások az adatbázisban.</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <%- include('../partials/admin/_admin_footer') %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+
+<!-- JAVÍTOTT SCRIPT BLOKK A TÖRLÉS MEGERŐSÍTÉSÉHEZ -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const deleteForms = document.querySelectorAll('.admin-delete-form');
+        const confirmationModalElement = document.getElementById('confirmationModal');
+        
+        if (deleteForms.length > 0 && confirmationModalElement) {
+            const confirmationModal = new bootstrap.Modal(confirmationModalElement);
+            const confirmBtn = document.getElementById('confirmActionBtn');
+
+            deleteForms.forEach(form => {
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    
+                    const formToSubmit = this;
+                    const message = formToSubmit.dataset.confirmMessage || 'Biztosan törli az elemet?';
+
+                    const modalTitle = confirmationModalElement.querySelector('.modal-title');
+                    const modalBody = confirmationModalElement.querySelector('.modal-body');
+                    
+                    if(modalTitle) modalTitle.textContent = 'Törlés megerősítése';
+                    if(modalBody) modalBody.innerHTML = message;
+
+                    const newConfirmBtn = confirmBtn.cloneNode(true);
+                    confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+
+                    newConfirmBtn.addEventListener('click', () => {
+                        formToSubmit.submit();
+                    });
+                    
+                    confirmationModal.show();
+                });
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

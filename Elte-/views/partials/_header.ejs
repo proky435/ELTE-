@@ -1,0 +1,23 @@
+<%# publicHU/html/partials/_header.ejs %>
+<header class="main-header position-relative p-0"> <%# Teljes szélességű header %>
+    <%# Háttérkép teljes szélességben %>
+    <div class="header-background position-relative" style="background-image: url('/images/logos/logo.png'); background-size: 40% 100%; background-position: center top; background-repeat: no-repeat; height: 150px;">
+        <%# Sötét overlay a jobb láthatóságért %>
+        <div class="header-overlay position-absolute top-0 start-0 w-100 h-100" style="background: rgba(0,0,0,0.3);"></div>
+        
+        <%# Tartalom a kép felett %>
+        <div class="d-flex justify-content-end align-items-center h-100 position-relative" style="z-index: 2; padding-right: 90px;">
+            <div class="cta-button-area">
+                <%# Bootstrap gomb osztályok használata + az egyedi class %>
+                <a href="/palyafoglalas" class="btn btn-primary cta-button"> <%# btn és btn-primary class %>
+                    <i class="fas fa-calendar-plus me-1"></i> <%# Opcionális ikon %>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        COURT BOOKING
+                    <% } else { %>
+                        PÁLYAFOGLALÁS
+                    <% } %>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>

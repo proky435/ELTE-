@@ -1,0 +1,63 @@
+{
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "bcryptjs": "^3.0.2",
+    "body-parser": "^2.2.0",
+    "connect-flash": "^0.1.1",
+    "cookie-parser": "^1.4.7",
+    "csurf": "^1.10.0",
+    "dotenv": "^16.5.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "express-validator": "^7.2.1",
+    "file-type": "^16.5.4",
+    "helmet": "^8.1.0",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.2",
+    "mysql": "^2.18.1",
+    "mysql2": "^3.14.0",
+    "node-cron": "^4.0.6",
+    "nodemailer": "^6.10.0",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
+    "pdfkit": "^0.17.1",
+    "sanitize-html": "^2.15.0",
+    "sharp": "^0.34.3",
+    "slugify": "^1.6.6",
+    "validator": "^13.15.15",
+    "winston": "^3.17.0"
+  },
+  "name": "elte",
+  "version": "1.0.0",
+  "description": "elso ",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "cross-env NODE_ENV=production node index.js",
+    "dev": "cross-env NODE_ENV=development nodemon index.js",
+    "debug": "cross-env NODE_ENV=development DEBUG=* nodemon index.js",
+    "dev:verbose": "cross-env NODE_ENV=development LOG_LEVEL=debug nodemon index.js",
+    "backup-db": "mysqldump -u %npm_config_db_user% -p%npm_config_db_password% elte_sport_site > backup.sql",
+    "clear-logs": "del /q logs\\*.log 2>nul || echo No log files to clear",
+    "logs:view": "type logs\\app.log",
+    "logs:tail": "powershell Get-Content logs\\app.log -Wait -Tail 50",
+    "check-deps": "npm outdated",
+    "security-check": "npm audit",
+    "security-fix": "npm audit fix",
+    "format:check": "echo Prettier not configured - add prettier for code formatting",
+    "lint:check": "echo ESLint not configured - add eslint for code linting"
+  },
+  "repository": {
+    "type": "git",
+    "url": "majd"
+  },
+  "author": "Proky435",
+  "license": "ISC",
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "ejs-lint": "^2.0.1",
+    "nodemon": "^3.1.9"
+  }
+}

@@ -1,0 +1,61 @@
+<%# views/manager/recurring_bookings.ejs %>
+<%- include('../partials/manager/header', { title: 'Saját Bérletek Kezelése' }) %>
+<%- include('../partials/manager/_sidebar', { user: user, csrfToken: csrfToken, current: 'recurring_bookings' }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column">
+    <main class="main-content flex-grow-1 d-flex flex-column" style="margin-left:220px;">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Saját Bérletek Kezelése</h1>
+                <a href="/manager/recurring-bookings/add" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i> Új Bérlet
+                </a>
+            </div>
+            <%- include('../partials/admin/_messages') %>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Cím</th>
+                                    <th>Pálya</th>
+                                    <th>Létesítmény</th>
+                                    <th>Felhasználó</th>
+                                    <th class="text-center">Műveletek</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (series.length > 0) { %>
+                                    <% series.forEach(item => { %>
+                                        <tr>
+                                            <td><%= item.title %></td>
+                                            <td><%= item.resource_name %></td>
+                                            <td><%= item.facility_name %></td>
+                                            <td><%= item.user_name || 'N/A' %></td>
+                                            <td class="text-center text-nowrap">
+                                                <a href="/manager/recurring-bookings/edit/<%= item.id %>" class="btn btn-sm btn-outline-warning"><i class="fas fa-edit"></i></a>
+                                                <form method="POST" action="/manager/recurring-bookings/delete/<%= item.id %>" class="d-inline admin-delete-form" data-confirm-message="Biztosan törli: <%= item.title %>?">
+                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash-alt"></i></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                <% } else { %>
+                                    <tr><td colspan="5" class="text-center text-muted p-4">Nincsenek még bérletek rögzítve a kezelt létesítményekhez.</td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<%- include('../partials/admin/_admin_footer') %>
+<%- include('../partials/modals/_confirmation_modal'); %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<%# views/manager/resource_form.ejs %>
+<%- include('../partials/manager/header', { title: titleAction }) %>
+<%- include('../partials/manager/_sidebar', { user: user, csrfToken: csrfToken, current: 'resources' }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column" style="margin-left:220px;">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid">
+            <h1 class="mb-4"><%= titleAction %></h1>
+            <%- include('../partials/admin/_messages') %>
+
+            <form method="POST" id="resourceForm" action="<%= isEditMode ? '/manager/resources/edit/' + resource.id : '/manager/resources/add' %>" novalidate>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Név <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="name" name="name" value="<%= formData.name || '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="type" class="form-label">Típus (Sportág) <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="type" name="type" value="<%= formData.type || '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="facility_id" class="form-label">Létesítmény <span class="text-danger">*</span></label>
+                                <select class="form-select" id="facility_id" name="facility_id" required>
+                                    <% facilities.forEach(facility => { %>
+                                        <option value="<%= facility.id %>" <%= (formData.facility_id == facility.id) ? 'selected' : '' %>><%= facility.name %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="capacity" class="form-label">Kapacitás</label>
+                                <input type="number" class="form-control" id="capacity" name="capacity" value="<%= formData.capacity || '' %>" min="0">
+                            </div>
+                            <div class="col-12">
+                                <label for="details" class="form-label">Leírás</label>
+                                <textarea class="form-control" id="details" name="details" rows="4"><%= formData.details || '' %></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex justify-content-end">
+                    <a href="/manager/resources" class="btn btn-outline-secondary me-2">Mégse</a>
+                    <button type="submit" class="btn btn-primary">Mentés</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<%- include('../partials/admin/_admin_footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

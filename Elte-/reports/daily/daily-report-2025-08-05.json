@@ -1,0 +1,23 @@
+{
+  "date": "2025-08-05",
+  "generated_at": "2025-08-05T05:35:46.651Z",
+  "bookings": {
+    "total_bookings": 25,
+    "confirmed_bookings": 25,
+    "cancelled_bookings": 0,
+    "total_revenue": "231400"
+  },
+  "payments": {
+    "total": 0,
+    "count": 0,
+    "by_method": []
+  },
+  "users": {
+    "new_users": 0
+  },
+  "summary": {
+    "revenue": "231400",
+    "bookings_count": 25,
+    "new_users_count": 0
+  }
+}

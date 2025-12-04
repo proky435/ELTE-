@@ -1,0 +1,271 @@
+<%# publicHU/html/admin/recurring_bookings_form.ejs %>
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <%- include('../partials/_head', { 
+        title: 'Ismétlődő Foglalások Hozzáadása', 
+        isAdminPage: true 
+    }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+
+<div class="site-wrapper">
+<body data-logged-in="true" data-is-admin="true">
+
+        <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+        <%- include('../partials/admin/_admin_nav', { current: 'recurring_bookings' }) %>
+
+<main class="admin-content" style="margin-left:280px; min-height:100vh; padding: 2rem; transition: margin-left 0.3s ease;">
+    <%# === Modern Page Header === %>
+    <div class="modern-page-header mb-4">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="/admin/recurring-bookings">Sorozatfoglalások</a></li>
+                <li class="breadcrumb-item active" aria-current="page"><%= typeof series !== 'undefined' && series ? 'Szerkesztés' : 'Hozzáadás' %></li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="page-title mb-2">
+                    <i class="fas fa-repeat text-primary me-3"></i>
+                    <%= typeof series !== 'undefined' && series ? 'Sorozat Szerkesztése' : 'Új Sorozat Létrehozása' %>
+                </h1>
+                <p class="page-subtitle mb-0">Ismétlődő foglalási sorozat kezelése</p>
+            </div>
+            <a href="/admin/recurring-bookings" class="btn btn-modern btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>Vissza a listához
+            </a>
+        </div>
+    </div>
+
+    <div class="modern-card">
+        <div class="modern-card-header">
+            <i class="fas fa-edit me-2"></i>Sorozat Adatai
+        </div>
+        <div class="modern-card-body">
+            <form method="POST" action="<%= typeof series !== 'undefined' && series ? '/admin/recurring-bookings/edit/' + series.id : '/admin/recurring-bookings/add' %>" class="needs-validation" novalidate>
+                <input type="hidden" name="_csrf" id="csrfToken" value="<%= csrfToken %>">
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="title" class="form-label">Sorozat Címe/Neve (opcionális)</label>
+                        <input type="text" class="form-control form-control-sm" id="title" name="title" value="<%= typeof formData !== 'undefined' && formData.title ? formData.title : (typeof series !== 'undefined' && series ? series.title : '') %>">
+                        <div class="form-text">Pl. "Hétfő esti foci", "Kedd reggeli jóga"</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="resource_id" class="form-label">Erőforrás (Pálya/Terem) <span class="text-danger">*</span></label>
+                        <select class="form-select form-select-sm" id="resource_id" name="resource_id" required>
+                            <option value="">-- Válasszon erőforrást --</option>
+                            <% if (typeof resources !== 'undefined' && resources.length > 0) { %>
+                                <% resources.forEach(resource => { %>
+                                    <option value="<%= resource.id %>" 
+                                            <%= (typeof formData !== 'undefined' && formData.resource_id == resource.id) ? 'selected' : (typeof series !== 'undefined' && series && series.resource_id == resource.id ? 'selected' : '') %>>
+                                        <%= resource.facility_name %> - <%= resource.name %>
+                                    </option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                        <div class="invalid-feedback">Kérjük, válasszon erőforrást!</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="user_id" class="form-label">Felhasználó (opcionális)</label>
+                        <select class="form-select form-select-sm" id="user_id" name="user_id">
+                            <option value="">-- Nincs felhasználóhoz kötve (általános blokkolás) --</option>
+                            <% if (typeof users !== 'undefined' && users.length > 0) { %>
+                                <% users.forEach(user => { %>
+                                    <option value="<%= user.id %>"
+                                            <%= (typeof formData !== 'undefined' && formData.user_id == user.id) ? 'selected' : (typeof series !== 'undefined' && series && series.user_id == user.id ? 'selected' : '') %>>
+                                        <%= user.fullname ? `${user.fullname} (${user.username})` : user.username %>
+                                    </option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                        <div class="form-text">Ha a sorozat egy konkrét felhasználóé (pl. bérlet).</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="day_of_week" class="form-label">Hét Napja <span class="text-danger">*</span></label>
+                        <select class="form-select form-select-sm" id="day_of_week" name="day_of_week" required>
+                            <option value="">-- Válasszon napot --</option>
+                            <option value="1" <%= (typeof formData !== 'undefined' && formData.day_of_week == '1') ? 'selected' : (typeof series !== 'undefined' && series && series.day_of_week == 1 ? 'selected' : '') %>>Hétfő</option>
+                            <option value="2" <%= (typeof formData !== 'undefined' && formData.day_of_week == '2') ? 'selected' : (typeof series !== 'undefined' && series && series.day_of_week == 2 ? 'selected' : '') %>>Kedd</option>
+                            <option value="3" <%= (typeof formData !== 'undefined' && formData.day_of_week == '3') ? 'selected' : (typeof series !== 'undefined' && series && series.day_of_week == 3 ? 'selected' : '') %>>Szerda</option>
+                            <option value="4" <%= (typeof formData !== 'undefined' && formData.day_of_week == '4') ? 'selected' : (typeof series !== 'undefined' && series && series.day_of_week == 4 ? 'selected' : '') %>>Csütörtök</option>
+                            <option value="5" <%= (typeof formData !== 'undefined' && formData.day_of_week == '5') ? 'selected' : (typeof series !== 'undefined' && series && series.day_of_week == 5 ? 'selected' : '') %>>Péntek</option>
+                            <option value="6" <%= (typeof formData !== 'undefined' && formData.day_of_week == '6') ? 'selected' : (typeof series !== 'undefined' && series && series.day_of_week == 6 ? 'selected' : '') %>>Szombat</option>
+                            <option value="0" <%= (typeof formData !== 'undefined' && formData.day_of_week == '0') ? 'selected' : (typeof series !== 'undefined' && series && series.day_of_week == 0 ? 'selected' : '') %>>Vasárnap</option>
+                        </select>
+                        <div class="invalid-feedback">Kérjük, válassza ki a hét napját!</div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="slot_start_time" class="form-label">Idősáv Kezdete <span class="text-danger">*</span></label>
+                        <input type="time" class="form-control form-control-sm" id="slot_start_time" name="slot_start_time" value="<%= typeof formData !== 'undefined' && formData.slot_start_time ? formData.slot_start_time : (typeof series !== 'undefined' && series ? series.slot_start_time : '') %>" required step="1800"> <%# step="1800" = 30 perces lépések %>
+                        <div class="invalid-feedback">Kérjük, adja meg az idősáv kezdetét!</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="slot_end_time" class="form-label">Idősáv Vége <span class="text-danger">*</span></label>
+                        <input type="time" class="form-control form-control-sm" id="slot_end_time" name="slot_end_time" value="<%= typeof formData !== 'undefined' && formData.slot_end_time ? formData.slot_end_time : (typeof series !== 'undefined' && series ? series.slot_end_time : '') %>" required step="1800">
+                        <div class="invalid-feedback">Kérjük, adja meg az idősáv végét!</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="series_start_date" class="form-label">Sorozat Első Napja <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control form-control-sm" id="series_start_date" name="series_start_date" 
+                               value="<%= typeof formData !== 'undefined' && formData.series_start_date ? formData.series_start_date : (typeof series !== 'undefined' && series && series.series_start_date ? new Date(series.series_start_date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]) %>" 
+                               required>
+                        <div class="invalid-feedback">Kérjük, adja meg a sorozat kezdő dátumát!</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="series_end_date" class="form-label">Sorozat Utolsó Napja <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control form-control-sm" id="series_end_date" name="series_end_date" 
+                               value="<%= typeof formData !== 'undefined' && formData.series_end_date ? formData.series_end_date : (typeof series !== 'undefined' && series && series.series_end_date ? new Date(series.series_end_date).toISOString().split('T')[0] : (() => { const d = new Date(); d.setMonth(d.getMonth() + 3); return d.toISOString().split('T')[0]; })()) %>" 
+                               required>
+                        <div class="invalid-feedback">Kérjük, adja meg a sorozat befejező dátumát!</div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="recurrence_frequency" class="form-label">Ismétlődés Gyakorisága <span class="text-danger">*</span></label>
+                        <select class="form-select form-select-sm" id="recurrence_frequency" name="recurrence_frequency" required>
+                            <option value="weekly" <%= (typeof formData !== 'undefined' && formData.recurrence_frequency === 'weekly') ? 'selected' : (typeof series !== 'undefined' && series && series.recurrence_frequency === 'weekly' ? 'selected' : '') %>>Minden héten</option>
+                            <option value="biweekly" <%= (typeof formData !== 'undefined' && formData.recurrence_frequency === 'biweekly') ? 'selected' : (typeof series !== 'undefined' && series && series.recurrence_frequency === 'biweekly' ? 'selected' : '') %>>Minden második héten</option>
+                        </select>
+                        <div class="invalid-feedback">Kérjük, válassza ki az ismétlődés gyakoriságát!</div>
+                    </div>
+                    <% if (typeof series !== 'undefined' && series) { %> <%# Státusz csak szerkesztéskor %>
+                        <div class="col-md-6 mb-3">
+                            <label for="status" class="form-label">Státusz <span class="text-danger">*</span></label>
+                            <select class="form-select form-select-sm" id="status" name="status" required>
+                                <option value="active" <%= (series.status === 'active') ? 'selected' : '' %>>Aktív</option>
+                                <option value="inactive" <%= (series.status === 'inactive') ? 'selected' : '' %>>Inaktív</option>
+                                <option value="ended" <%= (series.status === 'ended') ? 'selected' : '' %>>Lejárt</option>
+                            </select>
+                        </div>
+                    <% } %>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="user_group" class="form-label">Felhasználói Csoport / Árkategória</label>
+                        <select class="form-select form-select-sm" id="user_group" name="user_group">
+                            <% const groups = ['Mindenki', 'ELTE', 'Dolgozó', 'Diák', 'Külsős', 'Alumnus']; %>
+                            <% groups.forEach(group => { %>
+                                <option value="<%= group %>" <%= (typeof formData !== 'undefined' && formData.user_group === group) ? 'selected' : (typeof series !== 'undefined' && series && series.user_group === group ? 'selected' : (group === 'Mindenki' ? 'selected' : '')) %>><%= group %></option>
+                            <% }); %>
+                        </select>
+                        <div class="form-text">
+                            <strong>Általános blokkolás:</strong> Szabadon választható árkategória.<br>
+                            <strong>Konkrét felhasználó:</strong> Az ár a felhasználó csoportja alapján számítódik.
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Ár (Ft)</label>
+                        <div id="dynamicPricePreview" class="form-control-plaintext">Válasszon pályát és időpontokat...</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="notes" class="form-label">Megjegyzés (adminisztrátori)</label>
+                    <textarea class="form-control form-control-sm" id="notes" name="notes" rows="3"><%= typeof formData !== 'undefined' && formData.notes ? formData.notes : (typeof series !== 'undefined' && series ? series.notes : '') %></textarea>
+                </div>
+
+                <div class="form-actions d-flex gap-2 justify-content-end">
+                    <a href="/admin/recurring-bookings" class="btn btn-modern btn-outline-secondary">
+                        <i class="fas fa-times me-2"></i>Mégse
+                    </a>
+                    <button type="submit" class="btn btn-modern btn-primary">
+                        <i class="fas fa-save me-2"></i>
+                        <%= typeof series !== 'undefined' && series ? 'Módosítások Mentése' : 'Sorozat Létrehozása' %>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</div>
+
+<%# ================================= %>
+
+    <%- include('../partials/admin/_admin_footer') %>
+    <%- include('../partials/modals/_confirmation_modal') %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+    <script type="module">
+import * as apiClient from '/js/modules/apiClient.js';
+
+function updatePricePreview() {
+  const resourceId = document.getElementById('resource_id')?.value;
+  const startTime = document.getElementById('slot_start_time')?.value;
+  const endTime = document.getElementById('slot_end_time')?.value;
+  const pricePreviewEl = document.getElementById('dynamicPricePreview');
+  const csrfToken = document.querySelector('input[name="_csrf"]')?.value;
+  
+  if (!pricePreviewEl) return; // Ha nincs ár előnézet elem, kilépés
+  
+  if (!resourceId || !startTime || !endTime) {
+    pricePreviewEl.textContent = 'Válasszon pályát és időpontokat...';
+    return;
+  }
+  
+  pricePreviewEl.textContent = 'Ár lekérdezése...';
+  
+  // Időpontok formázása ISO formátumra - teljes dátummal
+  const today = new Date().toISOString().split('T')[0];
+  const start = new Date(`${today}T${startTime}`).toISOString();
+  const end = new Date(`${today}T${endTime}`).toISOString();
+  
+  // Kiválasztott felhasználói csoport lekérése
+  const userGroup = document.getElementById('user_group')?.value;
+  
+  fetch('/api/booking/price-preview', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'CSRF-Token': csrfToken
+    },
+    credentials: 'same-origin',
+    body: JSON.stringify({ resourceId, start, end, userGroup })
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success && data.price !== undefined) {
+        pricePreviewEl.textContent = `${data.price} ${data.currency || 'Ft'}`;
+        if (data.duration_hours) {
+          pricePreviewEl.textContent += ` (${data.duration_hours} óra)`;
+        }
+      } else {
+        pricePreviewEl.textContent = data.message || 'Nincs ár.';
+      }
+    })
+    .catch(() => {
+      pricePreviewEl.textContent = 'Ár lekérdezési hiba.';
+    });
+}
+
+// Biztonságos event listener hozzáadás
+const resourceSelect = document.getElementById('resource_id');
+const startTimeInput = document.getElementById('slot_start_time');
+const endTimeInput = document.getElementById('slot_end_time');
+const userGroupSelect = document.getElementById('user_group');
+
+if (resourceSelect) resourceSelect.addEventListener('change', updatePricePreview);
+if (startTimeInput) startTimeInput.addEventListener('change', updatePricePreview);
+if (endTimeInput) endTimeInput.addEventListener('change', updatePricePreview);
+if (userGroupSelect) userGroupSelect.addEventListener('change', updatePricePreview);
+
+window.addEventListener('DOMContentLoaded', updatePricePreview);
+</script>
+
+</body>
+</html>

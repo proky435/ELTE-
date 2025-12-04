@@ -1,0 +1,118 @@
+<%# publicHU/html/partials/_admin_footer.ejs %>
+<footer class="admin-main-footer mt-auto py-3 bg-body-tertiary border-top">
+    <div class="container text-center">
+        <p class="text-body-secondary mb-0">&copy; <%= new Date().getFullYear() %> ELTE Sport Kft. - Adminisztrációs Felület</p>
+    </div>
+</footer>
+
+<%# === MEGERŐSÍTŐ MODAL HOZZÁADÁSA === %>
+<div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmationModalLabel">Megerősítés</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Bezárás"></button>
+            </div>
+            <div class="modal-body" id="confirmationModalBody">
+                Biztosan végrehajtja a műveletet?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Mégse</button>
+                <button type="button" class="btn btn-primary" id="confirmActionBtn">Igen, végrehajtom</button>
+            </div>
+        </div>
+    </div>
+</div>
+<%# ================================= %>
+
+<%# Bootstrap és a fő main.js betöltése - ezek valószínűleg minden admin oldalon kellenek %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="module" src="/js/main.js"></script>
+
+<%# === TinyMCE INICIALIZÁLÓ SCRIPT (IDE ÁTHELYEZVE) === %>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Csak akkor próbáljuk inicializálni, ha a tinymce objektum létezik (azaz a CDN script be lett töltve az adott oldalon)
+    // ÉS ha van legalább egy .tinymce-editor elem az oldalon.
+    if (typeof tinymce !== 'undefined' && document.querySelector('textarea.tinymce-editor')) {
+      
+      const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+      
+      let editorContentCss = ['/css/css.css']; 
+      if (currentTheme === 'dark') {
+        editorContentCss.push('/css/content_editor_styles_dark.css');
+      } else {
+        editorContentCss.push('/css/content_editor_styles.css'); 
+      }
+
+      tinymce.init({
+        selector: 'textarea.tinymce-editor',
+        plugins: 'lists link image table code help wordcount visualblocks autoresize media',
+        toolbar: 'undo redo | styles | bold italic underline | bullist numlist | alignleft aligncenter alignright | link image media | code visualblocks | help',
+        menubar: 'file edit view insert format tools table help',
+        height: 550,
+        autoresize_bottom_margin: 30,
+        language: '<%= typeof tinyMCELang !== 'undefined' ? tinyMCELang : 'hu_HU' %>',
+        language_url: '<%= typeof tinyMCELangUrl !== 'undefined' ? tinyMCELangUrl : '/langs/hu_HU.js' %>',        
+        content_css: editorContentCss,
+        skin: currentTheme === 'dark' ? 'oxide-dark' : 'oxide',
+        convert_urls: false,
+        relative_urls: false,
+        remove_script_host: false,
+        entity_encoding: 'raw',
+        entities: '',
+        forced_root_block: 'p',
+        force_br_newlines: false,
+        force_p_newlines: true,
+        convert_newlines_to_brs: false,
+        setup: function (editor) {
+          editor.on('init', function () {
+            console.log("TinyMCE inicializálva az admin_footer-ből. Aktuális téma: " + currentTheme);
+            const themeToggleButtons = document.querySelectorAll('[data-bs-theme-value], .theme-toggle-btn');
+            themeToggleButtons.forEach(button => {
+              button.addEventListener('click', () => {
+                setTimeout(() => { 
+                  const newTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+                  let newContentCssPaths = ['/css/css.css'];
+                  if (newTheme === 'dark') {
+                    newContentCssPaths.push('/css/content_editor_styles_dark.css');
+                  } else {
+                    newContentCssPaths.push('/css/content_editor_styles.css');
+                  }
+                  
+                  const iframeHead = editor.getDoc().head;
+                  const oldStylesheets = iframeHead.querySelectorAll('link[data-tinymce-custom-content-css]');
+                  oldStylesheets.forEach(sheet => sheet.remove());
+
+                  newContentCssPaths.forEach(cssPath => {
+                    const linkEl = editor.getDoc().createElement('link');
+                    linkEl.rel = 'stylesheet';
+                    linkEl.href = editor.documentBaseURI.toAbsolute(cssPath);
+                    linkEl.setAttribute('data-tinymce-custom-content-css', 'true'); 
+                    iframeHead.appendChild(linkEl);
+                  });
+                  // A skin frissítéséhez valószínűleg újra kellene renderelni a szerkesztőt,
+                  // vagy a skin URL-t kellene dinamikusan cserélni, ami bonyolultabb.
+                  // editor.rerender(); // Lehet, hogy ez segít a skin cseréjében is, de alaposan tesztelni kell.
+                  // Vagy a skin URL-jének cseréje:
+                  // const skinUrl = newTheme === 'dark' ? editor.documentBaseURI.toAbsolute('skins/ui/oxide-dark') : editor.documentBaseURI.toAbsolute('skins/ui/oxide');
+                  // editor.settings.skin_url = skinUrl;
+                  // editor.contentCSS.push(newTheme === 'dark' ? editor.settings.content_css_dark : editor.settings.content_css_light); // Ez nem biztos, hogy így működik helyesen
+                  // editor.setSkin(newTheme === 'dark' ? 'oxide-dark' : 'oxide'); // Ilyen API nincs TinyMCE 7-ben
+                  // A legbiztosabb a szerkesztő UI skinjének frissítésére az oldal újratöltése vagy a szerkesztő destroy() és újra init().
+                  // De a tartalom CSS-e így frissülhet.
+                  console.log("TinyMCE tartalom CSS frissítve (kísérleti): " + newTheme);
+                }, 100);
+              });
+            });
+          });
+        }
+      });
+    } else if (document.querySelector('textarea.tinymce-editor')) {
+        // Ha van szerkesztő az oldalon, de a tinymce objektum még nem létezik
+        // (pl. a CDN script még nem töltődött be, amikor ez a DOMContentLoaded lefut)
+        // Ez egy race condition lehet.
+        console.warn("Figyelem: TinyMCE szerkesztő elem (.tinymce-editor) található az oldalon, de a 'tinymce' objektum még nem érhető el. Győződj meg róla, hogy a TinyMCE CDN script előbb betöltődik, mint ez az inicializáló kód, vagy használd a tinymce. όμως().then(...) szerkezetet, ha az újabb API támogatja.");
+    }
+  });
+</script>

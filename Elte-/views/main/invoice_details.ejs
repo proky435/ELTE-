@@ -1,0 +1,336 @@
+<%# views/main/invoice_details.ejs %>
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof isEnglish !== 'undefined' && isEnglish ? 'Invoice Details' : 'Számla Részletek', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'profil', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+    <section class="hero-section hero-section-modern" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url('/images/facilities/facility-placeholder.png'); background-size: cover; background-position: center; background-attachment: fixed;">
+        <div class="hero-content container text-center">
+            <div class="hero-badge mb-3">
+                <span class="badge bg-dark-subtle text-body px-3 py-2 rounded-pill">
+                    <i class="fas fa-file-invoice me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Invoice
+                    <% } else { %>
+                        Számla
+                    <% } %>
+                </span>
+            </div>
+            <h1 class="display-2 fw-bold mb-4 text-white hero-title">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Invoice Details
+                <% } else { %>
+                    Számla Részletek
+                <% } %>
+            </h1>
+            <p class="lead mb-4 text-white-75 hero-subtitle">
+                <%= invoice.invoice_number %>
+            </p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center bg-transparent">
+                    <li class="breadcrumb-item">
+                        <a href="/" class="text-white-75">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Home
+                            <% } else { %>
+                                Kezdőlap
+                            <% } %>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="/profil" class="text-white-75">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                My Profile
+                            <% } else { %>
+                                Profilom
+                            <% } %>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Invoice Details
+                        <% } else { %>
+                            Számla Részletek
+                        <% } %>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <main class="content-area container py-5">
+        <% if (typeof success_msg !== 'undefined' && success_msg.length) { %>
+            <div class="alert alert-success"><%= success_msg %></div>
+        <% } %>
+        <% if (typeof error_msg !== 'undefined' && error_msg.length) { %>
+            <div class="alert alert-danger"><%= error_msg %></div>
+        <% } %>
+
+        <div class="row g-4">
+            <!-- Számla információk -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h2 class="h5 mb-0">
+                            <i class="fas fa-file-invoice me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Invoice Information
+                            <% } else { %>
+                                Számla Adatok
+                            <% } %>
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-5">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Invoice Number:
+                                        <% } else { %>
+                                            Számla szám:
+                                        <% } %>
+                                    </dt>
+                                    <dd class="col-sm-7"><strong><%= invoice.invoice_number %></strong></dd>
+                                    
+                                    <dt class="col-sm-5">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Issue Date:
+                                        <% } else { %>
+                                            Kiállítás dátuma:
+                                        <% } %>
+                                    </dt>
+                                    <dd class="col-sm-7"><%= new Date(invoice.issue_date).toLocaleDateString('hu-HU') %></dd>
+                                    
+                                    <dt class="col-sm-5">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Due Date:
+                                        <% } else { %>
+                                            Esedékesség:
+                                        <% } %>
+                                    </dt>
+                                    <dd class="col-sm-7"><%= new Date(invoice.due_date).toLocaleDateString('hu-HU') %></dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-5">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Status:
+                                        <% } else { %>
+                                            Státusz:
+                                        <% } %>
+                                    </dt>
+                                    <dd class="col-sm-7">
+                                        <span class="badge <%= invoice.status === 'paid' ? 'bg-success' : (invoice.status === 'issued' ? 'bg-warning' : 'bg-secondary') %>">
+                                            <%= invoice.status === 'paid' ? 'Fizetve' : (invoice.status === 'issued' ? 'Kiállítva' : invoice.status) %>
+                                        </span>
+                                    </dd>
+                                    
+                                    <dt class="col-sm-5">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Facility:
+                                        <% } else { %>
+                                            Sporttelep:
+                                        <% } %>
+                                    </dt>
+                                    <dd class="col-sm-7"><%= invoice.facility_name %></dd>
+                                    
+                                    <dt class="col-sm-5">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Total Amount:
+                                        <% } else { %>
+                                            Végösszeg:
+                                        <% } %>
+                                    </dt>
+                                    <dd class="col-sm-7">
+                                        <strong class="text-success fs-5">
+                                            <i class="fas fa-coins me-1"></i>
+                                            <%= invoice.total_amount %> Ft
+                                        </strong>
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                        
+                        <% if (invoice.booking_id && invoice.resource_name) { %>
+                            <hr>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Related Booking:
+                                    <% } else { %>
+                                        Kapcsolódó foglalás:
+                                    <% } %>
+                                </strong>
+                                <%= invoice.resource_name %> - 
+                                <%= new Date(invoice.start_time).toLocaleDateString('hu-HU') %> 
+                                <%= new Date(invoice.start_time).toLocaleTimeString('hu-HU', {hour: '2-digit', minute: '2-digit'}) %> - 
+                                <%= new Date(invoice.end_time).toLocaleTimeString('hu-HU', {hour: '2-digit', minute: '2-digit'}) %>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Számla tételek -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-secondary text-white py-3">
+                        <h3 class="h5 mb-0">
+                            <i class="fas fa-list me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Invoice Items
+                            <% } else { %>
+                                Számla tételek
+                            <% } %>
+                        </h3>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Description
+                                            <% } else { %>
+                                                Megnevezés
+                                            <% } %>
+                                        </th>
+                                        <th class="text-center">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Quantity
+                                            <% } else { %>
+                                                Mennyiség
+                                            <% } %>
+                                        </th>
+                                        <th class="text-end">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Unit Price
+                                            <% } else { %>
+                                                Egységár
+                                            <% } %>
+                                        </th>
+                                        <th class="text-end">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Total
+                                            <% } else { %>
+                                                Összesen
+                                            <% } %>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% items.forEach(item => { %>
+                                        <tr>
+                                            <td><%= item.description %></td>
+                                            <td class="text-center"><%= item.quantity %></td>
+                                            <td class="text-end"><%= item.unit_price %> Ft</td>
+                                            <td class="text-end"><strong><%= item.total_price %> Ft</strong></td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <th colspan="3" class="text-end">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Total Amount:
+                                            <% } else { %>
+                                                Végösszeg:
+                                            <% } %>
+                                        </th>
+                                        <th class="text-end text-success">
+                                            <i class="fas fa-coins me-1"></i>
+                                            <%= invoice.total_amount %> Ft
+                                        </th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Műveletek -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white py-3">
+                        <h3 class="h5 mb-0">
+                            <i class="fas fa-tools me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Actions
+                            <% } else { %>
+                                Műveletek
+                            <% } %>
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="/invoices/download/<%= invoice.id %>" class="btn btn-primary">
+                                <i class="fas fa-download me-2"></i>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Download PDF
+                                <% } else { %>
+                                    PDF Letöltés
+                                <% } %>
+                            </a>
+                            
+                            <a href="/profil" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Back to Profile
+                                <% } else { %>
+                                    Vissza a Profilhoz
+                                <% } %>
+                            </a>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="text-muted small">
+                            <p class="mb-1">
+                                <i class="fas fa-info-circle me-1"></i>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Created: <%= new Date(invoice.created_at).toLocaleDateString('hu-HU') %>
+                                <% } else { %>
+                                    Létrehozva: <%= new Date(invoice.created_at).toLocaleDateString('hu-HU') %>
+                                <% } %>
+                            </p>
+                            <% if (invoice.updated_at) { %>
+                                <p class="mb-0">
+                                    <i class="fas fa-edit me-1"></i>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Updated: <%= new Date(invoice.updated_at).toLocaleDateString('hu-HU') %>
+                                    <% } else { %>
+                                        Módosítva: <%= new Date(invoice.updated_at).toLocaleDateString('hu-HU') %>
+                                    <% } %>
+                                </p>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</div>
+
+<%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+<%- include('../partials/_cookie_banner'); %>
+<%- include('../partials/_scroll_top'); %>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

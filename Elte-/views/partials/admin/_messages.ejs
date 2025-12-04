@@ -1,0 +1,42 @@
+<%# views/partials/admin/_messages.ejs %>
+<%# Vagy views/partials/_messages.ejs, attól függően, hol tartod %>
+
+<% if (typeof success_msg !== 'undefined' && success_msg.length > 0) { %>
+    <% success_msg.forEach(function(message) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezárás"></button>
+        </div>
+    <% }); %>
+<% } %>
+
+<% if (typeof error_msg !== 'undefined' && error_msg.length > 0) { %>
+    <% error_msg.forEach(function(message) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezárás"></button>
+        </div>
+    <% }); %>
+<% } %>
+
+<% if (typeof info_msg !== 'undefined' && info_msg.length > 0) { %>
+    <% info_msg.forEach(function(message) { %>
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezárás"></button>
+        </div>
+    <% }); %>
+<% } %>
+
+<% if (typeof warning_msg !== 'undefined' && warning_msg.length > 0) { %>
+    <% warning_msg.forEach(function(message) { %>
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> <%# Vagy más ikon a warninghoz %>
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezárás"></button>
+        </div>
+    <% }); %>
+<% } %>

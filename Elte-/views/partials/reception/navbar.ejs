@@ -1,0 +1,219 @@
+<%# views/partials/reception/sidebar.ejs %>
+<!-- Recepciós Sidebar -->
+<div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar bg-primary text-white d-flex flex-column" id="receptionSidebar">
+        <!-- Sidebar Header -->
+        <div class="sidebar-header p-3 border-bottom border-light border-opacity-25">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-person-workspace me-2 fs-4"></i>
+                <h5 class="mb-0">Recepció</h5>
+            </div>
+        </div>
+        
+        <!-- Navigation Links -->
+        <nav class="flex-grow-1 p-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white <%= (current === 'dashboard') ? 'active bg-light bg-opacity-25' : '' %>" href="/reception">
+                        <i class="bi bi-calendar3 me-2"></i>Interaktív Menetrend
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white <%= (current === 'tabular_schedule') ? 'active bg-light bg-opacity-25' : '' %>" href="/reception/tabular-schedule">
+                        <i class="bi bi-table me-2"></i>Táblás Menetrend
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white <%= (current === 'id_validations') ? 'active bg-light bg-opacity-25' : '' %>" href="/reception/id-validations">
+                        <i class="bi bi-person-badge me-2"></i>Igazolvány Ellenőrzés
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white <%= (current === 'products') ? 'active bg-light bg-opacity-25' : '' %>" href="/reception/products">
+                        <i class="bi bi-box-seam me-2"></i>Termékkiadás
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white <%= (current === 'summary') ? 'active bg-light bg-opacity-25' : '' %>" href="/reception/summary">
+                        <i class="bi bi-file-earmark-bar-graph me-2"></i>Napi Összesítő
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white <%= (current === 'inventory') ? 'active bg-light bg-opacity-25' : '' %>" href="/reception/inventory">
+                        <i class="bi bi-clipboard-check me-2"></i>Leltár
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white <%= (current === 'daily_log') ? 'active bg-light bg-opacity-25' : '' %>" href="/reception/daily-log">
+                        <i class="bi bi-journal-text me-2"></i>Napi Napló
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white <%= (current === 'wall') ? 'active bg-light bg-opacity-25' : '' %>" href="/reception/wall">
+                        <i class="bi bi-chat-dots me-2"></i>Üzenőfal
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white <%= (current === 'shift_management') ? 'active bg-light bg-opacity-25' : '' %>" href="/reception/shift-management">
+                        <i class="bi bi-clock me-2"></i>Műszakkezelés
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer p-3 border-top border-light border-opacity-25">
+            <!-- Téma váltó gomb -->
+            <div class="mb-3">
+                <button class="btn btn-outline-light w-100 d-flex align-items-center justify-content-center" id="themeToggle" type="button">
+                    <i class="fas fa-sun me-2" id="themeIcon"></i>
+                    <span id="themeText">Sötét téma</span>
+                </button>
+            </div>
+            
+            <!-- Felhasználói menü -->
+            <div class="dropdown dropup">
+                <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-person-circle me-2 fs-5"></i>
+                    <strong><%= user.username %></strong>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
+                    <li><a class="dropdown-item" href="/profil">
+                        <i class="bi bi-person me-2"></i>Profilom
+                    </a></li>
+                    <% if (user.roles && user.roles.includes('admin')) { %>
+                        <li><a class="dropdown-item" href="/admin/dashboard">
+                            <i class="bi bi-shield-check me-2"></i>Admin Felület
+                        </a></li>
+                    <% } %>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form action="/kijelentkezes" method="POST" class="d-inline">
+                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                            <button type="submit" class="dropdown-item">
+                                <i class="bi bi-box-arrow-right me-2"></i>Kijelentkezés
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content Area -->
+    <div class="main-content flex-grow-1">
+
+<style>
+/* Sidebar stílusok */
+.sidebar {
+    width: 280px;
+    min-height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+.main-content {
+    margin-left: 280px;
+    min-height: 100vh;
+    padding: 1.5rem;
+    width: calc(100vw - 280px);
+    transition: all 0.3s ease;
+}
+
+/* Sidebar navigáció */
+.sidebar .nav-link {
+    border-radius: 0.375rem;
+    transition: all 0.2s ease;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.sidebar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Sötét téma támogatás */
+[data-bs-theme="dark"] .sidebar {
+    background-color: var(--bs-dark) !important;
+}
+
+[data-bs-theme="dark"] .sidebar .nav-link {
+    color: var(--bs-light) !important;
+}
+
+[data-bs-theme="dark"] .sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-bs-theme="dark"] .sidebar .nav-link.active {
+    background-color: var(--bs-primary) !important;
+}
+
+[data-bs-theme="dark"] .btn-outline-light {
+    border-color: var(--bs-gray-600);
+    color: var(--bs-light);
+}
+
+[data-bs-theme="dark"] .btn-outline-light:hover {
+    background-color: var(--bs-gray-700);
+    border-color: var(--bs-gray-600);
+    color: var(--bs-light);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+        width: 250px;
+    }
+    
+    .sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .main-content {
+        margin-left: 0;
+    }
+}
+</style>
+
+<script>
+// Téma váltás funkció
+document.addEventListener('DOMContentLoaded', function() {
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const htmlElement = document.documentElement;
+
+    // Jelenlegi téma betöltése
+    const currentTheme = localStorage.getItem('theme') || 'light';
+    htmlElement.setAttribute('data-bs-theme', currentTheme);
+    updateThemeButton(currentTheme);
+
+    // Téma váltás eseménykezelő
+    themeToggle.addEventListener('click', function() {
+        const currentTheme = htmlElement.getAttribute('data-bs-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
+        htmlElement.setAttribute('data-bs-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeButton(newTheme);
+    });
+
+    function updateThemeButton(theme) {
+        const themeText = document.getElementById('themeText');
+        if (theme === 'dark') {
+            themeIcon.className = 'fas fa-moon';
+            themeText.textContent = 'Világos téma';
+        } else {
+            themeIcon.className = 'fas fa-sun';
+            themeText.textContent = 'Sötét téma';
+        }
+    }
+});
+</script>

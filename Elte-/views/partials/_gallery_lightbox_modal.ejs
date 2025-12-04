@@ -1,0 +1,18 @@
+<%# views/partials/_gallery_lightbox_modal.ejs %>
+<div class="modal fade" id="galleryLightboxModal" tabindex="-1" aria-labelledby="galleryLightboxModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered"> <%# modal-lg a nagyobb méretért, modal-dialog-centered a középre igazításért %>
+        <div class="modal-content bg-transparent border-0"> <%# Átlátszó háttér a képnek %>
+            <div class="modal-header border-0 justify-content-end pb-0">
+                <%# Bezárás gomb a kép felett, jobbra igazítva %>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Bezárás" style="filter: drop-shadow(0 0 3px rgba(0,0,0,0.7));"></button>
+            </div>
+            <div class="modal-body text-center p-0">
+                <img src="" id="lightboxImage" class="img-fluid" alt="Nagyított kép" style="max-height: 85vh; object-fit: contain; box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.35);">
+                <div id="lightboxCaption" class="lightbox-caption text-white mt-2 p-2 rounded" style="background-color: rgba(0,0,0,0.6); display: none; text-shadow: 1px 1px 2px black;">
+                    <h5 id="lightboxTitle" class="mb-1"></h5>
+                    <p id="lightboxDescription" class="mb-0 small"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

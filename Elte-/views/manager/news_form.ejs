@@ -1,0 +1,361 @@
+<%# views/manager/news_form.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof title !== 'undefined' ? title : 'Irodavezető - Hírek', 
+        isAdminPage: true 
+    }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+    <script src="https://cdn.tiny.cloud/1/4bz1pmnnmvkckep6wkr78zqau76advk15p2bn50l8nmioyoi/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+</head>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper">
+
+    <%- include('../partials/manager/header', { username: typeof username !== 'undefined' ? username : 'Irodavezető' }) %>
+    <%- include('../partials/manager/_sidebar', { current: 'news' }) %>
+
+    <main class="admin-content" style="margin-left:220px; min-height:100vh; padding: 2rem;">
+        <div class="modern-page-header mb-4">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/manager"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="/manager/news">Hírek</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><%= isEdit ? 'Szerkesztés' : 'Hozzáadás' %></li>
+                </ol>
+            </nav>
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-newspaper text-primary me-3"></i>
+                        <%= title %>
+                    </h1>
+                    <p class="page-subtitle mb-0">Hírek és bejelentések kezelése</p>
+                </div>
+                <a href="/manager/news" class="btn btn-modern btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Vissza a listához
+                </a>
+            </div>
+        </div>
+
+        <% if (success_msg && success_msg.length > 0) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <%= success_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>
+        
+        <% if (error_msg && error_msg.length > 0) { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= error_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>
+
+        <form method="POST" action="<%= isEdit ? `/manager/news/edit/${newsItem.id}` : '/manager/news/add' %>" class="needs-confirmation-admin" novalidate>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="modern-card mb-3">
+                        <div class="modern-card-header">
+                            <i class="fas fa-edit me-2"></i>Hír Tartalma
+                        </div>
+                        <div class="modern-card-body">
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Cím <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-lg" id="title" name="title" 
+                                       value="<%= isEdit ? newsItem.title : '' %>" required>
+                                <div class="invalid-feedback">A cím megadása kötelező.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="excerpt" class="form-label">Rövid leírás / Bevezető (opcionális)</label>
+                                <textarea class="form-control" id="excerpt" name="excerpt" rows="3"><%= isEdit ? (newsItem.excerpt || '') : '' %></textarea>
+                                <div class="form-text">Ez jelenik meg a hírek listázó oldalán a cím alatt (max. 250 karakter ajánlott).</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="content" class="form-label">Hír Törzse (teljes tartalom) <span class="text-danger">*</span></label>
+                                <textarea class="form-control tinymce-editor" id="content" name="content" rows="15"><%= isEdit ? newsItem.content : '' %></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="modern-card mb-3">
+                        <div class="modern-card-header">
+                            <i class="fas fa-cog me-2"></i>Beállítások
+                        </div>
+                        <div class="modern-card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Kép (opcionális)</label>
+                                
+                                <!-- Drag and Drop Area -->
+                                <div id="imageDropZone" class="border border-2 border-dashed rounded p-4 text-center mb-3" style="border-color: #dee2e6; transition: all 0.3s ease;">
+                                    <div id="dropZoneContent">
+                                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                        <p class="mb-2"><strong>Húzza ide a képet</strong> vagy <button type="button" class="btn btn-link p-0" id="selectFileBtn">válasszon fájlt</button></p>
+                                        <p class="text-muted small mb-0">Támogatott formátumok: JPG, PNG, WEBP (max. 5MB)</p>
+                                    </div>
+                                    <div id="uploadProgress" class="d-none">
+                                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                        <span>Feltöltés folyamatban...</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Hidden file input -->
+                                <input type="file" id="imageFileInput" class="d-none" accept="image/*">
+                                
+                                <!-- Image URL input (fallback) -->
+                                <div class="mb-2">
+                                    <label for="image_url" class="form-label small">Vagy adjon meg kép URL-t:</label>
+                                    <input type="url" class="form-control" id="image_url" name="image_url" 
+                                           value="<%= isEdit ? (newsItem.image_url || '') : '' %>"
+                                           placeholder="https://example.com/kep.jpg">
+                                </div>
+                                
+                                <!-- Image preview -->
+                                <div id="imagePreview" class="mt-3">
+                                    <% let currentImageUrl = isEdit ? (newsItem.image_url || '') : ''; %>
+                                    <% if (currentImageUrl) { %>
+                                        <div class="position-relative d-inline-block">
+                                            <img src="<%= currentImageUrl %>" alt="Kép előnézete" class="img-thumbnail" style="max-height: 200px; object-fit: contain;">
+                                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1" id="removeImageBtn" title="Kép eltávolítása">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="is_published" name="is_published" 
+                                           <%= isEdit && newsItem.is_published ? 'checked' : '' %>>
+                                    <label class="form-check-label" for="is_published">
+                                        Publikált
+                                    </label>
+                                </div>
+                                <small class="form-text text-muted">
+                                    Csak a publikált hírek jelennek meg a weboldalon.
+                                </small>
+                            </div>
+
+                            <% if (isEdit) { %>
+                            <div class="mb-3">
+                                <label class="form-label">Létrehozva</label>
+                                <p class="form-control-plaintext"><%= new Date(newsItem.created_at).toLocaleString('hu-HU') %></p>
+                            </div>
+
+                            <% if (newsItem.updated_at) { %>
+                            <div class="mb-3">
+                                <label class="form-label">Utoljára módosítva</label>
+                                <p class="form-control-plaintext"><%= new Date(newsItem.updated_at).toLocaleString('hu-HU') %></p>
+                            </div>
+                            <% } %>
+                            <% } %>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> <%= isEdit ? 'Frissítés' : 'Létrehozás' %>
+                                </button>
+                                <a href="/manager/news" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times"></i> Mégse
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize TinyMCE
+        tinymce.init({
+            selector: '.tinymce-editor',
+            plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount checklist mediaembed casechange export formatpainter pageembed linkchecker a11ychecker tinymcespellchecker permanentpen powerpaste advtable advcode editimage advtemplate ai mentions tinycomments tableofcontents footnotes mergetags autocorrect typography inlinecss markdown',
+            toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',
+            tinycomments_mode: 'embedded',
+            tinycomments_author: 'Author name',
+            mergetags_list: [
+                { value: 'First.Name', title: 'First Name' },
+                { value: 'Email', title: 'Email' },
+            ],
+            ai_request: (request, respondWith) => respondWith.string(() => Promise.reject("See docs to implement AI Assistant")),
+            height: 400,
+            language: 'hu_HU',
+            content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; }',
+            setup: function (editor) {
+                editor.on('change', function () {
+                    editor.save();
+                });
+            }
+        });
+
+        // Drag and Drop functionality
+        const imageDropZone = document.getElementById('imageDropZone');
+        const imageFileInput = document.getElementById('imageFileInput');
+        const selectFileBtn = document.getElementById('selectFileBtn');
+        const imageUrlInput = document.getElementById('image_url');
+        const imagePreview = document.getElementById('imagePreview');
+        const dropZoneContent = document.getElementById('dropZoneContent');
+        const uploadProgress = document.getElementById('uploadProgress');
+
+        // File input click handler
+        selectFileBtn.addEventListener('click', () => {
+            imageFileInput.click();
+        });
+
+        // File input change handler
+        imageFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleFileUpload(file);
+            }
+        });
+
+        // Drag and drop handlers
+        imageDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            imageDropZone.style.borderColor = '#007bff';
+            imageDropZone.style.backgroundColor = '#f8f9fa';
+        });
+
+        imageDropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            imageDropZone.style.borderColor = '#dee2e6';
+            imageDropZone.style.backgroundColor = '';
+        });
+
+        imageDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            imageDropZone.style.borderColor = '#dee2e6';
+            imageDropZone.style.backgroundColor = '';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    handleFileUpload(file);
+                } else {
+                    showMessage('Csak képfájlokat lehet feltölteni!', 'error');
+                }
+            }
+        });
+
+        // Handle file upload
+        function handleFileUpload(file) {
+            // Validate file size (5MB max)
+            if (file.size > 5 * 1024 * 1024) {
+                showMessage('A fájl mérete túl nagy! Maximum 5MB engedélyezett.', 'error');
+                return;
+            }
+
+            // Show upload progress
+            dropZoneContent.classList.add('d-none');
+            uploadProgress.classList.remove('d-none');
+
+            // Create FormData
+            const formData = new FormData();
+            formData.append('image', file);
+
+            // Upload file
+            fetch('/api/upload/image', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    imageUrlInput.value = data.imageUrl;
+                    showImagePreview(data.imageUrl);
+                    showMessage('Kép sikeresen feltöltve!', 'success');
+                } else {
+                    showMessage(data.message || 'Hiba történt a feltöltés során!', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Upload error:', error);
+                showMessage('Hiba történt a feltöltés során!', 'error');
+            })
+            .finally(() => {
+                // Hide upload progress
+                dropZoneContent.classList.remove('d-none');
+                uploadProgress.classList.add('d-none');
+            });
+        }
+
+        // Show image preview
+        function showImagePreview(imageUrl) {
+            imagePreview.innerHTML = `
+                <div class="position-relative d-inline-block">
+                    <img src="${imageUrl}" alt="Kép előnézete" class="img-thumbnail" style="max-height: 200px; object-fit: contain;">
+                    <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1" id="removeImageBtn" title="Kép eltávolítása">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            // Add remove functionality
+            const removeBtn = document.getElementById('removeImageBtn');
+            removeBtn.addEventListener('click', () => {
+                imageUrlInput.value = '';
+                imagePreview.innerHTML = '';
+            });
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+            const alertHtml = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Insert after the page header
+            const pageHeader = document.querySelector('.modern-page-header');
+            pageHeader.insertAdjacentHTML('afterend', alertHtml);
+        }
+
+        // Handle manual URL input changes
+        imageUrlInput.addEventListener('input', (e) => {
+            const url = e.target.value.trim();
+            if (url) {
+                showImagePreview(url);
+            } else {
+                imagePreview.innerHTML = '';
+            }
+        });
+
+        // Initialize remove button if image already exists
+        const existingRemoveBtn = document.getElementById('removeImageBtn');
+        if (existingRemoveBtn) {
+            existingRemoveBtn.addEventListener('click', () => {
+                imageUrlInput.value = '';
+                imagePreview.innerHTML = '';
+            });
+        }
+
+        // Form submission with TinyMCE save
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            if (typeof tinymce !== 'undefined') {
+                tinymce.triggerSave();
+            }
+        });
+    });
+</script>
+
+<%- include('../partials/_footer') %>
+</body>
+</html>

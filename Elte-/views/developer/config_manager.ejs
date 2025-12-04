@@ -1,0 +1,530 @@
+<%# Config Manager - Konfigurációkezelő oldal %>
+<%- include('../partials/developer/header', { title: title }) %>
+<%- include('../partials/developer/_sidebar', { user: user, csrfToken: csrfToken, current: current }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid fade-in">
+            <!-- Header Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h1 class="h3 mb-2">
+                                <i class="bi bi-gear text-primary me-2"></i>
+                                Konfigurációkezelő
+                            </h1>
+                            <p class="text-muted mb-0">Rendszer konfigurációk és környezeti változók kezelése</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Environment Configuration -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-server me-2"></i>
+                                Környezeti Változók
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <% Object.entries(config).forEach(([key, value]) => { %>
+                            <div class="system-metric">
+                                <span class="metric-label"><%= key %>:</span>
+                                <span class="metric-value">
+                                    <% if (typeof value === 'string' && value.includes('***')) { %>
+                                        <span class="text-warning">
+                                            <i class="bi bi-shield-lock me-1"></i>
+                                            <%= value %>
+                                        </span>
+                                    <% } else { %>
+                                        <code><%= value %></code>
+                                    <% } %>
+                                </span>
+                            </div>
+                            <% }); %>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-list-check me-2"></i>
+                                Konfiguráció Ellenőrzés
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="config-check mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>NODE_ENV beállítva</span>
+                                    <span class="badge bg-<%= config.environment === 'production' ? 'success' : 'warning' %>">
+                                        <%= config.environment === 'production' ? 'OK' : 'DEV' %>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="config-check mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>Database URL</span>
+                                    <span class="badge bg-<%= config.databaseUrl !== 'Not set' ? 'success' : 'danger' %>">
+                                        <%= config.databaseUrl !== 'Not set' ? 'OK' : 'MISSING' %>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="config-check mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>Session Secret</span>
+                                    <span class="badge bg-<%= config.sessionSecret !== 'Not set' ? 'success' : 'danger' %>">
+                                        <%= config.sessionSecret !== 'Not set' ? 'OK' : 'MISSING' %>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="config-check mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>Log Level</span>
+                                    <span class="badge bg-info">
+                                        <%= config.logLevel.toUpperCase() %>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="config-check">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>Port</span>
+                                    <span class="badge bg-secondary">
+                                        <%= config.port %>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuration Files -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-file-earmark-code me-2"></i>
+                                Konfigurációs Fájlok
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="card border">
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <i class="bi bi-database me-2"></i>
+                                                Database Config
+                                            </h6>
+                                            <p class="card-text small text-muted">config/db.js</p>
+                                            <button class="btn btn-outline-primary btn-sm" data-action="view-config" data-config-type="db">
+                                                <i class="bi bi-eye me-1"></i>
+                                                Megtekintés
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="card border">
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <i class="bi bi-journal-text me-2"></i>
+                                                Logger Config
+                                            </h6>
+                                            <p class="card-text small text-muted">config/logger.js</p>
+                                            <button class="btn btn-outline-primary btn-sm" data-action="view-config" data-config-type="logger">
+                                                <i class="bi bi-eye me-1"></i>
+                                                Megtekintés
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="card border">
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <i class="bi bi-gear me-2"></i>
+                                                Package.json
+                                            </h6>
+                                            <p class="card-text small text-muted">package.json</p>
+                                            <button class="btn btn-outline-primary btn-sm" data-action="view-config" data-config-type="package">
+                                                <i class="bi bi-eye me-1"></i>
+                                                Megtekintés
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-shield-exclamation me-2"></i>
+                                Biztonsági Beállítások
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                <strong>Figyelem!</strong> A biztonsági beállítások módosítása csak tapasztalt fejlesztők számára ajánlott.
+                            </div>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="card border-warning">
+                                        <div class="card-body">
+                                            <h6 class="card-title text-warning">
+                                                <i class="bi bi-key me-2"></i>
+                                                Session Konfiguráció
+                                            </h6>
+                                            <ul class="list-unstyled small">
+                                                <li><strong>Secret:</strong> <%= config.sessionSecret !== 'Not set' ? 'Beállítva' : 'Hiányzik' %></li>
+                                                <li><strong>Secure:</strong> <%= config.environment === 'production' ? 'Igen' : 'Nem' %></li>
+                                                <li><strong>HttpOnly:</strong> Igen</li>
+                                                <li><strong>SameSite:</strong> Strict</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="card border-info">
+                                        <div class="card-body">
+                                            <h6 class="card-title text-info">
+                                                <i class="bi bi-shield-check me-2"></i>
+                                                Middleware Védelem
+                                            </h6>
+                                            <ul class="list-unstyled small">
+                                                <li><i class="bi bi-check-circle text-success me-1"></i> Helmet (Security Headers)</li>
+                                                <li><i class="bi bi-check-circle text-success me-1"></i> CSRF Protection</li>
+                                                <li><i class="bi bi-check-circle text-success me-1"></i> Rate Limiting</li>
+                                                <li><i class="bi bi-check-circle text-success me-1"></i> Input Validation</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Environment Variables Editor -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-exclamation-octagon me-2"></i>
+                                Fejlesztői Eszközök
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-octagon me-2"></i>
+                                <strong>Veszélyes terület!</strong> Ezek az eszközök csak fejlesztési környezetben használhatók.
+                            </div>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <button class="btn btn-outline-warning w-100" data-action="clear-cache">
+                                        <i class="bi bi-arrow-clockwise me-2"></i>
+                                        Cache Törlése
+                                    </button>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <button class="btn btn-outline-info w-100" data-action="restart-server">
+                                        <i class="bi bi-arrow-repeat me-2"></i>
+                                        Szerver Újraindítás
+                                    </button>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <button class="btn btn-outline-secondary w-100" data-action="export-config">
+                                        <i class="bi bi-download me-2"></i>
+                                        Konfig Exportálás
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Config File Modal -->
+<div class="modal fade" id="configFileModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-file-earmark-code me-2"></i>
+                    <span id="configFileName">Konfigurációs Fájl</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <pre id="configFileContent" class="code-block" style="max-height: 400px; overflow-y: auto;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bezárás</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const configFileModal = new bootstrap.Modal(document.getElementById('configFileModal'));
+    
+    // Event listeners for data-action buttons
+    document.addEventListener('click', function(e) {
+        const action = e.target.closest('[data-action]')?.getAttribute('data-action');
+        if (!action) return;
+        
+        switch(action) {
+            case 'clear-cache':
+                clearCache();
+                break;
+            case 'restart-server':
+                restartServer();
+                break;
+            case 'export-config':
+                exportConfig();
+                break;
+            case 'view-config':
+                const configType = e.target.closest('[data-config-type]')?.getAttribute('data-config-type');
+                if (configType) {
+                    viewConfigFile(configType);
+                }
+                break;
+        }
+    });
+    
+    // Utility functions
+    function showSpinner(message = 'Betöltés...') {
+        // Simple spinner implementation
+        const spinner = document.createElement('div');
+        spinner.id = 'loadingSpinner';
+        spinner.className = 'position-fixed top-50 start-50 translate-middle';
+        spinner.innerHTML = `
+            <div class="d-flex align-items-center">
+                <div class="spinner-border text-primary me-2" role="status"></div>
+                <span>${message}</span>
+            </div>
+        `;
+        document.body.appendChild(spinner);
+    }
+    
+    function hideSpinner() {
+        const spinner = document.getElementById('loadingSpinner');
+        if (spinner) spinner.remove();
+    }
+    
+    function showToast(message, type = 'info') {
+        // Create toast container if it doesn't exist
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'toast-container position-fixed top-0 end-0 p-3';
+            document.body.appendChild(container);
+        }
+        
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-bg-${type} border-0`;
+        toast.setAttribute('role', 'alert');
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">${message}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        
+        container.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+        
+        toast.addEventListener('hidden.bs.toast', () => {
+            toast.remove();
+        });
+    }
+    
+    // Config file type mappings
+    const configFileNames = {
+        'db': 'Database Configuration (config/db.js)',
+        'logger': 'Logger Configuration (config/logger.js)',
+        'package': 'Package Configuration (package.json)'
+    };
+    
+    // Helper function to get CSRF token from cookie
+    function getCsrfToken() {
+        // Try meta tag first
+        const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        if (metaToken) {
+            return metaToken;
+        }
+        
+        // If not found in meta tag, try cookie
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            const [name, value] = cookie.trim().split('=');
+            if (name === '_csrf') {
+                return decodeURIComponent(value);
+            }
+        }
+        
+        return null;
+    }
+    
+    window.viewConfigFile = function(type) {
+        const fileName = document.getElementById('configFileName');
+        const fileContent = document.getElementById('configFileContent');
+        
+        // Set file name based on type
+        if (configFileNames[type]) {
+            fileName.textContent = configFileNames[type];
+        } else {
+            fileName.textContent = 'Ismeretlen fájl';
+        }
+        
+        // Show loading state
+        fileContent.textContent = 'Betöltés...';
+        configFileModal.show();
+        
+        // Fetch real config file content from backend
+        fetch(`/developer/api/config/files?file=${type}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.file) {
+                    fileContent.textContent = data.file.content;
+                    
+                    // Apply syntax highlighting
+                    if (typeof Prism !== 'undefined') {
+                        // Determine language for syntax highlighting
+                        let language = 'javascript';
+                        if (type === 'package') {
+                            language = 'json';
+                        }
+                        
+                        fileContent.className = `code-block language-${language}`;
+                        Prism.highlightElement(fileContent);
+                    }
+                } else {
+                    fileContent.textContent = 'Hiba: ' + (data.message || 'Fájl nem található');
+                }
+            })
+            .catch(error => {
+                console.error('Config fájl betöltési hiba:', error);
+                fileContent.textContent = 'Hiba történt a fájl betöltése közben: ' + error.message;
+            });
+    };
+    
+    window.clearCache = function() {
+        if (confirm('Biztosan törli a cache-t?')) {
+            showSpinner('Cache törlése...');
+            
+            fetch('/developer/api/cache/clear', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    _csrf: getCsrfToken()
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideSpinner();
+                if (data.success) {
+                    showToast(data.message, 'success');
+                } else {
+                    showToast(data.message || 'Cache törlés sikertelen', 'error');
+                }
+            })
+            .catch(error => {
+                hideSpinner();
+                console.error('Cache törlés hiba:', error);
+                showToast('Hiba történt a cache törlése közben', 'error');
+            });
+        }
+    };
+    
+    window.restartServer = function() {
+        if (confirm('Biztosan újraindítja a szervert? Ez megszakítja az aktív kapcsolatokat.')) {
+            showSpinner('Szerver újraindítása...');
+            showToast('Szerver újraindítás kezdeményezve', 'warning');
+            
+            fetch('/developer/api/server/restart', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    _csrf: getCsrfToken()
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideSpinner();
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    // Figyelmeztetés, hogy az oldal újra fog töltődni
+                    setTimeout(() => {
+                        showToast('Az oldal hamarosan újra fog töltődni...', 'info');
+                        // Próbáljuk újratölteni az oldalt 3 másodperc múlva
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 3000);
+                    }, 2000);
+                } else {
+                    showToast(data.message || 'Szerver újraindítás sikertelen', 'error');
+                }
+            })
+            .catch(error => {
+                hideSpinner();
+                console.error('Szerver újraindítás hiba:', error);
+                showToast('Hiba történt a szerver újraindítása közben', 'error');
+            });
+        }
+    };
+    
+    window.exportConfig = function() {
+        const config = <%- JSON.stringify(config || {}) %>;
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(config, null, 2));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "config_export.json");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+        
+        showToast('Konfiguráció exportálva', 'success');
+    };
+});
+</script>
+
+<%- include('../partials/developer/footer') %>

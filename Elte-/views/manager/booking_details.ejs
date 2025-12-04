@@ -1,0 +1,153 @@
+<%# views/manager/booking_details.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof title !== 'undefined' ? title : 'Irodavezető - Foglalás Részletei', 
+        isAdminPage: true 
+    }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper">
+
+    <%- include('../partials/manager/header', { username: typeof username !== 'undefined' ? username : 'Irodavezető' }) %>
+    <%- include('../partials/manager/_sidebar', { current: 'bookings' }) %>
+
+    <main class="admin-content" style="margin-left:220px; min-height:100vh; padding: 2rem;">
+        <div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><%= title %></h4>
+                    <a href="/manager/bookings" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Vissza a foglalásokhoz
+                    </a>
+                </div>
+                <div class="card-body">
+                    <% if (success_msg && success_msg.length > 0) { %>
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <%= success_msg %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% } %>
+                    
+                    <% if (error_msg && error_msg.length > 0) { %>
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <%= error_msg %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <% } %>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Foglalás információk</h5>
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Foglalás ID:</th>
+                                    <td><%= booking.id %></td>
+                                </tr>
+                                <tr>
+                                    <th>Létesítmény:</th>
+                                    <td><%= booking.facility_name %></td>
+                                </tr>
+                                <tr>
+                                    <th>Erőforrás:</th>
+                                    <td><%= booking.resource_name %></td>
+                                </tr>
+                                <tr>
+                                    <th>Kezdés:</th>
+                                    <td><%= new Date(booking.start_time).toLocaleString('hu-HU') %></td>
+                                </tr>
+                                <tr>
+                                    <th>Befejezés:</th>
+                                    <td><%= new Date(booking.end_time).toLocaleString('hu-HU') %></td>
+                                </tr>
+                                <tr>
+                                    <th>Státusz:</th>
+                                    <td>
+                                        <span class="badge bg-<%= booking.status === 'confirmed' ? 'success' : booking.status === 'cancelled' ? 'danger' : 'warning' %>">
+                                            <%= booking.status === 'confirmed' ? 'Megerősítve' : booking.status === 'cancelled' ? 'Lemondva' : 'Függőben' %>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Fizetési státusz:</th>
+                                    <td>
+                                        <span class="badge bg-<%= booking.payment_status === 'paid' ? 'success' : booking.payment_status === 'failed' ? 'danger' : 'warning' %>">
+                                            <%= booking.payment_status === 'paid' ? 'Fizetve' : booking.payment_status === 'failed' ? 'Sikertelen' : 'Függőben' %>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Ár:</th>
+                                    <td><%= booking.total_price %> Ft</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5>Ügyfél információk</h5>
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Felhasználónév:</th>
+                                    <td><%= booking.username %></td>
+                                </tr>
+                                <tr>
+                                    <th>Teljes név:</th>
+                                    <td><%= booking.user_fullname || 'Nincs megadva' %></td>
+                                </tr>
+                                <tr>
+                                    <th>Email:</th>
+                                    <td><%= booking.user_email %></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <% if (booking.notes) { %>
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <h5>Megjegyzések</h5>
+                            <div class="alert alert-info">
+                                <%= booking.notes %>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="btn-group" role="group">
+                                <% if (booking.status !== 'cancelled') { %>
+                                <form method="POST" action="/manager/bookings/cancel/<%= booking.id %>" style="display: inline;">
+                                    <input type="hidden" name="_token" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn-warning" onclick="return confirm('Biztosan lemondja ezt a foglalást?')">
+                                        <i class="fas fa-times"></i> Lemondás
+                                    </button>
+                                </form>
+                                <% } %>
+                                
+                                <form method="POST" action="/manager/bookings/delete/<%= booking.id %>" style="display: inline;">
+                                    <input type="hidden" name="_token" value="<%= csrfToken %>">
+                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Biztosan törli ezt a foglalást? Ez a művelet visszavonhatatlan!')">
+                                        <i class="fas fa-trash"></i> Törlés
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+        </div>
+    </main>
+</div>
+
+<%- include('../partials/_footer') %>
+</body>
+</html>

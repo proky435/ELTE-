@@ -1,0 +1,445 @@
+<%# publicHU/html/main/aszf.ejs %>
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof isEnglish !== 'undefined' && isEnglish ? 'Terms and Conditions' : 'Általános Szerződési Feltételek', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'aszf', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+    <section class="hero-section hero-section-modern" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url('/images/facilities/facility-placeholder.png'); background-size: cover; background-position: center; background-attachment: fixed;">
+        <div class="hero-content container text-center">
+            <div class="hero-badge mb-3">
+                <span class="badge bg-dark-subtle text-body px-3 py-2 rounded-pill">
+                    <i class="fas fa-file-contract me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Legal Terms
+                    <% } else { %>
+                        Szerződési Feltételek
+                    <% } %>
+                </span>
+            </div>
+            <h1 class="display-2 fw-bold mb-4 text-white hero-title">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Terms and Conditions
+                <% } else { %>
+                    Általános Szerződési Feltételek
+                <% } %>
+            </h1>
+            <p class="lead mb-4 text-white-75 hero-subtitle">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Terms and conditions for using our sports facility booking services
+                <% } else { %>
+                    Sportlétesítmény foglalási szolgáltatásaink használatának feltételei
+                <% } %>
+            </p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center bg-transparent">
+                    <li class="breadcrumb-item">
+                        <a href="/" class="text-white-75">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Home
+                            <% } else { %>
+                                Kezdőlap
+                            <% } %>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Terms
+                        <% } else { %>
+                            ÁSZF
+                        <% } %>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <main class="content-area container py-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="mb-4 p-3 bg-body-secondary rounded">
+                            <p class="mb-2"><strong>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Effective Date:
+                                <% } else { %>
+                                    Hatálybalépés:
+                                <% } %>
+                            </strong> 2021. július 1.</p>
+                            <p class="mb-2"><strong>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Contract Language:
+                                <% } else { %>
+                                    A szerződés nyelve:
+                                <% } %>
+                            </strong> magyar</p>
+                            <p class="mb-0"><strong>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Website:
+                                <% } else { %>
+                                    Honlap:
+                                <% } %>
+                            </strong> www.eltesport.hu</p>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                <strong>Important:</strong> These General Terms and Conditions remain in effect from July 1, 2021 until revocation or until amendments take effect.
+                            <% } else { %>
+                                <strong>Fontos:</strong> Jelen Általános Szerződési Feltételek 2021.07.01 napjától visszavonásig, illetve a módosítások hatályba lépéséig maradnak hatályban.
+                            <% } %>
+                        </div>
+
+                        <h2 class="card-title mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Introduction
+                            <% } else { %>
+                                Bevezetés
+                            <% } %>
+                        </h2>
+                        <p>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                These General Terms and Conditions (hereinafter: Terms) contain the general contractual terms for rental agreements of sports courts/facilities in sports centers operated by ELTE SPORT Ltd. (headquarters: 1117 Budapest, Magyar Tudósok körút 7, tax number: 14559095-2-43) as Lessor (hereinafter "Lessor") in sports centers and sports facilities under the asset management of Eötvös Loránd University (and additional services provided depending on the Lessee's needs), which form an inseparable part of the individual (court/hall) Rental Agreement between the Lessee and the Lessor.
+                            <% } else { %>
+                                Jelen Általános Szerződési Feltételek (a továbbiakban ÁSZF) az Eötvös Loránd Tudományegyetem vagyonkezelésében lévő és az ELTE SPORT Kft. (székhely: 1117 Budapest, Magyar Tudósok körút 7, adószám: 14559095-2-43), mint Bérbeadó (a továbbiakban "Bérbeadó") által üzemeltetett sportközpontokban, illetve sporttelephelyeken található sportpályák bérletére (valamint a Bérlő igényétől függően nyújtott kiegészítő szolgáltatásokra) kötött szerződések általános szerződési feltételeit tartalmazza, mely a Bérlő és a Bérbeadó közötti egyedi (pálya/terem) Bérleti Szerződés elválaszthatatlan része.
+                            <% } %>
+                        </p>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Background
+                            <% } else { %>
+                                Előzmények
+                            <% } %>
+                        </h2>
+                        <p>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                ELTE SPORT Ltd. is entitled to the utilization and rental rights of sports courts located in sports centers and facilities under the asset management of Eötvös Loránd University, based on the Agreement concluded with ELTE on December 22, 2008, and then in unified structure on April 30, 2019. (hereinafter collectively: Leased Property)
+                            <% } else { %>
+                                Az ELTE SPORT Kft. az ELTE-vel kötött 2008.12.22-én, majd egységes szerkezetben 2019.04.30-án létrejött Megállapodás alapján jogosult az Eötvös Loránd Tudományegyetem vagyonkezelésében lévő sportközpontokban, illetve telephelyeken található sportpályák hasznosítási jogára, bérbeadására. (továbbiakban összefoglalva: Bérlemény)
+                            <% } %>
+                        </p>
+
+                        <h3 class="mt-4 mb-3">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Applicable Locations:
+                            <% } else { %>
+                                Vonatkozó telephelyek:
+                            <% } %>
+                        </h3>
+                        <ul class="list-group list-group-flush mb-4">
+                            <li class="list-group-item">1117 Bp., Bogdánfy Ödön u. 10/A</li>
+                            <li class="list-group-item">1117 Bp., Bogdánfy Ödön u. 10/B</li>
+                            <li class="list-group-item">1119 Bp., Mérnök u. 35.</li>
+                            <li class="list-group-item">1237 Bp., Vizisport u. 48.</li>
+                        </ul>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Definitions
+                            <% } else { %>
+                                Fogalom Meghatározások
+                            <% } %>
+                        </h2>
+                        <dl class="row">
+                            <dt class="col-sm-3">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Lessee:
+                                <% } else { %>
+                                    Bérlő:
+                                <% } %>
+                            </dt>
+                            <dd class="col-sm-9">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Any natural or legal person who rents premises at the locations described above based on a separate agreement with the Lessor.
+                                <% } else { %>
+                                    Bérlő minden természetes vagy jogi személy, amely vagy aki Bérbeadóval kötött külön megállapodás alapján a fentiek szerint körülírt helyszíneken helyiséget bérel.
+                                <% } %>
+                            </dd>
+                            
+                            <dt class="col-sm-3">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Lessor:
+                                <% } else { %>
+                                    Bérbeadó:
+                                <% } %>
+                            </dt>
+                            <dd class="col-sm-9">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    The legal entity (ELTE Sport Ltd.) that rents premises to the Lessee at the locations described above based on a separate agreement.
+                                <% } else { %>
+                                    az a jogi személy (ELTE Sport Kft.), amely Bérlővel kötött külön megállapodás alapján a fentiek szerint körülírt helyszíneken helyiséget bérbe ad.
+                                <% } %>
+                            </dd>
+                            
+                            <dt class="col-sm-3">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Contracting Parties:
+                                <% } else { %>
+                                    Szerződő Felek:
+                                <% } %>
+                            </dt>
+                            <dd class="col-sm-9">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Collective term for Lessee and Lessor.
+                                <% } else { %>
+                                    Bérlő és Bérbeadó együttes elnevezése.
+                                <% } %>
+                            </dd>
+                            
+                            <dt class="col-sm-3">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Leased Property:
+                                <% } else { %>
+                                    Bérlemény:
+                                <% } %>
+                            </dt>
+                            <dd class="col-sm-9">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Sports courts in ELTE sports centers and facilities: tennis courts, artificial grass football courts, parquet/mirrored/felt halls/hall sections.
+                                <% } else { %>
+                                    ELTE sportközpontokban, illetve telephelyeken található sportpályák: teniszpályák, műfüves labdarúgó pályák, parkettás/tükrös/filces termek/teremrészek.
+                                <% } %>
+                            </dd>
+                        </dl>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Service Provider Information
+                            <% } else { %>
+                                Bérbeadó Adatai
+                            <% } %>
+                        </h2>
+                        <div class="card bg-body-secondary">
+                            <div class="card-body">
+                                <p><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Service Provider Name:
+                                    <% } else { %>
+                                        A szolgáltató neve:
+                                    <% } %>
+                                </strong> ELTE SPORT Sportszolgáltató Kft.</p>
+                                <p><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Headquarters:
+                                    <% } else { %>
+                                        A szolgáltató székhelye:
+                                    <% } %>
+                                </strong> 1117 Budapest, Magyar Tudósok körút 7</p>
+                                <p><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Postal Address:
+                                    <% } else { %>
+                                        Postacím:
+                                    <% } %>
+                                </strong> 1117 Budapest, Bogdánfy út 10.</p>
+                                <p><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Company Registration Number:
+                                    <% } else { %>
+                                        Cégjegyzékszáma:
+                                    <% } %>
+                                </strong> 01-09-909349</p>
+                                <p><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Tax Number:
+                                    <% } else { %>
+                                        Adószáma:
+                                    <% } %>
+                                </strong> 14559095-2-43</p>
+                                <p class="mb-0"><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Statistical Number:
+                                    <% } else { %>
+                                        Statisztikai számjel:
+                                    <% } %>
+                                </strong> 14559095-9311-113-01</p>
+                            </div>
+                        </div>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                1. Subject of Contract and Services Included in Rental Fee
+                            <% } else { %>
+                                1. A Szerződés Tárgya, a Bérbeadó által a Bérleményben Nyújtott, a Bérleti Díjban Foglalt Szolgáltatások Köre
+                            <% } %>
+                        </h2>
+                        <p>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Based on the individual rental agreement concluded with the Lessee (hereinafter Rental Agreement), the Lessor provides the Lessee with the use of the premises of the Leased Property building operated by the Lessor as specified in the individual Rental Agreement (hereinafter: Leased Property).
+                            <% } else { %>
+                                Bérbeadó a Bérlővel kötött egyedi bérleti szerződés (a továbbiakban Bérleti Szerződés) alapján a Bérlő használatába adja a Bérbeadó által üzemeltetett az egyedi Bérleti Szerződésben meghatározott Bérlemény épületének helyiségeit (a továbbiakban: Bérlemény).
+                            <% } %>
+                        </p>
+                        <p>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                The Lessee is entitled to use the premises exclusively for the purpose of implementing sports activities/sports events specifically defined in the Rental Agreement.
+                            <% } else { %>
+                                Bérlő a helyisége(ke)t kizárólag a Bérleti Szerződésben egyedileg meghatározott sporttevékenység / sportrendezvény megvalósítása céljából jogosult igénybe venni.
+                            <% } %>
+                        </p>
+
+                        <h2 class="card-title mt-5 mb-4">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                2. Rights and Obligations of the Lessee
+                            <% } else { %>
+                                2. Bérlő Jogai és Kötelezettségei
+                            <% } %>
+                        </h2>
+
+                        <h3 class="mt-4 mb-3">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Footwear Requirements
+                            <% } else { %>
+                                Cipőhasználati Előírások
+                            <% } %>
+                        </h3>
+                        <div class="alert alert-warning">
+                            <h5>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Allowed Footwear Types:
+                                <% } else { %>
+                                    Engedélyezett cipőtípusok:
+                                <% } %>
+                            </h5>
+                            <ol>
+                                <li><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Tennis courts:
+                                    <% } else { %>
+                                        Teniszpályán:
+                                    <% } %>
+                                </strong> 
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    tennis shoes, sneakers, training shoes, indoor shoes
+                                <% } else { %>
+                                    teniszcipő, tornacipő, edzőcipő, teremcipő
+                                <% } %>
+                                </li>
+                                <li><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Parquet halls:
+                                    <% } else { %>
+                                        Parkettás teremben:
+                                    <% } %>
+                                </strong> 
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    sneakers, training shoes, indoor shoes
+                                <% } else { %>
+                                    tornacipő, edzőcipő, teremcipő
+                                <% } %>
+                                </li>
+                                <li><strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Artificial grass courts:
+                                    <% } else { %>
+                                        Műfű borítású kispályán:
+                                    <% } %>
+                                </strong> 
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    sneakers, training shoes, indoor shoes and turf shoes are allowed. All types of cleated shoes are prohibited!
+                                <% } else { %>
+                                    tornacipő, edzőcipő, teremcipő és hernyótalpas cipő használata a megengedett. Mindenféle stoplis cipő használata tilos!
+                                <% } %>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <h3 class="mt-4 mb-3">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Replacement Opportunities
+                            <% } else { %>
+                                Pótlási Lehetőségek
+                            <% } %>
+                        </h3>
+                        <p>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Regarding the rental of sports center areas/courts, the Lessee acknowledges that the Lessor charges the full rental fee in cases where the use of the Leased Property becomes impossible due to reasons beyond the Lessor's control:
+                            <% } else { %>
+                                A sportközpontok területeinek/pályáinak bérlése vonatkozásában, a Bérlő tudomásul veszi, hogy Bérbeadó teljes bérleti díjat számol fel olyan estekben, ha a Bérbeadón kívülálló okok miatt ellehetetlenül a Bérlemény használata:
+                            <% } %>
+                        </p>
+                        <ul>
+                            <li>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    <strong>Tennis courts:</strong> bad weather conditions: rain, snow, waterlogged court, etc.
+                                <% } else { %>
+                                    <strong>Teniszpályák esetében:</strong> rossz időjárási körülmények: eső, hó, felázott pálya stb.
+                                <% } %>
+                            </li>
+                            <li>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    <strong>Artificial grass courts:</strong> immediate troubleshooting to prevent accidents, e.g.: artificial grass bonding/court maintenance
+                                <% } else { %>
+                                    <strong>Műfüves pálya esetében:</strong> azonnali hibaelhárítás balesetveszély elkerülése pl.: műfű ragasztás/pályakarbantartás
+                                <% } %>
+                            </li>
+                            <li>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    <strong>Indoor halls:</strong> immediate troubleshooting to prevent accidents, e.g.: pipe burst
+                                <% } else { %>
+                                    <strong>Belső termek esetében:</strong> azonnali hibaelhárítás balesetveszély elkerülése pl.: csőtörés
+                                <% } %>
+                            </li>
+                        </ul>
+
+                        <div class="alert alert-info mt-4">
+                            <h5>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Contact for Replacement Scheduling:
+                                <% } else { %>
+                                    Pótlás Egyeztetése:
+                                <% } %>
+                            </h5>
+                            <p class="mb-2">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Replacement opportunities must be coordinated by the Lessee at least 48 hours before the chosen time via the Lessor's email addresses:
+                                <% } else { %>
+                                    A pótlási lehetőséget a Bérlő köteles legkésőbb 48 órával a választott időpont előtt egyeztetni Bérbeadó email címén keresztül:
+                                <% } %>
+                            </p>
+                            <p class="mb-0">
+                                <strong>Email:</strong> mernok@eltesport.hu; bogdanfy@eltesport.hu
+                            </p>
+                        </div>
+
+                        <div class="text-center mt-5 pt-4 border-top">
+                            <p class="text-muted mb-2">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Document Date:
+                                <% } else { %>
+                                    Dokumentum kelte:
+                                <% } %>
+                            </p>
+                            <p class="fw-bold">Budapest, 2021.07.01</p>
+                            <p class="fw-bold text-primary">ELTE Sport Kft.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</div>
+
+    <%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

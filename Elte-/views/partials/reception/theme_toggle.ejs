@@ -1,0 +1,72 @@
+<%# views/partials/reception/theme_toggle.ejs %>
+<!-- Téma váltó gomb -->
+<style>
+.theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1050;
+    border-radius: 50px;
+    padding: 8px 16px;
+    border: none;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+.theme-toggle:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    color: white;
+}
+
+[data-bs-theme="dark"] .theme-toggle {
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    color: #333;
+}
+
+[data-bs-theme="dark"] .theme-toggle:hover {
+    color: #333;
+}
+</style>
+
+<button class="btn theme-toggle" id="themeToggle" title="Téma váltás">
+    <i class="fas fa-sun" id="themeIcon"></i>
+    <span class="ms-2" id="themeText">Világos</span>
+</button>
+
+<script>
+// Téma váltás funkció
+document.addEventListener('DOMContentLoaded', function() {
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+    const htmlElement = document.documentElement;
+
+    // Jelenlegi téma betöltése
+    const currentTheme = localStorage.getItem('theme') || 'light';
+    htmlElement.setAttribute('data-bs-theme', currentTheme);
+    updateThemeButton(currentTheme);
+
+    // Téma váltás eseménykezelő
+    themeToggle.addEventListener('click', function() {
+        const currentTheme = htmlElement.getAttribute('data-bs-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
+        htmlElement.setAttribute('data-bs-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeButton(newTheme);
+    });
+
+    function updateThemeButton(theme) {
+        if (theme === 'dark') {
+            themeIcon.className = 'fas fa-moon';
+            themeText.textContent = 'Sötét';
+        } else {
+            themeIcon.className = 'fas fa-sun';
+            themeText.textContent = 'Világos';
+        }
+    }
+});
+</script>

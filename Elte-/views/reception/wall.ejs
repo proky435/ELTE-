@@ -1,0 +1,102 @@
+<%# views/reception/wall.ejs %>
+<%- include('../partials/reception/header', { title: 'Recepció - Üzenőfal' }) %>
+
+<%- include('../partials/reception/navbar', { user: user, csrfToken: csrfToken, current: 'wall' }) %>
+
+        <div class="w-100">
+            <h1 class="mb-4">Üzenőfal</h1>
+            <%- include('../partials/admin/_messages') %>
+
+            <!-- Új üzenet űrlap -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <form id="newMessageForm">
+                        <div class="mb-3">
+                            <label for="messageContent" class="form-label">Új üzenet rögzítése:</label>
+                            <textarea class="form-control" id="messageContent" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-2"></i>Üzenet küldése
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Üzenetek listája -->
+            <div id="messageListContainer">
+                <div class="text-center p-5"><div class="spinner-border"></div></div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/reception/footer') %>
+<%- include('../partials/_global_spinner') %>
+
+<script type="module">
+    import * as apiClient from '/js/modules/apiClient.js';
+    import { showToast } from '/js/modules/uiHelpers.js';
+
+    const messageListContainer = document.getElementById('messageListContainer');
+    const newMessageForm = document.getElementById('newMessageForm');
+    const messageContent = document.getElementById('messageContent');
+
+    function formatMessageTime(dateStr) {
+        const date = new Date(dateStr);
+        return date.toLocaleString('hu-HU', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function renderMessages(messages) {
+        if (!messages || messages.length === 0) {
+            messageListContainer.innerHTML = '<div class="alert alert-info">Nincsenek üzenetek.</div>';
+            return;
+        }
+        messageListContainer.innerHTML = messages.map(msg => `
+            <div class="card mb-3 ${msg.is_pinned ? 'border-primary' : ''}">
+                <div class="card-body">
+                    <p class="card-text">${msg.message.replace(/\n/g, '<br>')}</p>
+                </div>
+                <div class="card-footer text-muted small d-flex justify-content-between">
+                    <span><strong>${msg.fullname || msg.username}</strong></span>
+                    <span>${formatMessageTime(msg.created_at)}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function loadMessages() {
+        try {
+            const data = await apiClient.getMessages();
+            if (data.success) {
+                renderMessages(data.messages);
+            }
+        } catch (error) {
+            messageListContainer.innerHTML = '<div class="alert alert-danger">Hiba az üzenetek betöltésekor.</div>';
+        }
+    }
+
+    newMessageForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const content = messageContent.value.trim();
+        if (!content) return;
+
+        const submitBtn = newMessageForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+
+        try {
+            const result = await apiClient.postMessage({ message: content });
+            showToast(result.message, 'success');
+            messageContent.value = '';
+            loadMessages(); // Frissítjük a listát
+        } catch (error) {
+            showToast(error.message, 'error');
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+
+    // Kezdeti betöltés és időzített frissítés
+    loadMessages();
+    setInterval(loadMessages, 30000); // 30 másodpercenként frissít
+</script>

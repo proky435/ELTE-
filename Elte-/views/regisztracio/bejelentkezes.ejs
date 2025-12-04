@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<%# --- bejelentkezes.ejs (Javítva a Passport.js kompatibilitáshoz) --- %>
+<head>
+  <%- include('../partials/_head', { 
+    title: typeof isEnglish !== 'undefined' && isEnglish ? 'Login' : 'Bejelentkezés', 
+    isAdminPage: false 
+  }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+  <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+  <%- include('../partials/_header'); %>
+  <%- include('../partials/_nav', { currentPage: typeof currentPage !== 'undefined' ? currentPage : 'bejelentkezes', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+  <section class="hero-section hero-section-simple">
+    <div class="hero-content container">
+      <h1>
+        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+          Login
+        <% } else { %>
+          <%= typeof title !== 'undefined' ? title : 'Bejelentkezés' %>
+        <% } %>
+      </h1>
+      <p class="breadcrumbs">
+        <a href="/">
+          <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+            Home
+          <% } else { %>
+            Kezdőlap
+          <% } %>
+        </a> &gt; 
+        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+          Login
+        <% } else { %>
+          Bejelentkezés
+        <% } %>
+      </p>
+    </div>
+  </section>
+
+  <main class="content-area container">
+
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6 col-xl-5">
+        <section class="auth-form-section p-4 p-md-5 border rounded shadow-sm bg-body-tertiary">
+          <h2 class="text-center mb-3">
+            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+              Sign in to your account
+            <% } else { %>
+              Jelentkezzen be fiókjába
+            <% } %>
+          </h2>
+          <p class="text-center text-muted mb-4">
+            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+              Please enter your email address and password.
+            <% } else { %>
+              Kérjük, adja meg email címét és jelszavát.
+            <% } %>
+          </p>
+
+          <%# Flash üzenetek megjelenítése %>
+          <%- include('../partials/admin/_messages'); %>
+
+          <form method="POST" action="/bejelentkezes" class="login-form needs-validation" novalidate>
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+            <div class="mb-3">
+              <label for="username" class="form-label">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                  Username or Email address
+                <% } else { %>
+                  Felhasználónév vagy E-mail cím
+                <% } %>
+              </label>
+              <input 
+                type="text" 
+                id="username" 
+                name="username" 
+                class="form-control" 
+                required 
+                autofocus>
+            </div>
+
+            <div class="mb-3">
+              <label for="login_password" class="form-label">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                  Password
+                <% } else { %>
+                  Jelszó
+                <% } %>
+              </label>
+              <input 
+                type="password" 
+                id="login_password" 
+                name="password" 
+                class="form-control" 
+                required>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3 form-options">
+              <div class="form-check"> 
+                <input class="form-check-input" type="checkbox" id="remember_me" name="remember_me" value="true" disabled> 
+                <label class="form-check-label small" for="remember_me">
+                  <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Remember me
+                  <% } else { %>
+                    Emlékezz rám
+                  <% } %>
+                </label>
+              </div>
+              <a href="/elfelejtett-jelszo" class="forgot-password-link small">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                  Forgot password?
+                <% } else { %>
+                  Elfelejtett jelszó?
+                <% } %>
+              </a>
+            </div>
+
+            <div class="d-grid"> 
+              <button type="submit" class="btn btn-primary btn-lg">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                  Sign In
+                <% } else { %>
+                  Bejelentkezés
+                <% } %>
+              </button> 
+            </div>
+          </form>
+
+          <p class="text-center mt-4 mb-0 small text-muted">
+            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+              Don't have an account? <a href="/regisztracio" class="link-secondary">Register here!</a>
+            <% } else { %>
+              Még nincs fiókod? <a href="/regisztracio" class="link-secondary">Regisztrálj itt!</a>
+            <% } %>
+          </p>
+
+        </section>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+<%- include('../partials/_cookie_banner'); %>
+<%- include('../partials/_scroll_top'); %>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Új számla létrehozása - Recepció - ELTE Sport</title>
+    <link href="/css/admin-modern.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <%- include('../partials/admin/_admin_nav') %>
+    
+    <div class="admin-content">
+        <div class="content-header">
+            <div class="header-left">
+                <h1><i class="fas fa-file-invoice-dollar"></i> Új számla létrehozása</h1>
+                <p class="subtitle">Helyszíni számla készítése regisztrált vagy vendég ügyfelek számára</p>
+            </div>
+            <div class="header-actions">
+                <a href="/reception/invoices" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Vissza a számlákhoz
+                </a>
+            </div>
+        </div>
+
+        <% if (typeof error_msg !== 'undefined' && error_msg) { %>
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                <%= error_msg %>
+            </div>
+        <% } %>
+
+        <% if (typeof success_msg !== 'undefined' && success_msg) { %>
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <%= success_msg %>
+            </div>
+        <% } %>
+
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-plus-circle"></i> Számla adatok</h3>
+            </div>
+            <div class="card-body">
+                <form action="/reception/invoices/create" method="POST">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    
+                    <!-- Ügyfél típus választás -->
+                    <div class="form-group">
+                        <label class="form-label">Ügyfél típusa</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="customer_type_registered" name="customer_type" value="registered" checked>
+                                <label for="customer_type_registered">Regisztrált felhasználó</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="customer_type_guest" name="customer_type" value="guest">
+                                <label for="customer_type_guest">Vendég (helyszíni ügyfél)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Regisztrált felhasználó választás -->
+                    <div id="registered_user_section" class="form-section">
+                        <div class="form-group">
+                            <label for="user_id" class="form-label">Felhasználó</label>
+                            <select id="user_id" name="user_id" class="form-control">
+                                <option value="">Válassz felhasználót...</option>
+                                <% if (typeof users !== 'undefined' && users) { %>
+                                    <% users.forEach(user => { %>
+                                        <option value="<%= user.id %>"><%= user.fullname %> (<%= user.username %>)</option>
+                                    <% }); %>
+                                <% } %>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Vendég adatok -->
+                    <div id="guest_user_section" class="form-section" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="guest_name" class="form-label">Teljes név *</label>
+                                    <input type="text" id="guest_name" name="guest_name" class="form-control" placeholder="Teljes név">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="guest_email" class="form-label">Email cím</label>
+                                    <input type="email" id="guest_email" name="guest_email" class="form-control" placeholder="email@example.com">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="guest_phone" class="form-label">Telefonszám</label>
+                                    <input type="tel" id="guest_phone" name="guest_phone" class="form-control" placeholder="+36 30 123 4567">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="guest_address" class="form-label">Cím</label>
+                                    <input type="text" id="guest_address" name="guest_address" class="form-control" placeholder="1234 Budapest, Példa utca 1.">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Létesítmény választás -->
+                    <div class="form-group">
+                        <label for="facility_id" class="form-label">Létesítmény *</label>
+                        <select id="facility_id" name="facility_id" class="form-control" required>
+                            <option value="">Válassz létesítményt...</option>
+                            <% if (typeof facilities !== 'undefined' && facilities) { %>
+                                <% facilities.forEach(facility => { %>
+                                    <option value="<%= facility.id %>"><%= facility.name %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <!-- Számla tételek -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4><i class="fas fa-list"></i> Számla tételek</h4>
+                            <button type="button" id="add_item_btn" class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus"></i> Tétel hozzáadása
+                            </button>
+                        </div>
+                        
+                        <div id="invoice_items">
+                            <div class="invoice-item" data-item="0">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="form-label">Megnevezés *</label>
+                                            <input type="text" name="items[0][description]" class="form-control" placeholder="Szolgáltatás megnevezése" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Mennyiség *</label>
+                                            <input type="number" name="items[0][quantity]" class="form-control item-quantity" min="1" value="1" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Egységár (Ft) *</label>
+                                            <input type="number" name="items[0][unit_price]" class="form-control item-unit-price" min="0" step="1" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group">
+                                            <label class="form-label">Összesen (Ft)</label>
+                                            <input type="number" name="items[0][total_price]" class="form-control item-total-price" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group">
+                                            <label class="form-label">&nbsp;</label>
+                                            <button type="button" class="btn btn-danger btn-sm remove-item-btn" style="display: none;">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="total-section">
+                            <div class="row">
+                                <div class="col-md-8"></div>
+                                <div class="col-md-4">
+                                    <div class="total-display">
+                                        <strong>Végösszeg: <span id="grand_total">0</span> Ft</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Megjegyzések -->
+                    <div class="form-group">
+                        <label for="notes" class="form-label">Megjegyzések</label>
+                        <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="Opcionális megjegyzések a számlához..."></textarea>
+                    </div>
+
+                    <!-- Fizetési státusz -->
+                    <div class="form-group">
+                        <label for="payment_status" class="form-label">Fizetési státusz</label>
+                        <select id="payment_status" name="payment_status" class="form-control">
+                            <option value="paid">Kifizetve (helyszíni fizetés)</option>
+                            <option value="pending">Függőben</option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Számla létrehozása
+                        </button>
+                        <a href="/reception/invoices" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Mégse
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let itemCounter = 0;
+
+        // Ügyfél típus váltás
+        document.querySelectorAll('input[name="customer_type"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const registeredSection = document.getElementById('registered_user_section');
+                const guestSection = document.getElementById('guest_user_section');
+                
+                if (this.value === 'registered') {
+                    registeredSection.style.display = 'block';
+                    guestSection.style.display = 'none';
+                    document.getElementById('user_id').required = true;
+                    document.getElementById('guest_name').required = false;
+                } else {
+                    registeredSection.style.display = 'none';
+                    guestSection.style.display = 'block';
+                    document.getElementById('user_id').required = false;
+                    document.getElementById('guest_name').required = true;
+                }
+            });
+        });
+
+        // Tétel hozzáadása
+        document.getElementById('add_item_btn').addEventListener('click', function() {
+            itemCounter++;
+            const itemsContainer = document.getElementById('invoice_items');
+            const newItem = document.createElement('div');
+            newItem.className = 'invoice-item';
+            newItem.setAttribute('data-item', itemCounter);
+            
+            newItem.innerHTML = `
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">Megnevezés *</label>
+                            <input type="text" name="items[${itemCounter}][description]" class="form-control" placeholder="Szolgáltatás megnevezése" required>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="form-label">Mennyiség *</label>
+                            <input type="number" name="items[${itemCounter}][quantity]" class="form-control item-quantity" min="1" value="1" required>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="form-label">Egységár (Ft) *</label>
+                            <input type="number" name="items[${itemCounter}][unit_price]" class="form-control item-unit-price" min="0" step="1" required>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="form-label">Összesen (Ft)</label>
+                            <input type="number" name="items[${itemCounter}][total_price]" class="form-control item-total-price" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="button" class="btn btn-danger btn-sm remove-item-btn">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            itemsContainer.appendChild(newItem);
+            updateRemoveButtons();
+            attachItemCalculation(newItem);
+        });
+
+        // Tétel eltávolítása
+        function updateRemoveButtons() {
+            const items = document.querySelectorAll('.invoice-item');
+            const removeButtons = document.querySelectorAll('.remove-item-btn');
+            
+            removeButtons.forEach((btn, index) => {
+                if (items.length > 1) {
+                    btn.style.display = 'block';
+                    btn.onclick = function() {
+                        this.closest('.invoice-item').remove();
+                        updateRemoveButtons();
+                        calculateGrandTotal();
+                    };
+                } else {
+                    btn.style.display = 'none';
+                }
+            });
+        }
+
+        // Számítások
+        function attachItemCalculation(item) {
+            const quantityInput = item.querySelector('.item-quantity');
+            const unitPriceInput = item.querySelector('.item-unit-price');
+            const totalPriceInput = item.querySelector('.item-total-price');
+            
+            function calculateItemTotal() {
+                const quantity = parseFloat(quantityInput.value) || 0;
+                const unitPrice = parseFloat(unitPriceInput.value) || 0;
+                const total = quantity * unitPrice;
+                totalPriceInput.value = total;
+                calculateGrandTotal();
+            }
+            
+            quantityInput.addEventListener('input', calculateItemTotal);
+            unitPriceInput.addEventListener('input', calculateItemTotal);
+        }
+
+        function calculateGrandTotal() {
+            const totalPrices = document.querySelectorAll('.item-total-price');
+            let grandTotal = 0;
+            
+            totalPrices.forEach(input => {
+                grandTotal += parseFloat(input.value) || 0;
+            });
+            
+            document.getElementById('grand_total').textContent = grandTotal.toLocaleString('hu-HU');
+        }
+
+        // Kezdeti beállítások
+        document.addEventListener('DOMContentLoaded', function() {
+            updateRemoveButtons();
+            attachItemCalculation(document.querySelector('.invoice-item'));
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<%# publicHU/html/admin/audit_logs.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+  <%- include('../partials/_head', { 
+    title: 'Audit napló', 
+    isAdminPage: true 
+  }); %>
+  <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper">
+
+  <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+  <%- include('../partials/admin/_admin_nav', { current: 'audit_logs' }) %>
+
+  <main class="admin-content" style="margin-left:220px; min-height:100vh; padding: 2rem;">
+        <!-- Modern Page Header -->
+        <div class="page-header fade-in">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-clipboard-list text-gradient me-3"></i>
+                        Audit Napló
+                    </h1>
+                    <nav aria-label="breadcrumb">
+                        <ol class="modern-breadcrumb breadcrumb">
+                            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Audit Napló</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-modern btn-outline-primary" id="exportLogsBtn">
+                        <i class="fas fa-download me-2"></i>Export
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Modern Filter Card -->
+        <div class="modern-card slide-in-up mb-4">
+            <div class="modern-card-header bg-info">
+                <i class="fas fa-filter me-2"></i>Szűrési Beállítások
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-2">
+                        <label for="userFilter" class="form-label">Felhasználó ID</label>
+                        <input type="text" name="user" id="userFilter" class="form-control" placeholder="Felhasználó ID" value="<%= filters.user || '' %>">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="actionFilter" class="form-label">Művelet típusa</label>
+                        <input type="text" name="action" id="actionFilter" class="form-control" placeholder="Művelet típusa" value="<%= filters.action || '' %>">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="entityFilter" class="form-label">Entitás típus</label>
+                        <input type="text" name="entity" id="entityFilter" class="form-control" placeholder="Entitás típus" value="<%= filters.entity || '' %>">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="fromDate" class="form-label">Kezdő dátum</label>
+                        <input type="date" name="from" id="fromDate" class="form-control" value="<%= filters.from || '' %>">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="toDate" class="form-label">Záró dátum</label>
+                        <input type="date" name="to" id="toDate" class="form-control" value="<%= filters.to || '' %>">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-modern btn-primary">
+                                <i class="fas fa-search me-2"></i>Szűrés
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- Modern Table Card -->
+        <div class="modern-card slide-in-up">
+            <div class="modern-card-header bg-secondary">
+                <i class="fas fa-list me-2"></i>Audit Bejegyzések
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="modern-table table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="id">
+                                    <i class="fas fa-hashtag me-1"></i>ID
+                                    <i class="fas fa-sort sort-icon"></i>
+                                </th>
+                                <th class="sortable" data-sort="timestamp">
+                                    <i class="fas fa-clock me-1"></i>Időpont
+                                    <i class="fas fa-sort sort-icon"></i>
+                                </th>
+                                <th class="sortable" data-sort="user">
+                                    <i class="fas fa-user me-1"></i>Felhasználó
+                                    <i class="fas fa-sort sort-icon"></i>
+                                </th>
+                                <th class="sortable" data-sort="action">
+                                    <i class="fas fa-cog me-1"></i>Művelet
+                                    <i class="fas fa-sort sort-icon"></i>
+                                </th>
+                                <th class="sortable" data-sort="entity">
+                                    <i class="fas fa-cube me-1"></i>Entitás
+                                    <i class="fas fa-sort sort-icon"></i>
+                                </th>
+                                <th>
+                                    <i class="fas fa-key me-1"></i>Entitás ID
+                                </th>
+                                <th>
+                                    <i class="fas fa-globe me-1"></i>IP
+                                </th>
+                                <th>
+                                    <i class="fas fa-info-circle me-1"></i>Részletek
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (typeof logs !== 'undefined' && logs.length > 0) { %>
+                                <% logs.forEach(log => { %>
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-light text-dark">#<%= log.id %></span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-calendar-alt text-muted me-2"></i>
+                                                <div>
+                                                    <div class="fw-medium"><%= new Date(log.timestamp).toLocaleDateString('hu-HU') %></div>
+                                                    <small class="text-muted"><%= new Date(log.timestamp).toLocaleTimeString('hu-HU') %></small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <% if (log.username) { %>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="user-avatar me-2">
+                                                        <%= log.username.charAt(0).toUpperCase() %>
+                                                    </div>
+                                                    <span class="fw-medium"><%= log.username %></span>
+                                                </div>
+                                            <% } else { %>
+                                                <span class="text-muted">-</span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% 
+                                                let actionClass = 'bg-secondary';
+                                                if (log.action_type.includes('CREATE')) actionClass = 'bg-success';
+                                                else if (log.action_type.includes('UPDATE')) actionClass = 'bg-warning';
+                                                else if (log.action_type.includes('DELETE')) actionClass = 'bg-danger';
+                                                else if (log.action_type.includes('LOGIN')) actionClass = 'bg-info';
+                                            %>
+                                            <span class="badge <%= actionClass %>"><%= log.action_type %></span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark"><%= log.target_entity_type %></span>
+                                        </td>
+                                        <td>
+                                            <code class="text-muted"><%= log.target_entity_id %></code>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted font-monospace"><%= log.ip_address %></small>
+                                        </td>
+                                        <td>
+                                            <% if (log.details && log.details.trim()) { %>
+                                                <button type="button" class="btn btn-modern btn-sm btn-outline-info" 
+                                                        data-bs-toggle="modal" data-bs-target="#detailsModal" 
+                                                        data-log-id="<%= log.id %>" data-log-details="<%= encodeURIComponent(log.details || '') %>">
+                                                    <i class="fas fa-eye me-1"></i>Megtekintés
+                                                </button>
+                                            <% } else { %>
+                                                <span class="text-muted">-</span>
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="8">
+                                        <div class="empty-state text-center py-5">
+                                            <div class="empty-state-icon mb-3">
+                                                <i class="fas fa-search"></i>
+                                            </div>
+                                            <h5 class="empty-state-title">Nincsenek találatok</h5>
+                                            <p class="empty-state-text">Nincsenek a szűrési feltételeknek megfelelő naplóbejegyzések.</p>
+                                            <a href="/admin/audit-logs" class="btn btn-modern btn-outline-primary">
+                                                <i class="fas fa-refresh me-2"></i>Szűrők törlése
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <%# === Modern Pagination === %>
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+            <%
+                const maxPagesToShow = 5; 
+                let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+                let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+                if (endPage - startPage + 1 < maxPagesToShow) { 
+                    startPage = Math.max(1, endPage - maxPagesToShow + 1); 
+                }
+                
+                // Összeállítjuk a query stringet a meglévő szűrőkből
+                let filterQueryString = '';
+                if (typeof activeFilters !== 'undefined') {
+                    const activeFilterParams = new URLSearchParams();
+                    if (activeFilters.user_id) activeFilterParams.append('user_id', activeFilters.user_id);
+                    if (activeFilters.action) activeFilterParams.append('action', activeFilters.action);
+                    if (activeFilters.table_name) activeFilterParams.append('table_name', activeFilters.table_name);
+                    if (activeFilters.start_date) activeFilterParams.append('start_date', activeFilters.start_date);
+                    if (activeFilters.end_date) activeFilterParams.append('end_date', activeFilters.end_date);
+                    if (activeFilters.sort) activeFilterParams.append('sort', activeFilters.sort);
+                    if (activeFilters.order) activeFilterParams.append('order', activeFilters.order);
+                    filterQueryString = activeFilterParams.toString() ? activeFilterParams.toString() + '&' : '';
+                }
+            %>
+        
+            <nav aria-label="Audit napló lapozó" class="mt-4 d-flex justify-content-center slide-in-up">
+                <ul class="pagination pagination-lg">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="/admin/audit-logs?<%= filterQueryString %>page=<%= currentPage - 1 %>" aria-label="Előző">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+        
+                    <% if (startPage > 1) { %>
+                        <li class="page-item"><a class="page-link" href="/admin/audit-logs?<%= filterQueryString %>page=1">1</a></li>
+                        <% if (startPage > 2) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+                    <% } %>
+        
+                    <% for(let i = startPage; i <= endPage; i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>" <%= i === currentPage ? 'aria-current="page"' : '' %>>
+                            <a class="page-link" href="/admin/audit-logs?<%= filterQueryString %>page=<%= i %>"><%= i %></a>
+                        </li>
+                    <% } %>
+        
+                    <% if (endPage < totalPages) { %>
+                        <% if (endPage < totalPages - 1) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+                        <li class="page-item"><a class="page-link" href="/admin/audit-logs?<%= filterQueryString %>page=<%= totalPages %>"><%= totalPages %></a></li>
+                    <% } %>
+        
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="/admin/audit-logs?<%= filterQueryString %>page=<%= currentPage + 1 %>" aria-label="Következő">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        <% } %>
+        <%# === LAPOZÁS VÉGE === %>
+
+    </main>
+
+</div>
+
+<!-- Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailsModalLabel">
+                    <i class="fas fa-info-circle me-2"></i>Audit Log Részletek
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Log ID:</label>
+                    <span id="modalLogId" class="badge bg-light text-dark"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Részletek:</label>
+                    <pre id="modalLogDetails" class="bg-light p-3 rounded" style="white-space: pre-wrap; word-break: break-word; max-height: 400px; overflow-y: auto;"></pre>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-modern btn-secondary" data-bs-dismiss="modal">Bezárás</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%# ================================= %>
+
+  <%- include('../partials/admin/_admin_footer') %>
+  <%- include('../partials/modals/_confirmation_modal') %>
+
+    <%# JAVÍTOTT SCRIPT TAG: Hozzáadva az 'integrity' és 'crossorigin' attribútumok %>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <script type="module" src="/js/main.js"></script>
+
+  <script>
+    // Export logs function
+    function exportLogs() {
+        const currentUrl = new URL(window.location);
+        const params = new URLSearchParams(currentUrl.search);
+        params.set('export', 'csv');
+        
+        // Create download link
+        const downloadUrl = currentUrl.pathname + '?' + params.toString();
+        window.open(downloadUrl, '_blank');
+    }
+
+    // Table sorting functionality and event handlers
+    document.addEventListener('DOMContentLoaded', function() {
+        // Export button
+        const exportBtn = document.getElementById('exportLogsBtn');
+        if (exportBtn) {
+            exportBtn.addEventListener('click', exportLogs);
+        }
+
+        // Details modal buttons
+        const detailButtons = document.querySelectorAll('[data-log-id]');
+        detailButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const logId = this.dataset.logId;
+                const logDetails = decodeURIComponent(this.dataset.logDetails || '');
+                document.getElementById('modalLogId').textContent = '#' + logId;
+                document.getElementById('modalLogDetails').textContent = logDetails;
+            });
+        });
+
+        // Sortable headers
+        const sortableHeaders = document.querySelectorAll('.sortable');
+        sortableHeaders.forEach(header => {
+            header.addEventListener('click', function() {
+                const sortField = this.dataset.sort;
+                const currentUrl = new URL(window.location);
+                const params = new URLSearchParams(currentUrl.search);
+                
+                let currentSort = params.get('sort');
+                let currentOrder = params.get('order') || 'asc';
+                
+                if (currentSort === sortField) {
+                    // Toggle order if same field
+                    currentOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+                } else {
+                    // New field, default to asc
+                    currentOrder = 'asc';
+                }
+                
+                params.set('sort', sortField);
+                params.set('order', currentOrder);
+                
+                // Update URL
+                window.location.href = currentUrl.pathname + '?' + params.toString();
+            });
+        });
+    });
+  </script>
+</body>
+</html>

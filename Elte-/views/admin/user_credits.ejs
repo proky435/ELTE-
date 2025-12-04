@@ -1,0 +1,206 @@
+<%- include('../partials/admin_header', { title: 'Felhasználói Kreditek' }) %>
+<%- include('../partials/admin_sidebar', { current: 'users' }) %>
+
+<div class="admin-content">
+    <div class="container-fluid">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/admin/dashboard">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="/admin/users">Felhasználók</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Kredit Kezelés</li>
+            </ol>
+        </nav>
+
+        <!-- Flash üzenetek -->
+        <% if (typeof success !== 'undefined' && success.length) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <%= success %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>
+        <% if (typeof error !== 'undefined' && error.length) { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>
+
+        <!-- Kredit Egyenleg Kártya -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="modern-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-coins me-2"></i>
+                            Kredit Egyenleg - Felhasználó ID: <%= userId %>
+                        </h5>
+                        <a href="/admin/users" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-arrow-left me-1"></i>
+                            Vissza a felhasználókhoz
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <div class="stat-card bg-success text-white">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-coins"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <h3><%= balance.available_credits %> Ft</h3>
+                                        <p class="mb-0">Elérhető Kredit</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card bg-warning text-white">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <h3><%= balance.expired_credits %> Ft</h3>
+                                        <p class="mb-0">Lejárt Kredit</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card bg-info text-white">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <h3><%= balance.total_credits %> Ft</h3>
+                                        <p class="mb-0">Összes Kredit</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kredit Módosítás -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="modern-card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-edit me-2"></i>
+                            Kredit Módosítás
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="/admin/users/<%= userId %>/credits/adjust">
+                            <div class="mb-3">
+                                <label for="transaction_type" class="form-label">Művelet típusa</label>
+                                <select class="form-select" id="transaction_type" name="transaction_type" required>
+                                    <option value="adjustment">Jóváírás</option>
+                                    <option value="deduction">Levonás</option>
+                                    <option value="bonus">Bónusz</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="amount" class="form-label">Összeg (Ft)</label>
+                                <input type="number" class="form-control" id="amount" name="amount" min="1" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Leírás</label>
+                                <textarea class="form-control" id="description" name="description" rows="2" placeholder="Opcionális megjegyzés..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>
+                                Módosítás Végrehajtása
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kredit Tranzakciók -->
+        <div class="row">
+            <div class="col-12">
+                <div class="modern-card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-history me-2"></i>
+                            Kredit Tranzakciók
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <% if (transactions && transactions.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Dátum</th>
+                                            <th>Típus</th>
+                                            <th>Összeg</th>
+                                            <th>Leírás</th>
+                                            <th>Hivatkozás</th>
+                                            <th>Létrehozta</th>
+                                            <th>Lejárat</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% transactions.forEach(transaction => { %>
+                                            <tr>
+                                                <td>
+                                                    <%= new Date(transaction.created_at).toLocaleString('hu-HU') %>
+                                                </td>
+                                                <td>
+                                                    <% if (transaction.transaction_type === 'refund') { %>
+                                                        <span class="badge bg-success">Visszatérítés</span>
+                                                    <% } else if (transaction.transaction_type === 'usage') { %>
+                                                        <span class="badge bg-danger">Felhasználás</span>
+                                                    <% } else if (transaction.transaction_type === 'adjustment') { %>
+                                                        <span class="badge bg-primary">Módosítás</span>
+                                                    <% } else if (transaction.transaction_type === 'bonus') { %>
+                                                        <span class="badge bg-warning">Bónusz</span>
+                                                    <% } else { %>
+                                                        <span class="badge bg-secondary"><%= transaction.transaction_type %></span>
+                                                    <% } %>
+                                                </td>
+                                                <td>
+                                                    <span class="<%= transaction.amount > 0 ? 'text-success' : 'text-danger' %>">
+                                                        <%= transaction.amount > 0 ? '+' : '' %><%= transaction.amount %> Ft
+                                                    </span>
+                                                </td>
+                                                <td><%= transaction.description || '-' %></td>
+                                                <td>
+                                                    <% if (transaction.reference_type && transaction.reference_id) { %>
+                                                        <%= transaction.reference_type %>: <%= transaction.reference_id %>
+                                                    <% } else { %>
+                                                        -
+                                                    <% } %>
+                                                </td>
+                                                <td><%= transaction.created_by_username || 'Rendszer' %></td>
+                                                <td>
+                                                    <% if (transaction.expires_at) { %>
+                                                        <%= new Date(transaction.expires_at).toLocaleDateString('hu-HU') %>
+                                                    <% } else { %>
+                                                        Soha
+                                                    <% } %>
+                                                </td>
+                                            </tr>
+                                        <% }); %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-4">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <h5 class="text-muted">Nincsenek kredit tranzakciók</h5>
+                                <p class="text-muted">Ez a felhasználó még nem rendelkezik kredit tranzakciókkal.</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/admin_footer') %>

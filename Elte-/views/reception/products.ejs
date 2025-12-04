@@ -1,0 +1,221 @@
+<%# views/reception/products.ejs %>
+<%- include('../partials/reception/header', { title: 'Recepció - Termékkiadás' }) %>
+
+<%- include('../partials/reception/navbar', { user: user, csrfToken: csrfToken, current: 'products' }) %>
+
+        <div class="w-100">
+            <h1 class="mb-4">Termékkiadás</h1>
+            <%- include('../partials/admin/_messages') %>
+
+            <div class="row g-4">
+                <!-- Termékek listája -->
+                <div class="col-lg-8">
+                    <div class="card shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Elérhető termékek</span>
+                            <select id="facilitySelector" class="form-select form-select-sm" style="width: 250px;">
+                                <% if (facilities.length > 0) { %>
+                                    <% facilities.forEach(facility => { %>
+                                        <option value="<%= facility.id %>"><%= facility.name %></option>
+                                    <% }); %>
+                                <% } else { %>
+                                    <option value="">Nincs hozzárendelt létesítmény</option>
+                                <% } %>
+                            </select>
+                        </div>
+                        <div class="card-body">
+                            <div class="accordion" id="productListAccordion">
+                                <!-- A kategóriák és termékek ide kerülnek dinamikusan -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kosár -->
+                <div class="col-lg-4">
+                    <div class="card shadow-sm sticky-top" style="top: 20px;">
+                        <div class="card-header fw-bold">Kosár</div>
+                        <div class="card-body">
+                            <ul id="cartList" class="list-group list-group-flush">
+                                <li class="list-group-item text-center text-muted empty-cart-message">A kosár üres.</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between fw-bold fs-5">
+                                <span>Végösszeg:</span>
+                                <span id="cartTotal">0 Ft</span>
+                            </div>
+                            <hr>
+                            <button id="finalizeSaleBtn" class="btn btn-success w-100" disabled>
+                                <i class="fas fa-check-circle me-2"></i> Eladás véglegesítése
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/reception/footer') %>
+<%- include('../partials/_global_spinner') %>
+
+<script type="module">
+    import * as apiClient from '/js/modules/apiClient.js';
+    import { showToast } from '/js/modules/uiHelpers.js';
+
+    const facilitySelector = document.getElementById('facilitySelector');
+    const accordionContainer = document.getElementById('productListAccordion');
+    const cartList = document.getElementById('cartList');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const finalizeBtn = document.getElementById('finalizeSaleBtn');
+    
+    let cart = [];
+
+    async function loadProducts() {
+        const facilityId = facilitySelector.value;
+        if (!facilityId) return;
+
+        accordionContainer.innerHTML = '<div class="text-center p-4"><div class="spinner-border"></div></div>';
+        
+        try {
+            const data = await apiClient.getProducts({ facility_id: facilityId });
+            renderProducts(data.products);
+        } catch (error) {
+            accordionContainer.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+        }
+    }
+
+    function renderProducts(groupedProducts) {
+        accordionContainer.innerHTML = '';
+        const categories = Object.keys(groupedProducts);
+
+        if (categories.length === 0) {
+            accordionContainer.innerHTML = '<p class="text-muted p-3">Nincsenek aktív termékek ebben a létesítményben.</p>';
+            return;
+        }
+
+        categories.forEach((category, index) => {
+            const products = groupedProducts[category];
+            const accordionId = `category-${index}`;
+            
+            const item = document.createElement('div');
+            item.className = 'accordion-item';
+            item.innerHTML = `
+                <h2 class="accordion-header" id="heading-${accordionId}">
+                    <button class="accordion-button ${index !== 0 ? 'collapsed' : ''}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-${accordionId}">
+                        ${category}
+                    </button>
+                </h2>
+                <div id="collapse-${accordionId}" class="accordion-collapse collapse ${index === 0 ? 'show' : ''}" data-bs-parent="#productListAccordion">
+                    <div class="accordion-body">
+                        <div class="row row-cols-2 row-cols-md-3 g-2">
+                            ${products.map(product => `
+                                <div class="col">
+                                    <button class="btn btn-outline-primary w-100 h-100 d-flex flex-column justify-content-center p-3 add-to-cart-btn" 
+                                            data-id="${product.id}" 
+                                            data-name="${product.name}" 
+                                            data-price="${product.price}">
+                                        <span class="fw-bold">${product.name}</span>
+                                        <small class="text-muted">${product.price.toLocaleString('hu-HU')} Ft</small>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            accordionContainer.appendChild(item);
+        });
+    }
+
+    function addToCart(product) {
+        const existingItem = cart.find(item => item.id === product.id);
+        if (existingItem) {
+            existingItem.quantity++;
+        } else {
+            cart.push({ ...product, quantity: 1 });
+        }
+        renderCart();
+    }
+    
+    function updateCartItem(productId, change) {
+        const item = cart.find(i => i.id === productId);
+        if (item) {
+            item.quantity += change;
+            if (item.quantity <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+        }
+        renderCart();
+    }
+
+    function renderCart() {
+        if (cart.length === 0) {
+            cartList.innerHTML = '<li class="list-group-item text-center text-muted empty-cart-message">A kosár üres.</li>';
+            finalizeBtn.disabled = true;
+        } else {
+            cartList.innerHTML = '';
+            finalizeBtn.disabled = false;
+        }
+        
+        let total = 0;
+        cart.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item d-flex justify-content-between align-items-center';
+            li.innerHTML = `
+                <div>
+                    ${item.name}
+                    <br>
+                    <small class="text-muted">${item.quantity} x ${item.price.toLocaleString('hu-HU')} Ft</small>
+                </div>
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-sm btn-outline-secondary cart-quantity-btn" data-id="${item.id}" data-change="-1">-</button>
+                    <span class="mx-2">${item.quantity}</span>
+                    <button class="btn btn-sm btn-outline-secondary cart-quantity-btn" data-id="${item.id}" data-change="1">+</button>
+                </div>
+            `;
+            cartList.appendChild(li);
+            total += item.price * item.quantity;
+        });
+        cartTotalEl.textContent = `${total.toLocaleString('hu-HU')} Ft`;
+    }
+
+    async function finalizeSale() {
+        finalizeBtn.disabled = true;
+        finalizeBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Folyamatban...';
+        try {
+            const saleData = {
+                facility_id: facilitySelector.value,
+                items: cart.map(item => ({ id: item.id, quantity: item.quantity }))
+            };
+            const result = await apiClient.sellProducts(saleData);
+            showToast(result.message, 'success');
+            cart = [];
+            renderCart();
+            loadProducts();
+        } catch (error) {
+            showToast(error.message, 'error');
+        } finally {
+            finalizeBtn.disabled = cart.length === 0;
+            finalizeBtn.innerHTML = '<i class="fas fa-check-circle me-2"></i> Eladás véglegesítése';
+        }
+    }
+
+    // Eseménykezelők
+    facilitySelector.addEventListener('change', loadProducts);
+    accordionContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('.add-to-cart-btn');
+        if (btn) addToCart({ id: parseInt(btn.dataset.id), name: btn.dataset.name, price: parseInt(btn.dataset.price) });
+    });
+    cartList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.cart-quantity-btn');
+        if (btn) updateCartItem(parseInt(btn.dataset.id), parseInt(btn.dataset.change));
+    });
+    finalizeBtn.addEventListener('click', finalizeSale);
+
+    // Kezdeti betöltés
+    loadProducts();
+</script>
+</body>
+</html>

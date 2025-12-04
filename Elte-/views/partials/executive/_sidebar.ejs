@@ -1,0 +1,73 @@
+<%# Fájl: views/partials/executive/_sidebar.ejs %>
+<aside class="sidebar bg-dark text-light d-flex flex-column p-3">
+    <div class="sidebar-header mb-4">
+        <a href="/executive" class="d-flex align-items-center text-white text-decoration-none">
+            <i class="fas fa-chart-line fa-2x"></i>
+            <span class="fs-4 ms-2">Ügyvezető</span>
+        </a>
+    </div>
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+            <a href="/executive" class="nav-link text-white <%= current === 'dashboard' ? 'active' : '' %>">
+                <i class="fas fa-tachometer-alt fa-fw me-2"></i>Vezérlőpult
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/executive/financials" class="nav-link text-white <%= current === 'financials' ? 'active' : '' %>">
+                <i class="fas fa-file-invoice-dollar fa-fw me-2"></i>Pénzügyi Riportok
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/executive/utilization" class="nav-link text-white <%= current === 'utilization' ? 'active' : '' %>">
+                <i class="fas fa-percent fa-fw me-2"></i>Kihasználtsági Riport
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/executive/users" class="nav-link text-white <%= current === 'users' ? 'active' : '' %>">
+                <i class="fas fa-users-cog fa-fw me-2"></i>Felhasználói Riportok
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/executive/peakhours" class="nav-link text-white <%= current === 'peakhours' ? 'active' : '' %>">
+                <i class="fas fa-fire fa-fw me-2"></i>Csúcsidő Elemzés
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/executive/recurring" class="nav-link text-white <%= current === 'recurring' ? 'active' : '' %>">
+                <i class="fas fa-ticket-alt fa-fw me-2"></i>Bérlet Riportok
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/executive/products" class="nav-link text-white <%= current === 'products' ? 'active' : '' %>">
+                <i class="fas fa-boxes fa-fw me-2"></i>Termék Riportok
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/executive/reception-performance" class="nav-link text-white <%= current === 'reception-performance' ? 'active' : '' %>">
+                <i class="fas fa-user-tie fa-fw me-2"></i>Recepciós Riport
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/executive/audit-summary" class="nav-link text-white <%= current === 'audit-summary' ? 'active' : '' %>">
+                <i class="fas fa-shield-alt fa-fw me-2"></i>Audit Napló Összefoglaló
+            </a>
+        </li>
+    </ul>
+    <hr>
+    <div class="dropdown">
+        <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-user-circle fa-lg me-2"></i>
+            <strong><%= user.username %></strong>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
+            <li><a class="dropdown-item" href="/profil">Profilom</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form action="/kijelentkezes" method="post" class="d-inline">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="dropdown-item">Kijelentkezés</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</aside>

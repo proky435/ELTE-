@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>CSRF Teszt</title>
+</head>
+<body>
+  <h1>CSRF Teszt űrlap</h1>
+  <form action="http://192.168.1.223:3000/teszt-upload" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="8xShhnsZ-3YVogkdzpH8-tcxGtb3Q5AG-BAI">
+    <label for="id_card_image">Igazolványkép:</label>
+    <input type="file" name="id_card_image" id="id_card_image" required><br>
+    <label for="group_type">Csoport típusa:</label>
+    <select name="group_type" id="group_type" required>
+      <option value="diak">Diák</option>
+      <option value="alumni">Alumni</option>
+      <option value="dolgozo">Dolgozó</option>
+      <option value="vendeg">Vendég</option>
+    </select><br>
+    <button type="submit">Feltöltés</button>
+  </form>
+</body>
+</html>

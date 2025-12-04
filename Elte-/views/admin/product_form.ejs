@@ -1,0 +1,115 @@
+<%# views/admin/product_form.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { title: titleAction, isAdminPage: true }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+<body>
+<div class="site-wrapper">
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'products' }) %>
+
+    <main class="admin-content" style="margin-left:280px; min-height:100vh; padding: 2rem; transition: margin-left 0.3s ease;">
+        <%# === Modern Page Header === %>
+        <div class="modern-page-header mb-4">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="/admin/products">Termékek</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><%= isEditMode ? 'Szerkesztés' : 'Hozzáadás' %></li>
+                </ol>
+            </nav>
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-box text-primary me-3"></i>
+                        <%= titleAction %>
+                    </h1>
+                    <p class="page-subtitle mb-0">Büfé termékek kezelése</p>
+                </div>
+                <a href="/admin/products" class="btn btn-modern btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Vissza a listához
+                </a>
+            </div>
+        </div>
+        <%- include('../partials/admin/_messages') %>
+
+        <form method="POST" id="productForm" action="<%= isEditMode ? '/admin/products/edit/' + product.id : '/admin/products/add' %>" novalidate>
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+            <div class="modern-card">
+                <div class="modern-card-header">
+                    <i class="fas fa-edit me-2"></i>Termék Adatok
+                </div>
+                <div class="modern-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label">Termék neve <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" value="<%= formData.name || '' %>" required>
+                        </div>
+                        <!-- ÚJ MEZŐ: Kategória -->
+                        <div class="col-md-6">
+                            <label for="category" class="form-label">Kategória</label>
+                            <input type="text" class="form-control" id="category" name="category" value="<%= formData.category || '' %>" placeholder="Pl. Üdítő, Nasi, Felszerelés...">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="facility_id" class="form-label">Létesítmény <span class="text-danger">*</span></label>
+                            <select class="form-select" id="facility_id" name="facility_id" required>
+                                <option value="" disabled <%= !formData.facility_id ? 'selected' : '' %>>-- Válasszon --</option>
+                                <% facilities.forEach(facility => { %>
+                                    <option value="<%= facility.id %>" <%= (formData.facility_id == facility.id) ? 'selected' : '' %>><%= facility.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="price" class="form-label">Ár (Ft) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="price" name="price" value="<%= formData.price || 0 %>" required min="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="stock_quantity" class="form-label">Készlet (db) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="stock_quantity" name="stock_quantity" value="<%= formData.stock_quantity || 0 %>" required min="0">
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                             <div class="form-check form-switch mb-1">
+                                <input class="form-check-input" type="checkbox" role="switch" id="is_active" name="is_active" value="1" <%= (typeof formData.is_active === 'undefined' || formData.is_active) ? 'checked' : '' %>>
+                                <label class="form-check-label" for="is_active">Aktív (elérhető)</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="description" class="form-label">Leírás</label>
+                            <textarea class="form-control" id="description" name="description" rows="3"><%= formData.description || '' %></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+            <div class="d-flex justify-content-end gap-2">
+                <a href="/admin/products" class="btn btn-modern btn-outline-secondary">
+                    <i class="fas fa-times me-2"></i>Mégse
+                </a>
+                <button type="submit" class="btn btn-modern btn-primary">
+                    <i class="fas fa-save me-2"></i>Mentés
+                </button>
+            </div>
+        </form>
+    </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('productForm');
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+</script>
+</body>
+</html>
+

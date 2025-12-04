@@ -1,0 +1,423 @@
+<%# publicHU/html/main/sporttelep_info.ejs %>
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<%# --- sporttelep_info.ejs --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: (typeof facility !== 'undefined' && facility && facility.name) ? 
+            (typeof isEnglish !== 'undefined' && isEnglish ? `Info - ${facility.name}` : `Infó - ${facility.name}`) : 
+            (typeof isEnglish !== 'undefined' && isEnglish ? 'Information' : 'Információk'),
+        isAdminPage: false
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'sporttelepeink', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+    <% if (typeof facility !== 'undefined' && facility) { %>
+        <section class="hero-section hero-section-sporttelep-detail" style="<%= facility.image_url ? 'background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(' + facility.image_url.replace(/'/g, "\\'") + ');' : 'background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(\'/images/facilities/facility-placeholder.png\');' %>">
+            <div class="hero-content container">
+                <h1><%= facility.name %> - 
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Information
+                    <% } else { %>
+                        Információk
+                    <% } %>
+                </h1>
+                <p class="breadcrumbs">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        <a href="/">Home</a> &gt;
+                        <a href="/sporttelepeink">Sports Facilities</a> &gt;
+                        <a href="/sporttelep/<%= facility.slug %>"><%= facility.name %></a> &gt;
+                        Info
+                    <% } else { %>
+                        <a href="/">Kezdőlap</a> &gt;
+                        <a href="/sporttelepeink">Sporttelepeink</a> &gt;
+                        <a href="/sporttelep/<%= facility.slug %>"><%= facility.name %></a> &gt;
+                        Infó
+                    <% } %>
+                </p>
+            </div>
+        </section>
+
+        <main class="content-area">
+            <%# === Quick Stats Section === %>
+            <section class="stats-section py-4 bg-body-secondary">
+                <div class="container">
+                    <div class="row text-center g-3">
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number h3 fw-bold text-primary mb-1">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <div class="stat-label small text-muted">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Events
+                                    <% } else { %>
+                                        Rendezvények
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number h3 fw-bold text-success mb-1">
+                                    <i class="fas fa-concierge-bell"></i>
+                                </div>
+                                <div class="stat-label small text-muted">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Services
+                                    <% } else { %>
+                                        Szolgáltatások
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number h3 fw-bold text-warning mb-1">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <div class="stat-label small text-muted">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Information
+                                    <% } else { %>
+                                        Információ
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number h3 fw-bold text-info mb-1">
+                                    <i class="fas fa-images"></i>
+                                </div>
+                                <div class="stat-label small text-muted">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Gallery
+                                    <% } else { %>
+                                        Galéria
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="container py-5">
+                <div class="text-center mb-5">
+                    <h2 class="display-5 fw-bold">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Additional Information
+                        <% } else { %>
+                            További Információk
+                        <% } %>
+                    </h2>
+                    <p class="lead text-muted">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Events, services and additional details about <%= facility.name %>
+                        <% } else { %>
+                            Rendezvények, szolgáltatások és további részletek <%= facility.name %> létesítményről
+                        <% } %>
+                    </p>
+                </div>
+
+            <%# === RENDEZVÉNYEK (Modern Card) === %>
+            <% if (facility.events_info && facility.events_info.trim() !== '') { %>
+                <div class="card shadow-sm mb-4 info-page-card" id="rendezvenyek">
+                    <div class="card-header bg py-3">
+                        <h2 class="h5 mb-0 card-title-custom">
+                            <i class="fas fa-calendar-alt fa-fw me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                EVENTS
+                            <% } else { %>
+                                RENDEZVÉNYEK
+                            <% } %>
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="content-from-db"> <%- facility.events_info %> </div>
+                        
+                        <%# Kép és Galéria gomb (opcionális) %>
+                        <img src="/img/rendezveny_placeholder.png" alt="<%= facility.name %> 
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Events
+                            <% } else { %>
+                                Rendezvények
+                            <% } %>" class="img-fluid rounded my-3 shadow-sm">
+                        
+                        <div class="text-center mt-3">
+                            <a href="/galeria?category=<%= facility.slug %>-rendezvenyek" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-images me-1"></i>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Event Photos in Gallery
+                                <% } else { %>
+                                    Rendezvény Képek a Galériában
+                                <% } %>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+            <%# === RENDEZVÉNYEK VÉGE === %>
+
+
+            <%# === EGYÉB SZOLGÁLTATÁSOK (Bootstrap Card) === %>
+            <% if (facility.services_info && facility.services_info.trim() !== '') { %>
+                <div class="card shadow-sm mb-4 info-page-card" id="szolgaltatasok">
+                    <div class="card-header bg py-3">
+                        <h2 class="h5 mb-0 card-title-custom">
+                            <i class="fas fa-concierge-bell fa-fw me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                OTHER SERVICES
+                            <% } else { %>
+                                EGYÉB SZOLGÁLTATÁSAINK
+                            <% } %>
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="content-from-db"> <%- facility.services_info %> </div>
+                    </div>
+                </div>
+            <% } %>
+            <%# === EGYÉB SZOLGÁLTATÁSOK VÉGE === %>
+
+
+            <%# === TANFOLYAMOK (Bootstrap Card) === %>
+            <% if (facility.courses_info && facility.courses_info.trim() !== '') { %>
+                <div class="card shadow-sm mb-4 info-page-card" id="tanfolyamok">
+                    <div class="card-header bg py-3">
+                        <h2 class="h5 mb-0 card-title-custom">
+                            <i class="fas fa-graduation-cap fa-fw me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                COURSES
+                            <% } else { %>
+                                TANFOLYAMOK
+                            <% } %>
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="content-from-db"> <%- facility.courses_info %> </div>
+                    </div>
+                </div>
+            <% } %>
+            <%# === TANFOLYAMOK VÉGE === %>
+
+            <%# Ha egyik információs blokk sem érhető el %>
+            <% if ((!facility.events_info || facility.events_info.trim() === '') && 
+                   (!facility.services_info || facility.services_info.trim() === '') && 
+                   (!facility.courses_info || facility.courses_info.trim() === '')) { %>
+                <div class="alert alert-light text-center" role="alert">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Currently there is no detailed information (events, services, courses) available for this facility.
+                    <% } else { %>
+                        Jelenleg nincsenek részletes információk (rendezvények, szolgáltatások, tanfolyamok) ehhez a létesítményhez.
+                    <% } %>
+                </div>
+            <% } %>
+
+
+            <%# === Aloldal Linkek (Bootstrap Grid és .active osztállyal) === %>
+            <section class="mt-5 pt-4 border-top">
+                <h3 class="text-center mb-4">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Additional Pages
+                    <% } else { %>
+                        További Oldalak
+                    <% } %>
+                </h3>
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 facility-sublinks-bs">
+                    <div class="col">
+                        <a href="/sporttelep/<%= facility.slug %>" class="sublink-button d-flex flex-column justify-content-center align-items-center p-3">
+                            <span class="icon display-6 mb-2"><i class="fas fa-info-circle fa-fw"></i></span>
+                            <span class="fw-bold">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    DETAILS
+                                <% } else { %>
+                                    RÉSZLETEK
+                                <% } %>
+                            </span>
+                            <small class="d-block mt-1 text-white-50">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Contact, info
+                                <% } else { %>
+                                    Elérhetőség, infók
+                                <% } %>
+                            </small>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a href="/sporttelep/<%= facility.slug %>/palyak" class="sublink-button d-flex flex-column justify-content-center align-items-center p-3">
+                            <span class="icon display-6 mb-2"><i class="fas fa-futbol fa-fw"></i></span>
+                            <span class="fw-bold">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    SPORTS COURTS
+                                <% } else { %>
+                                    SPORTPÁLYÁK
+                                <% } %>
+                            </span>
+                            <small class="d-block mt-1 text-white-50">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    View them
+                                <% } else { %>
+                                    Tekintsd meg
+                                <% } %>
+                            </small>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a href="/sporttelep/<%= facility.slug %>/arak" class="sublink-button d-flex flex-column justify-content-center align-items-center p-3">
+                            <span class="icon display-6 mb-2"><i class="fas fa-tags fa-fw"></i></span>
+                            <span class="fw-bold">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    PRICES
+                                <% } else { %>
+                                    ÁRAK
+                                <% } %>
+                            </span>
+                            <small class="d-block mt-1 text-white-50">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    View them
+                                <% } else { %>
+                                    Tekintsd meg
+                                <% } %>
+                            </small>
+                        </a>
+                    </div>
+                     <div class="col">
+                        <a href="/sporttelep/<%= facility.slug %>/info" class="sublink-button active d-flex flex-column justify-content-center align-items-center p-3" aria-current="page">
+                            <span class="icon display-6 mb-2"><i class="fas fa-concierge-bell fa-fw"></i></span>
+                            <span class="fw-bold">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    INFO
+                                <% } else { %>
+                                    INFÓ
+                                <% } %>
+                            </span>
+                            <small class="d-block mt-1 text-white-50">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Current page
+                                <% } else { %>
+                                    Jelenlegi oldal
+                                <% } %>
+                            </small>
+                        </a>
+                    </div>
+                    <% if(facility.house_rules_url) { %>
+                        <div class="col">
+                            <a href="<%= facility.house_rules_url %>" target="_blank" rel="noopener noreferrer" class="sublink-button d-flex flex-column justify-content-center align-items-center p-3">
+                                <span class="icon display-6 mb-2"><i class="fas fa-file-alt fa-fw"></i></span>
+                                <span class="fw-bold">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        HOUSE RULES
+                                    <% } else { %>
+                                        HÁZIREND
+                                    <% } %>
+                                </span>
+                                <small class="d-block mt-1 text-white-50">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Download
+                                    <% } else { %>
+                                        Letöltés
+                                    <% } %>
+                                </small>
+                            </a>
+                        </div>
+                    <% } else { %>
+                        <div class="col">
+                            <span class="sublink-button disabled d-flex flex-column justify-content-center align-items-center p-3" aria-disabled="true">
+                                 <span class="icon display-6 mb-2"><i class="fas fa-file-alt fa-fw"></i></span>
+                                 <span class="fw-bold">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        HOUSE RULES
+                                    <% } else { %>
+                                        HÁZIREND
+                                    <% } %>
+                                </span>
+                                 <small class="d-block mt-1 text-white-50">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Not available
+                                    <% } else { %>
+                                        Nem elérhető
+                                    <% } %>
+                                </small>
+                            </span>
+                        </div>
+                    <% } %>
+                </div>
+            </section>
+            <%# === Aloldal Linkek VÉGE === %>
+
+            <section class="ad-rental-section mt-5">
+                <div class="container">
+                    <h2>
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            ADVERTISING SPACE RENTAL
+                        <% } else { %>
+                            REKLÁMFELÜLET BÉRBEADÁSA
+                        <% } %>
+                    </h2>
+                    <p>
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Advertise at our sports facilities! Reach thousands of active, sports-loving university citizens and external visitors. Contact us for custom offers!
+                        <% } else { %>
+                            Hirdessen sporttelepeinken! Érjen el több ezer aktív, sportoló egyetemi polgárt és külső látogatót. Keressen minket egyedi ajánlatokért!
+                        <% } %>
+                    </p>
+                    <a href="/kapcsolat?tema=reklam" class="btn btn-outline-light cta-button inverse">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Request Quote
+                        <% } else { %>
+                            Ajánlatkérés
+                        <% } %>
+                    </a>
+                </div>
+            </section>
+            </div>
+
+        <% } else { %>
+            <div class="alert alert-danger text-center" role="alert">
+                 <h1 class="alert-heading">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Error
+                    <% } else { %>
+                        Hiba
+                    <% } %>
+                </h1>
+                 <p>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        The information for the requested sports facility cannot be found.
+                    <% } else { %>
+                        A keresett sporttelep információi nem találhatóak.
+                    <% } %>
+                </p>
+                 <hr>
+                 <p class="mb-0">
+                    <a href="/sporttelepeink" class="btn btn-secondary">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Back to sports facilities list
+                        <% } else { %>
+                            Vissza a sporttelepek listájához
+                        <% } %>
+                    </a>
+                </p>
+            </div>
+        <% } %>
+    </main>
+
+    </div> <%# .site-wrapper vége %>
+
+    <%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

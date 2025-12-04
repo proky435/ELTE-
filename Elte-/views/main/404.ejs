@@ -1,0 +1,99 @@
+<%# publicHU/html/main/404.ejs %>
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: 'Az oldal nem található (404)', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: null }); %> <%# Nincs specifikus aktív menüpont %>
+
+    <section class="hero-section hero-section-simple">
+        <div class="hero-content container">
+            <h1>
+                <i class="fas fa-unlink text-warning me-2"></i>
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Page Not Found
+                <% } else { %>
+                    Oldal Nem Található
+                <% } %>
+            </h1>
+            <p class="breadcrumbs">
+                <a href="/">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Home
+                    <% } else { %>
+                        Kezdőlap
+                    <% } %>
+                </a> &gt; 
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    404 Error
+                <% } else { %>
+                    404 Hiba
+                <% } %>
+            </p>
+        </div>
+    </section>
+
+    <main class="content-area container py-5 text-center">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <p class="display-1 fw-bold">404</p>
+                <p class="lead mb-4">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Sorry, the page you are looking for does not exist or has been removed.
+                    <% } else { %>
+                        <%= typeof message !== 'undefined' ? message : 'Sajnáljuk, a keresett oldal nem létezik vagy eltávolításra került.' %>
+                    <% } %>
+                </p>
+                
+                <p class="text-muted mb-4">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        You may have mistyped the address or followed an old link. 
+                        Please check the address bar or try searching from the homepage.
+                    <% } else { %>
+                        Lehet, hogy elgépelte a címet, vagy egy régi linket követett. 
+                        Kérjük, ellenőrizze a címsort, vagy próbálja meg a keresést a kezdőlapról.
+                    <% } %>
+                </p>
+
+                <hr class="my-4">
+                <a href="/" class="btn btn-primary btn-lg">
+                    <i class="fas fa-home fa-fw me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Back to Homepage
+                    <% } else { %>
+                        Vissza a Kezdőlapra
+                    <% } %>
+                </a>
+                <a href="/kapcsolat" class="btn btn-outline-secondary btn-lg ms-2">
+                    <i class="fas fa-envelope fa-fw me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Get Help
+                    <% } else { %>
+                        Segítségkérés
+                    <% } %>
+                </a>
+            </div>
+        </div>
+    </main>
+
+</div> <%# .site-wrapper vége %>
+
+    <%- include('../partials/_footer'); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

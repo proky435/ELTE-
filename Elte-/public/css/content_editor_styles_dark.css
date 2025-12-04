@@ -1,0 +1,117 @@
+/* publicHU/css/content_editor_styles_dark.css */
+/* Stílusok a TinyMCE szerkesztő tartalmához - SÖTÉT TÉMA */
+
+body {
+    font-family: 'Poppins', Arial, sans-serif; /* Megfelel a --elte-font-sans-serif-nek */
+    line-height: 1.7;
+    color: #dee2e6; /* Megfelel a sötét téma --elte-text-dark-nak vagy --bs-body-color-nak */
+    background-color: #212529; /* Megfelel a sötét téma --elte-bg-light-alt-nak vagy --bs-body-bg-nek */
+    margin: 15px;
+    padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Montserrat', Arial, sans-serif; /* Megfelel a --elte-font-headings-nek */
+    font-weight: 700;
+    color: #f8f9fa; /* Megfelel a sötét téma --elte-text-light-nak vagy --bs-emphasis-color-nak */
+    margin-top: 1.5em;
+    margin-bottom: 0.75em;
+    line-height: 1.3;
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.5rem; }
+h4 { font-size: 1.25rem; }
+
+p {
+    margin-bottom: 1rem;
+    font-size: 1em;
+}
+
+a {
+    color: #2575fc; /* Megfelel a sötét téma --elte-secondary-nek (kék) vagy --bs-link-color-nak */
+    text-decoration: none;
+}
+a:hover {
+    color: #5294ff; /* Világosabb kék hover */
+    text-decoration: underline;
+}
+
+ul, ol {
+    margin-bottom: 1rem;
+    padding-left: 2rem;
+}
+ul li { list-style-type: disc; }
+ol li { list-style-type: decimal; }
+li { margin-bottom: 0.4rem; }
+
+blockquote {
+    border-left: 4px solid #0050a0; /* --elte-kek */
+    padding: 0.5rem 1.5rem;
+    margin: 0 0 1rem 0;
+    font-style: italic;
+    color: #adb5bd; /* --elte-muted-color sötét témában */
+    background-color: #343a40; /* --bs-secondary-bg sötét témában */
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.3rem;
+    /* Sötét témában a képeknek nem kell külön árnyék, ha a háttér sötét */
+}
+
+table {
+    width: 100%;
+    margin-bottom: 1rem;
+    color: #dee2e6; /* Világosabb szöveg */
+    border-collapse: collapse;
+    border: 1px solid #495057; /* --elte-border-color sötét témában */
+}
+table th,
+table td {
+    padding: 0.75rem;
+    vertical-align: top;
+    border: 1px solid #495057;
+}
+table thead th {
+    vertical-align: bottom;
+    border-bottom: 2px solid #495057;
+    background-color: #343a40; /* --bs-secondary-bg sötét témában */
+}
+
+hr {
+    margin: 1rem 0;
+    color: inherit;
+    border: 0;
+    border-top: 1px solid #495057; /* --elte-border-color sötét témában */
+    opacity: 0.25;
+}
+
+code, pre {
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.875em;
+}
+code {
+    color: #e83e8c; /* Bootstrap rózsaszín kódhoz, sötét háttéren is jó lehet */
+    word-wrap: break-word;
+}
+pre {
+    display: block;
+    padding: 1rem;
+    margin: 0 0 1rem;
+    overflow: auto;
+    background-color: #212529; /* Még sötétebb háttér a pre-nek */
+    border: 1px solid #495057;
+    border-radius: 0.3rem;
+    color: #ced4da; /* Világosabb szöveg a pre-ben */
+}
+pre code {
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+    background-color: transparent;
+    border-radius: 0;
+}

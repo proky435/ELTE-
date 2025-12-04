@@ -1,0 +1,589 @@
+<%# views/reception/daily_log.ejs %>
+<%- include('../partials/reception/header', { title: 'Napi Napló' }) %>
+
+<%- include('../partials/reception/navbar', { user: user, csrfToken: csrfToken, current: 'daily_log' }) %>
+
+        <div class="w-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="mb-0">
+                    <i class="fas fa-clipboard-list text-primary me-2"></i>
+                    Napi Napló & Műszakátadás
+                </h1>
+                <div class="d-flex gap-2">
+                    <input type="date" id="dateFilter" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>">
+                    <select id="facilityFilter" class="form-select">
+                        <% if (facilities.length > 0) { %>
+                            <% facilities.forEach(facility => { %>
+                                <option value="<%= facility.id %>"><%= facility.name %></option>
+                            <% }); %>
+                        <% } else { %>
+                            <option value="">Nincs hozzárendelt létesítmény</option>
+                        <% } %>
+                    </select>
+                </div>
+            </div>
+
+            <%- include('../partials/admin/_messages') %>
+
+            <!-- Műszakátadás Panel -->
+            <div class="row mb-4">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-gradient-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-exchange-alt me-2"></i>
+                                Műszakátadás
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="shiftHandoverForm">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Műszak típusa</label>
+                                        <select class="form-select" name="shift_type" required>
+                                            <option value="">Válassz műszakot</option>
+                                            <option value="morning">Reggeli (6:00-14:00)</option>
+                                            <option value="afternoon">Délutáni (14:00-22:00)</option>
+                                            <option value="night">Éjszakai (22:00-6:00)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Átadás típusa</label>
+                                        <select class="form-select" name="handover_type" required>
+                                            <option value="">Válassz típust</option>
+                                            <option value="start">Műszakkezdés</option>
+                                            <option value="end">Műszakvég</option>
+                                            <option value="change">Műszakváltás</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Átadás/Átvétel részletei</label>
+                                    <textarea class="form-control" name="handover_details" rows="4" 
+                                              placeholder="Fontos információk, események, problémák, teendők..."></textarea>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Pénztár állapot</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" name="cash_amount" 
+                                                   placeholder="0" step="0.01">
+                                            <span class="input-group-text">Ft</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Kulcsok átadva</label>
+                                        <select class="form-select" name="keys_handed">
+                                            <option value="yes">Igen</option>
+                                            <option value="no">Nem</option>
+                                            <option value="partial">Részben</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>
+                                        Műszakátadás rögzítése
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-gradient-info text-white">
+                            <h6 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Mai műszakok
+                            </h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="todayShifts" class="list-group list-group-flush">
+                                <!-- Dinamikusan töltődik fel -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Napi Események Panel -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-gradient-success text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-calendar-day me-2"></i>
+                                Napi Események & Jegyzet
+                            </h5>
+                            <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#addEventModal">
+                                <i class="fas fa-plus me-1"></i>
+                                Új esemény
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="dailyEvents" class="timeline">
+                                <!-- Dinamikusan töltődik fel -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Napi Napló Bejegyzések -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-gradient-secondary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-history me-2"></i>
+                                Napi Napló Bejegyzések
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="logEntries" class="log-entries">
+                                <!-- Dinamikusan töltődik fel -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Új Esemény Modal -->
+<div class="modal fade" id="addEventModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Új Esemény Hozzáadása</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addEventForm">
+                <div class="modal-body">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Esemény típusa</label>
+                        <select class="form-select" name="event_type" required>
+                            <option value="">Válassz típust</option>
+                            <option value="incident">Incidens</option>
+                            <option value="maintenance">Karbantartás</option>
+                            <option value="visitor">Látogató</option>
+                            <option value="delivery">Szállítás</option>
+                            <option value="cleaning">Takarítás</option>
+                            <option value="other">Egyéb</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Időpont</label>
+                        <input type="datetime-local" class="form-control" name="event_time" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Leírás</label>
+                        <textarea class="form-control" name="description" rows="3" required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Prioritás</label>
+                        <select class="form-select" name="priority">
+                            <option value="low">Alacsony</option>
+                            <option value="medium" selected>Közepes</option>
+                            <option value="high">Magas</option>
+                            <option value="urgent">Sürgős</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Mégse</button>
+                    <button type="submit" class="btn btn-primary">Esemény hozzáadása</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #007bff;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -22px;
+    top: 20px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #007bff;
+    border: 3px solid #fff;
+}
+
+.timeline-item.incident { border-left-color: #dc3545; }
+.timeline-item.incident::before { background: #dc3545; }
+
+.timeline-item.maintenance { border-left-color: #ffc107; }
+.timeline-item.maintenance::before { background: #ffc107; }
+
+.timeline-item.visitor { border-left-color: #28a745; }
+.timeline-item.visitor::before { background: #28a745; }
+
+.log-entries {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.log-entry {
+    padding: 10px;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    justify-content: between;
+    align-items: flex-start;
+}
+
+.log-entry:last-child {
+    border-bottom: none;
+}
+
+.shift-badge {
+    font-size: 0.8em;
+    padding: 4px 8px;
+}
+</style>
+
+<script type="module">
+    import * as apiClient from '/js/modules/apiClient.js';
+    import { showToast } from '/js/modules/uiHelpers.js';
+
+    const dateFilter = document.getElementById('dateFilter');
+    const facilityFilter = document.getElementById('facilityFilter');
+    const shiftHandoverForm = document.getElementById('shiftHandoverForm');
+    const addEventForm = document.getElementById('addEventForm');
+
+    // Oldal betöltésekor
+    document.addEventListener('DOMContentLoaded', function() {
+        loadTodayShifts();
+        loadDailyEvents();
+        loadLogEntries();
+        
+        // Jelenlegi időpont beállítása az esemény formban
+        const now = new Date();
+        const eventTimeInput = document.querySelector('input[name="event_time"]');
+        eventTimeInput.value = now.toISOString().slice(0, 16);
+    });
+
+    // Szűrők változásakor
+    dateFilter.addEventListener('change', () => {
+        loadDailyEvents();
+        loadLogEntries();
+        loadTodayShifts();
+    });
+
+    facilityFilter.addEventListener('change', () => {
+        loadDailyEvents();
+        loadLogEntries();
+        loadTodayShifts();
+    });
+
+    // Műszakátadás form
+    shiftHandoverForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        try {
+            const formData = new FormData(shiftHandoverForm);
+            formData.append('facility_id', facilityFilter.value);
+            formData.append('date', dateFilter.value);
+            
+            const response = await fetch('/reception/api/shift-handover', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+                },
+                body: JSON.stringify({
+                    facility_id: facilityFilter.value,
+                    shift_type: formData.get('shift_type'),
+                    handover_type: formData.get('handover_type'),
+                    handover_details: formData.get('handover_details'),
+                    cash_amount: formData.get('cash_amount'),
+                    keys_handed: formData.get('keys_handed') === 'on',
+                    date: dateFilter.value
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Hiba a műszakátadás rögzítésekor');
+            }
+            
+            showToast('Műszakátadás sikeresen rögzítve!', 'success');
+            shiftHandoverForm.reset();
+            loadTodayShifts();
+            loadLogEntries();
+            
+        } catch (error) {
+            showToast('Hiba a műszakátadás rögzítésekor: ' + error.message, 'error');
+        }
+    });
+
+    // Új esemény form
+    addEventForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        try {
+            const formData = new FormData(addEventForm);
+            formData.append('facility_id', facilityFilter.value);
+            
+            const response = await fetch('/reception/api/daily-events', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+                },
+                body: JSON.stringify({
+                    facility_id: facilityFilter.value,
+                    event_type: formData.get('event_type'),
+                    event_time: formData.get('event_time'),
+                    description: formData.get('description'),
+                    priority: formData.get('priority')
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Hiba az esemény hozzáadásakor');
+            }
+            
+            showToast('Esemény sikeresen hozzáadva!', 'success');
+            addEventForm.reset();
+            loadDailyEvents();
+            loadLogEntries();
+            
+            // Modal bezárása
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addEventModal'));
+            modal.hide();
+            
+        } catch (error) {
+            showToast('Hiba az esemény hozzáadásakor: ' + error.message, 'error');
+        }
+    });
+
+    // Mai műszakok betöltése
+    async function loadTodayShifts() {
+        try {
+            const response = await fetch(`/reception/api/shifts?facility_id=${facilityFilter.value}&date=${dateFilter.value}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+            const shifts = await response.json();
+            renderTodayShifts(shifts);
+            
+        } catch (error) {
+            console.error('Hiba a műszakok betöltésekor:', error);
+            showToast('Hiba a műszakok betöltésekor', 'error');
+        }
+    }
+
+    // Napi események betöltése
+    async function loadDailyEvents() {
+        try {
+            const response = await fetch(`/reception/api/daily-events?facility_id=${facilityFilter.value}&date=${dateFilter.value}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+            const events = await response.json();
+            renderDailyEvents(events);
+            
+        } catch (error) {
+            console.error('Hiba az események betöltésekor:', error);
+            showToast('Hiba az események betöltésekor', 'error');
+        }
+    }
+
+    // Napló bejegyzések betöltése
+    async function loadLogEntries() {
+        try {
+            const response = await fetch(`/reception/api/log-entries?facility_id=${facilityFilter.value}&date=${dateFilter.value}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+            const entries = await response.json();
+            renderLogEntries(entries);
+            
+        } catch (error) {
+            console.error('Hiba a napló bejegyzések betöltésekor:', error);
+            showToast('Hiba a napló bejegyzések betöltésekor', 'error');
+        }
+    }
+
+    // Mai műszakok renderelése
+    function renderTodayShifts(shifts) {
+        const container = document.getElementById('todayShifts');
+        
+        if (!shifts || shifts.length === 0) {
+            container.innerHTML = '<div class="p-3 text-muted text-center">Nincsenek műszakok ma</div>';
+            return;
+        }
+        
+        container.innerHTML = shifts.map(shift => `
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="mb-1">${shift.user_name}</h6>
+                        <p class="mb-1 small">${getShiftTypeName(shift.shift_type)}</p>
+                        <small class="text-muted">${new Date(shift.created_at).toLocaleTimeString('hu-HU')}</small>
+                    </div>
+                    <span class="badge bg-${getShiftTypeColor(shift.shift_type)} shift-badge">
+                        ${getHandoverTypeName(shift.handover_type)}
+                    </span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Napi események renderelése
+    function renderDailyEvents(events) {
+        const container = document.getElementById('dailyEvents');
+        
+        if (!events || events.length === 0) {
+            container.innerHTML = '<div class="text-muted text-center py-3">Nincsenek események ma</div>';
+            return;
+        }
+        
+        container.innerHTML = events.map(event => `
+            <div class="timeline-item ${event.event_type}">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="mb-0">${getEventTypeName(event.event_type)}</h6>
+                    <div>
+                        <span class="badge bg-${getPriorityColor(event.priority)} me-2">${getPriorityName(event.priority)}</span>
+                        <small class="text-muted">${new Date(event.event_time).toLocaleTimeString('hu-HU')}</small>
+                    </div>
+                </div>
+                <p class="mb-1">${event.description}</p>
+                <small class="text-muted">Rögzítette: ${event.user_name}</small>
+            </div>
+        `).join('');
+    }
+
+    // Napló bejegyzések renderelése
+    function renderLogEntries(entries) {
+        const container = document.getElementById('logEntries');
+        
+        if (!entries || entries.length === 0) {
+            container.innerHTML = '<div class="text-muted text-center py-3">Nincsenek napló bejegyzések</div>';
+            return;
+        }
+        
+        container.innerHTML = entries.map(entry => `
+            <div class="log-entry">
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <strong>${entry.type === 'shift' ? 'Műszakátadás' : 'Esemény'}</strong>
+                        <small class="text-muted">${new Date(entry.created_at).toLocaleString('hu-HU')}</small>
+                    </div>
+                    <p class="mb-1">${entry.description}</p>
+                    <small class="text-muted">${entry.user_name}</small>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Helper függvények
+    function getShiftTypeName(type) {
+        const types = {
+            'morning': 'Reggeli műszak',
+            'afternoon': 'Délutáni műszak',
+            'night': 'Éjszakai műszak'
+        };
+        return types[type] || type;
+    }
+
+    function getShiftTypeColor(type) {
+        const colors = {
+            'morning': 'warning',
+            'afternoon': 'info',
+            'night': 'dark'
+        };
+        return colors[type] || 'secondary';
+    }
+
+    function getHandoverTypeName(type) {
+        const types = {
+            'start': 'Kezdés',
+            'end': 'Befejezés',
+            'change': 'Váltás'
+        };
+        return types[type] || type;
+    }
+
+    function getEventTypeName(type) {
+        const types = {
+            'incident': 'Incidens',
+            'maintenance': 'Karbantartás',
+            'visitor': 'Látogató',
+            'delivery': 'Szállítás',
+            'cleaning': 'Takarítás',
+            'other': 'Egyéb'
+        };
+        return types[type] || type;
+    }
+
+    function getPriorityName(priority) {
+        const priorities = {
+            'low': 'Alacsony',
+            'medium': 'Közepes',
+            'high': 'Magas',
+            'urgent': 'Sürgős'
+        };
+        return priorities[priority] || priority;
+    }
+
+    function getPriorityColor(priority) {
+        const colors = {
+            'low': 'success',
+            'medium': 'info',
+            'high': 'warning',
+            'urgent': 'danger'
+        };
+        return colors[priority] || 'secondary';
+    }
+</script>
+
+    </div>
+</div>
+
+<%- include('../partials/reception/footer') %>

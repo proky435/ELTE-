@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<%# --- kapcsolat.ejs --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof isEnglish !== 'undefined' && isEnglish ? 'Contact' : 'Kapcsolat', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: typeof currentPage !== 'undefined' ? currentPage : 'kapcsolat', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+    <section class="hero-section hero-section-modern" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url('/images/facilities/facility-placeholder.png'); background-size: cover; background-position: center; background-attachment: fixed;">
+        <div class="hero-content container text-center">
+            <div class="hero-badge mb-3">
+                <span class="badge bg-dark-subtle text-body px-3 py-2 rounded-pill">
+                    <i class="fas fa-envelope me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Get in Touch
+                    <% } else { %>
+                        Vegye fel velünk a kapcsolatot
+                    <% } %>
+                </span>
+            </div>
+            <h1 class="display-2 fw-bold mb-4 text-white hero-title">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Contact
+                <% } else { %>
+                    Kapcsolat
+                <% } %>
+            </h1>
+            <p class="lead mb-4 text-white-75 hero-subtitle">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    We're here to help with any questions or inquiries
+                <% } else { %>
+                    Itt vagyunk, hogy segítsünk minden kérdésben és megkeresésben
+                <% } %>
+            </p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center bg-transparent">
+                    <li class="breadcrumb-item">
+                        <a href="/" class="text-white-75">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Home
+                            <% } else { %>
+                                Kezdőlap
+                            <% } %>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Contact
+                        <% } else { %>
+                            Kapcsolat
+                        <% } %>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <main class="content-area container">
+
+        <%# Üzenet helye (Bootstrap Alert-tel) %>
+        <% if (typeof message !== 'undefined' && message) { %>
+            <%# Megpróbáljuk kitalálni, hogy siker vagy hiba üzenet %>
+            <% const alertType = message.toLowerCase().includes('hiba') || message.toLowerCase().includes('sikertelen') ? 'warning' : 'success'; %>
+            <div class="alert alert-<%= alertType %> alert-dismissible fade show" role="alert">
+                <%= message %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezár"></button>
+            </div>
+        <% } %>
+
+        <%# Elérhetőségek Linkek (Bootstrap Gombokkal) %>
+        <section class="contact-info-links text-center mb-5">
+            <h2>
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Our Contact Information
+                <% } else { %>
+                    Elérhetőségeink
+                <% } %>
+            </h2>
+            <p class="lead text-muted mb-4">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Click on one of the sports facilities below for detailed contact information.
+                <% } else { %>
+                    Kattintson az alábbi sporttelepek egyikére annak részletes elérhetőségeiért.
+                <% } %>
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-2"> <%# Flexbox a gombokhoz %>
+                <a href="/sporttelep/bogdanfy-a#elerhetoseg" class="btn btn-outline-primary">Bogdánfy u. 10./A</a>
+                <a href="/sporttelep/bogdanfy-b#elerhetoseg" class="btn btn-outline-primary">Bogdánfy u. 10./B</a>
+                <a href="/sporttelep/mernok-utca#elerhetoseg" class="btn btn-outline-primary">Mérnök u. Sporttelep</a>
+                <a href="/sporttelep/tuskecsarnok#elerhetoseg" class="btn btn-outline-primary">Tüskecsarnok Edzőterem</a>
+                <a href="/sporttelep/vizisporttelep#elerhetoseg" class="btn btn-outline-primary">Vízisport Telep</a>
+            </div>
+        </section>
+
+         <%# CTA Szekció (Pályafoglalás - változatlan, de gomb class ellenőrzés) %>
+         <section class="cta-booking text-center mb-5">
+             <div class="container">
+                 <h2>
+                     <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                         COURT BOOKING
+                     <% } else { %>
+                         PÁLYAFOGLALÁS
+                     <% } %>
+                 </h2>
+                 <p>
+                     <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                         Book your selected court easily and quickly through our online system!
+                     <% } else { %>
+                         Foglalja le egyszerűen és gyorsan a kiválasztott pályát online rendszerünkön keresztül!
+                     <% } %>
+                 </p>
+                 <a href="/palyafoglalas" class="btn btn-success btn-lg cta-button"> <%# Standard BS gomb + egyedi class %>
+                    <i class="fas fa-calendar-check me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Start Court Booking
+                    <% } else { %>
+                        Pályafoglalás Indítása
+                    <% } %>
+                </a>
+             </div>
+         </section>
+
+        <%# Kapcsolati Űrlap (Bootstrap Formázással) %>
+        <section class="contact-form-section mb-5">
+            <h2 class="text-center">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Have a general question? Write to us!
+                <% } else { %>
+                    Általános kérdése van? Írjon nekünk!
+                <% } %>
+            </h2>
+            <p class="text-center text-muted mb-4">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Fill out the form below and our colleagues will contact you soon.
+                <% } else { %>
+                    Töltse ki az alábbi űrlapot, és kollégáink hamarosan felveszik Önnel a kapcsolatot.
+                <% } %>
+            </p>
+
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-7">
+                    <%# Bootstrap validációhoz adjuk hozzá a needs-validation class-t %>
+                    <form action="/urlap-feldolgozas" method="POST" class="needs-validation" novalidate>
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+                        <div class="mb-3"> <%# form-group helyett mb-3 %>
+                            <label for="name" class="form-label">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Name <span class="text-danger">*</span>
+                                <% } else { %>
+                                    Név <span class="text-danger">*</span>
+                                <% } %>
+                            </label>
+                            <input type="text" id="name" name="name" class="form-control" required> <%# form-control class %>
+                            <div class="invalid-feedback">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Please enter your name!
+                                <% } else { %>
+                                    Kérjük, adja meg a nevét!
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Email address <span class="text-danger">*</span>
+                                <% } else { %>
+                                    E-mail cím <span class="text-danger">*</span>
+                                <% } %>
+                            </label>
+                            <input type="email" id="email" name="email" class="form-control" required>
+                             <div class="invalid-feedback">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Please enter a valid email address!
+                                <% } else { %>
+                                    Kérjük, érvényes e-mail címet adjon meg!
+                                <% } %>
+                             </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Phone number (Optional)
+                                <% } else { %>
+                                    Telefonszám (Opcionális)
+                                <% } %>
+                            </label>
+                            <input type="tel" id="phone" name="phone" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Message subject <span class="text-danger">*</span>
+                                <% } else { %>
+                                    Üzenet tárgya <span class="text-danger">*</span>
+                                <% } %>
+                            </label>
+                            <input type="text" id="subject" name="subject" class="form-control" required>
+                             <div class="invalid-feedback">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Please enter the message subject!
+                                <% } else { %>
+                                    Kérjük, adja meg az üzenet tárgyát!
+                                <% } %>
+                             </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="message" class="form-label">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Message <span class="text-danger">*</span>
+                                <% } else { %>
+                                    Üzenet <span class="text-danger">*</span>
+                                <% } %>
+                            </label>
+                            <textarea id="message" name="message" rows="5" class="form-control" required></textarea> <%# form-control class %>
+                             <div class="invalid-feedback">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Please write your message!
+                                <% } else { %>
+                                    Kérjük, írja meg az üzenetét!
+                                <% } %>
+                             </div>
+                        </div>
+
+                        <%# Adatvédelmi Checkbox (Bootstrap form-check) %>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="privacy" name="privacy" value="accepted" required>
+                            <label class="form-check-label" for="privacy">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    I have read and accept the <a href="/adatvedelmi-tajekoztato" target="_blank">Privacy Policy</a>. <span class="text-danger">*</span>
+                                <% } else { %>
+                                    Elolvastam és elfogadom az <a href="/adatvedelmi-tajekoztato" target="_blank">Adatvédelmi tájékoztatót</a>. <span class="text-danger">*</span>
+                                <% } %>
+                            </label>
+                             <div class="invalid-feedback">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Accepting the privacy policy is mandatory.
+                                <% } else { %>
+                                    Az adatvédelmi tájékoztató elfogadása kötelező.
+                                <% } %>
+                             </div>
+                        </div>
+
+                        <div class="text-center"> <%# Gomb középre %>
+                             <%# Bootstrap gomb osztályok %>
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Send Message
+                                <% } else { %>
+                                    Üzenet Küldése
+                                <% } %>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+         <%# Ügyvezetők (Bootstrap Grid) %>
+         <section class="managers-section text-center border-top pt-5">
+             <h2 class="mb-4">
+                 <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                     Managing Directors
+                 <% } else { %>
+                     Ügyvezetők
+                 <% } %>
+             </h2>
+             <div class="row justify-content-center gy-3"> <%# Középre igazított sor, függőleges térközzel %>
+                 <div class="col-md-5 col-lg-4 manager-item">
+                     <p class="mb-0"><strong>Vágvölgyi György</strong></p>
+                     <p class="mb-0"><small>E-mail: <a href="mailto:ugyvezeto1@example.com">ugyvezeto1@example.com</a></small></p> <%# Email címek cseréje! %>
+                 </div>
+                 <div class="col-md-5 col-lg-4 manager-item">
+                     <p class="mb-0"><strong>Horváth János</strong></p>
+                     <p class="mb-0"><small>E-mail: <a href="mailto:ugyvezeto2@example.com">ugyvezeto2@example.com</a></small></p> <%# Email címek cseréje! %>
+                 </div>
+             </div>
+         </section>
+
+    </main>
+
+    </div> <%# .site-wrapper vége %>
+
+    <%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script> <%# Ez aktiválja a BS validációt, ha kell %>
+
+</body>
+</html>

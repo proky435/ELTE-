@@ -1,0 +1,675 @@
+<%# views/manager/staff_schedule.ejs %>
+<%- include('../partials/manager/header', { title: 'Személyzeti Menetrend' }) %>
+<%- include('../partials/manager/_sidebar', { user: user, csrfToken: csrfToken, current: 'staff-schedule' }) %>
+
+<style>
+    /* Sötét téma támogatás Staff Schedule oldalhoz */
+    [data-bs-theme="dark"] .schedule-card {
+        background-color: var(--bs-dark);
+        border-color: var(--bs-gray-700);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .schedule-card:hover {
+        background-color: var(--bs-gray-800);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255,255,255,0.1);
+    }
+    
+    [data-bs-theme="dark"] .table {
+        --bs-table-bg: var(--bs-dark);
+        --bs-table-color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > td {
+        background-color: var(--bs-gray-800);
+    }
+    
+    [data-bs-theme="dark"] .modal-content {
+        background-color: var(--bs-dark);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .modal-header {
+        border-bottom-color: var(--bs-gray-700);
+    }
+    
+    [data-bs-theme="dark"] .modal-footer {
+        border-top-color: var(--bs-gray-700);
+    }
+    
+    [data-bs-theme="dark"] .form-control {
+        background-color: var(--bs-gray-800);
+        border-color: var(--bs-gray-700);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .form-select {
+        background-color: var(--bs-gray-800);
+        border-color: var(--bs-gray-700);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .card {
+        background-color: var(--bs-dark);
+        border-color: var(--bs-gray-700);
+    }
+    
+    [data-bs-theme="dark"] .text-body {
+        color: var(--bs-light) !important;
+    }
+    
+    [data-bs-theme="dark"] .calendar-day {
+        background-color: var(--bs-gray-800);
+        border-color: var(--bs-gray-700);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .calendar-day.today {
+        background-color: var(--bs-primary);
+        color: white;
+    }
+    
+    [data-bs-theme="dark"] .shift-item {
+        background-color: var(--bs-gray-700);
+        border-color: var(--bs-gray-600);
+        color: var(--bs-light);
+    }
+    
+    .schedule-card {
+        transition: all 0.3s ease;
+    }
+    
+    .schedule-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .shift-item {
+        border-radius: 0.375rem;
+        padding: 0.5rem;
+        margin-bottom: 0.25rem;
+        border-left: 3px solid var(--bs-primary);
+    }
+</style>
+
+<div class="main-content flex-grow-1 d-flex flex-column" style="margin-left:220px;">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+            <!-- Szűrők és vezérlők -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label for="facilitySelect" class="form-label">Létesítmény</label>
+                            <select class="form-select" id="facilitySelect">
+                                <% facilities.forEach(facility => { %>
+                                    <option value="<%= facility.id %>"><%= facility.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="viewType" class="form-label">Nézet</label>
+                            <select class="form-select" id="viewType">
+                                <option value="day">Napi</option>
+                                <option value="week" selected>Heti</option>
+                                <option value="month">Havi</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="dateInput" class="form-label">Dátum</label>
+                            <input type="date" class="form-control" id="dateInput" value="<%= new Date().toISOString().split('T')[0] %>">
+                        </div>
+                        <div class="col-md-3">
+                            <button type="button" class="btn btn-primary" id="refreshBtn">
+                                <i class="fas fa-sync-alt"></i> Frissítés
+                            </button>
+                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#newScheduleModal">
+                                <i class="fas fa-plus"></i> Új műszak
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menetrend táblázat -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt"></i> Személyzeti Menetrend
+                    </h5>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="prevPeriod">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="todayBtn">Ma</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="nextPeriod">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="scheduleTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Dátum</th>
+                                    <th>Munkatárs</th>
+                                    <th>Műszak</th>
+                                    <th>Pozíció</th>
+                                    <th>Státusz</th>
+                                    <th>Jelenlét</th>
+                                    <th>Túlóra</th>
+                                    <th>Műveletek</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleTableBody">
+                                <!-- Dinamikusan töltődik -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="noSchedulesMessage" class="text-center py-4 d-none">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Nincs beosztott műszak</h5>
+                        <p class="text-muted">A kiválasztott időszakban nincs beosztott műszak.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Új műszak modal -->
+    <div class="modal fade" id="newScheduleModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus"></i> Új műszak létrehozása
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="newScheduleForm">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="scheduleUserId" class="form-label">Munkatárs *</label>
+                                <select class="form-select" id="scheduleUserId" required>
+                                    <option value="">Válassz munkatársat...</option>
+                                    <!-- Dinamikusan töltődik -->
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="scheduleDate" class="form-label">Dátum *</label>
+                                <input type="date" class="form-control" id="scheduleDate" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="shiftStart" class="form-label">Műszak kezdete *</label>
+                                <input type="time" class="form-control" id="shiftStart" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="shiftEnd" class="form-label">Műszak vége *</label>
+                                <input type="time" class="form-control" id="shiftEnd" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="shiftType" class="form-label">Műszak típusa *</label>
+                                <select class="form-select" id="shiftType" required>
+                                    <option value="morning">Reggeli műszak</option>
+                                    <option value="afternoon">Délutáni műszak</option>
+                                    <option value="evening">Esti műszak</option>
+                                    <option value="night">Éjszakai műszak</option>
+                                    <option value="full_day">Egész napos</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="position" class="form-label">Pozíció *</label>
+                                <select class="form-select" id="position" required>
+                                    <option value="receptionist">Recepciós</option>
+                                    <option value="lifeguard">Úszómester</option>
+                                    <option value="trainer">Edző</option>
+                                    <option value="maintenance">Karbantartó</option>
+                                    <option value="cleaner">Takarító</option>
+                                    <option value="security">Biztonsági őr</option>
+                                    <option value="manager">Vezető</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="scheduleNotes" class="form-label">Megjegyzések</label>
+                                <textarea class="form-control" id="scheduleNotes" rows="3" placeholder="Opcionális megjegyzések..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Mégse</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Mentés
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Műszak szerkesztése modal -->
+    <div class="modal fade" id="editScheduleModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit"></i> Műszak szerkesztése
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editScheduleForm">
+                    <input type="hidden" id="editScheduleId">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="editScheduleDate" class="form-label">Dátum *</label>
+                                <input type="date" class="form-control" id="editScheduleDate" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editStatus" class="form-label">Státusz</label>
+                                <select class="form-select" id="editStatus">
+                                    <option value="scheduled">Beosztva</option>
+                                    <option value="in_progress">Folyamatban</option>
+                                    <option value="completed">Befejezve</option>
+                                    <option value="cancelled">Törölve</option>
+                                    <option value="replaced">Helyettesítve</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editShiftStart" class="form-label">Műszak kezdete *</label>
+                                <input type="time" class="form-control" id="editShiftStart" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editShiftEnd" class="form-label">Műszak vége *</label>
+                                <input type="time" class="form-control" id="editShiftEnd" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editShiftType" class="form-label">Műszak típusa *</label>
+                                <select class="form-select" id="editShiftType" required>
+                                    <option value="morning">Reggeli műszak</option>
+                                    <option value="afternoon">Délutáni műszak</option>
+                                    <option value="evening">Esti műszak</option>
+                                    <option value="night">Éjszakai műszak</option>
+                                    <option value="full_day">Egész napos</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editPosition" class="form-label">Pozíció *</label>
+                                <select class="form-select" id="editPosition" required>
+                                    <option value="receptionist">Recepciós</option>
+                                    <option value="lifeguard">Úszómester</option>
+                                    <option value="trainer">Edző</option>
+                                    <option value="maintenance">Karbantartó</option>
+                                    <option value="cleaner">Takarító</option>
+                                    <option value="security">Biztonsági őr</option>
+                                    <option value="manager">Vezető</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="editScheduleNotes" class="form-label">Megjegyzések</label>
+                                <textarea class="form-control" id="editScheduleNotes" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Mégse</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Mentés
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Segédfüggvények implementációja
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toast-container') || createToastContainer();
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info'} alert-dismissible fade show`;
+            toast.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            toastContainer.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+        
+        function createToastContainer() {
+            const container = document.createElement('div');
+            container.id = 'toast-container';
+            container.style.position = 'fixed';
+            container.style.top = '20px';
+            container.style.right = '20px';
+            container.style.zIndex = '9999';
+            document.body.appendChild(container);
+            return container;
+        }
+        
+        function showSpinner() {
+            const spinner = document.getElementById('loadingSpinner');
+            if (spinner) spinner.style.display = 'block';
+        }
+        
+        function hideSpinner() {
+            const spinner = document.getElementById('loadingSpinner');
+            if (spinner) spinner.style.display = 'none';
+        }
+        
+        function handleEditScheduleSubmit(event) {
+            event.preventDefault();
+            // Edit schedule form submit logic
+            const form = event.target;
+            const formData = new FormData(form);
+            
+            // Itt implementálni kell a szerkesztési logikát
+            console.log('Edit schedule submit:', Object.fromEntries(formData));
+            showToast('Szerkesztés funkció fejlesztés alatt', 'info');
+        }
+        
+        let currentFacilityId = null;
+        let currentViewType = 'week';
+        let currentDate = new Date();
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeStaffSchedule();
+            bindEventListeners();
+            loadStaffMembers();
+        });
+
+        function initializeStaffSchedule() {
+            const facilitySelect = document.getElementById('facilitySelect');
+            if (facilitySelect.options.length > 0) {
+                currentFacilityId = facilitySelect.value;
+                loadScheduleData();
+            }
+        }
+
+        function bindEventListeners() {
+            // Szűrők
+            document.getElementById('facilitySelect').addEventListener('change', function() {
+                currentFacilityId = this.value;
+                loadScheduleData();
+            });
+
+            document.getElementById('viewType').addEventListener('change', function() {
+                currentViewType = this.value;
+                loadScheduleData();
+            });
+
+            document.getElementById('dateInput').addEventListener('change', function() {
+                currentDate = new Date(this.value);
+                loadScheduleData();
+            });
+
+            document.getElementById('refreshBtn').addEventListener('click', loadScheduleData);
+
+            // Navigáció
+            document.getElementById('prevPeriod').addEventListener('click', function() {
+                navigatePeriod(-1);
+            });
+
+            document.getElementById('nextPeriod').addEventListener('click', function() {
+                navigatePeriod(1);
+            });
+
+            document.getElementById('todayBtn').addEventListener('click', function() {
+                currentDate = new Date();
+                document.getElementById('dateInput').value = currentDate.toISOString().split('T')[0];
+                loadScheduleData();
+            });
+
+            // Form események
+            document.getElementById('newScheduleForm').addEventListener('submit', handleNewScheduleSubmit);
+            document.getElementById('editScheduleForm').addEventListener('submit', handleEditScheduleSubmit);
+        }
+
+        function navigatePeriod(direction) {
+            const days = currentViewType === 'day' ? 1 : currentViewType === 'week' ? 7 : 30;
+            currentDate.setDate(currentDate.getDate() + (days * direction));
+            document.getElementById('dateInput').value = currentDate.toISOString().split('T')[0];
+            loadScheduleData();
+        }
+
+        async function loadScheduleData() {
+            if (!currentFacilityId) return;
+
+            try {
+                showSpinner();
+                
+                const params = new URLSearchParams({
+                    facility_id: currentFacilityId
+                });
+
+                if (currentViewType === 'day') {
+                    params.append('date', currentDate.toISOString().split('T')[0]);
+                } else if (currentViewType === 'week') {
+                    const startOfWeek = new Date(currentDate);
+                    startOfWeek.setDate(currentDate.getDate() - currentDate.getDay() + 1);
+                    params.append('week', startOfWeek.toISOString().split('T')[0]);
+                }
+
+                const response = await fetch(`/manager/api/staff-schedule?${params}`, {
+                    headers: {
+                        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                });
+
+                if (!response.ok) throw new Error('Hiba a menetrend betöltésekor');
+
+                const schedules = await response.json();
+                renderScheduleTable(schedules);
+
+            } catch (error) {
+                console.error('Hiba:', error);
+                showToast('Hiba történt a menetrend betöltésekor', 'error');
+            } finally {
+                hideSpinner();
+            }
+        }
+
+        function renderScheduleTable(schedules) {
+            const tbody = document.getElementById('scheduleTableBody');
+            const noDataMessage = document.getElementById('noSchedulesMessage');
+
+            if (schedules.length === 0) {
+                tbody.innerHTML = '';
+                noDataMessage.classList.remove('d-none');
+                return;
+            }
+
+            noDataMessage.classList.add('d-none');
+
+            tbody.innerHTML = schedules.map(schedule => {
+                const statusBadge = getStatusBadge(schedule.status);
+                const attendanceInfo = getAttendanceInfo(schedule);
+                const overtimeInfo = schedule.overtime_minutes ? `${schedule.overtime_minutes} perc` : '-';
+
+                return `
+                    <tr>
+                        <td>${formatDate(schedule.schedule_date)}</td>
+                        <td>
+                            <div class="fw-bold">${schedule.fullname}</div>
+                            <small class="text-muted">${schedule.email}</small>
+                        </td>
+                        <td>
+                            <div>${schedule.shift_start} - ${schedule.shift_end}</div>
+                            <small class="text-muted">${getShiftTypeLabel(schedule.shift_type)}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">${getPositionLabel(schedule.position)}</span>
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td>${attendanceInfo}</td>
+                        <td>${overtimeInfo}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary" onclick="editSchedule(${schedule.id})" title="Szerkesztés">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="deleteSchedule(${schedule.id})" title="Törlés">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'scheduled': '<span class="badge bg-info">Beosztva</span>',
+                'in_progress': '<span class="badge bg-warning">Folyamatban</span>',
+                'completed': '<span class="badge bg-success">Befejezve</span>',
+                'cancelled': '<span class="badge bg-danger">Törölve</span>',
+                'replaced': '<span class="badge bg-secondary">Helyettesítve</span>'
+            };
+            return badges[status] || '<span class="badge bg-light">Ismeretlen</span>';
+        }
+
+        function getAttendanceInfo(schedule) {
+            if (schedule.check_in_time && schedule.check_out_time) {
+                return `<div class="text-success"><i class="fas fa-check"></i> ${schedule.check_in_time} - ${schedule.check_out_time}</div>`;
+            } else if (schedule.check_in_time) {
+                return `<div class="text-warning"><i class="fas fa-clock"></i> ${schedule.check_in_time}</div>`;
+            }
+            return '<div class="text-muted">-</div>';
+        }
+
+        function getShiftTypeLabel(type) {
+            const labels = {
+                'morning': 'Reggeli',
+                'afternoon': 'Délutáni',
+                'evening': 'Esti',
+                'night': 'Éjszakai',
+                'full_day': 'Egész napos'
+            };
+            return labels[type] || type;
+        }
+
+        function getPositionLabel(position) {
+            const labels = {
+                'receptionist': 'Recepciós',
+                'lifeguard': 'Úszómester',
+                'trainer': 'Edző',
+                'maintenance': 'Karbantartó',
+                'cleaner': 'Takarító',
+                'security': 'Biztonsági őr',
+                'manager': 'Vezető'
+            };
+            return labels[position] || position;
+        }
+
+        async function loadStaffMembers() {
+            try {
+                const response = await fetch('/manager/api/staff-members', {
+                    headers: {
+                        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                });
+
+                if (!response.ok) throw new Error('Hiba a munkatársak betöltésekor');
+
+                const staff = await response.json();
+                const select = document.getElementById('scheduleUserId');
+                
+                select.innerHTML = '<option value="">Válassz munkatársat...</option>' +
+                    staff.map(member => `<option value="${member.id}">${member.fullname} (${member.email})</option>`).join('');
+
+            } catch (error) {
+                console.error('Hiba:', error);
+                showToast('Hiba történt a munkatársak betöltésekor', 'error');
+            }
+        }
+
+        async function handleNewScheduleSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                facility_id: currentFacilityId,
+                user_id: document.getElementById('scheduleUserId').value,
+                schedule_date: document.getElementById('scheduleDate').value,
+                shift_start: document.getElementById('shiftStart').value,
+                shift_end: document.getElementById('shiftEnd').value,
+                shift_type: document.getElementById('shiftType').value,
+                position: document.getElementById('position').value,
+                notes: document.getElementById('scheduleNotes').value
+            };
+
+            try {
+                const response = await fetch('/manager/api/staff-schedule', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Műszak sikeresen létrehozva', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('newScheduleModal')).hide();
+                    document.getElementById('newScheduleForm').reset();
+                    loadScheduleData();
+                } else {
+                    showToast(result.message || 'Hiba történt', 'error');
+                }
+
+            } catch (error) {
+                console.error('Hiba:', error);
+                showToast('Hiba történt a műszak létrehozásakor', 'error');
+            }
+        }
+
+        async function editSchedule(scheduleId) {
+            // TODO: Implementáld a szerkesztés logikát
+            showToast('Szerkesztés funkció fejlesztés alatt', 'info');
+        }
+
+        async function deleteSchedule(scheduleId) {
+            if (!confirm('Biztosan törölni szeretnéd ezt a műszakot?')) return;
+
+            try {
+                const response = await fetch(`/manager/api/staff-schedule/${scheduleId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Műszak sikeresen törölve', 'success');
+                    loadScheduleData();
+                } else {
+                    showToast(result.message || 'Hiba történt', 'error');
+                }
+
+            } catch (error) {
+                console.error('Hiba:', error);
+                showToast('Hiba történt a műszak törlésekor', 'error');
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('hu-HU', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            });
+        }
+    </script>
+        </div>
+    </main>
+</div>
+
+<%- include('../partials/manager/footer') %>

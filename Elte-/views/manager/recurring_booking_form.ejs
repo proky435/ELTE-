@@ -1,0 +1,140 @@
+<%# views/manager/recurring_booking_form.ejs %>
+<%- include('../partials/manager/header', { title: titleAction }) %>
+<%- include('../partials/manager/_sidebar', { user: user, csrfToken: csrfToken, current: 'recurring_bookings' }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column">
+    <main class="main-content flex-grow-1 d-flex flex-column" style="margin-left:220px;">
+
+        <div class="container-fluid">
+            <h1 class="mb-4"><%= titleAction %></h1>
+            <%- include('../partials/admin/_messages') %>
+
+            <form method="POST" id="recurringForm" action="<%= isEditMode ? '/manager/recurring-bookings/edit/' + series.id : '/manager/recurring-bookings/add' %>" novalidate>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="title" class="form-label">Bérlet Neve/Címe</label>
+                                <input type="text" class="form-control" id="title" name="title" value="<%= formData.title || '' %>" required>
+                            </div>
+                             <div class="col-md-6">
+                                <label for="user_id" class="form-label">Felhasználó (Bérletes)</label>
+                                <select class="form-select" id="user_id" name="user_id">
+                                    <option value="">-- Nincs felhasználóhoz kötve --</option>
+                                    <% users.forEach(u => { %>
+                                        <option value="<%= u.id %>" <%= (formData.user_id == u.id) ? 'selected' : '' %>><%= u.fullname || u.username %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+
+                            <%# JAVÍTOTT SZEKCIÓ: A kiválasztott létesítmény logikája a cikluson kívülre került %>
+                            <%
+                              let selectedFacilityId = null;
+                              // Ha szerkesztő módban vagyunk, próbáljuk megkeresni a létesítményt az erőforrás alapján
+                              if (isEditMode && series && series.resource_id && resources) {
+                                const currentResource = resources.find(r => r.id == series.resource_id);
+                                if (currentResource) {
+                                  selectedFacilityId = currentResource.facility_id;
+                                }
+                              } 
+                              // Ha nem szerkesztünk vagy nem találtuk, nézzük meg a form adatokat (pl. validációs hiba után)
+                              else if (formData && formData.facility_id) {
+                                selectedFacilityId = formData.facility_id;
+                              }
+                            %>
+
+                            <div class="col-md-6">
+                                <label for="facility_id_selector" class="form-label">Létesítmény</label>
+                                <select class="form-select" id="facility_id_selector">
+                                    <% facilities.forEach(facility => { %>
+                                        <option value="<%= facility.id %>" <%= (selectedFacilityId == facility.id) ? 'selected' : '' %>><%= facility.name %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="resource_id" class="form-label">Pálya / Terem</label>
+                                <select class="form-select" id="resource_id" name="resource_id" required></select>
+                            </div>
+                             <div class="col-md-6">
+                                <label for="day_of_week" class="form-label">Hét Napja</label>
+                                <select class="form-select" id="day_of_week" name="day_of_week" required>
+                                    <option value="1" <%= (formData.day_of_week == 1) ? 'selected' : '' %>>Hétfő</option>
+                                    <option value="2" <%= (formData.day_of_week == 2) ? 'selected' : '' %>>Kedd</option>
+                                    <option value="3" <%= (formData.day_of_week == 3) ? 'selected' : '' %>>Szerda</option>
+                                    <option value="4" <%= (formData.day_of_week == 4) ? 'selected' : '' %>>Csütörtök</option>
+                                    <option value="5" <%= (formData.day_of_week == 5) ? 'selected' : '' %>>Péntek</option>
+                                    <option value="6" <%= (formData.day_of_week == 6) ? 'selected' : '' %>>Szombat</option>
+                                    <option value="0" <%= (formData.day_of_week == 0) ? 'selected' : '' %>>Vasárnap</option>
+                                </select>
+                            </div>
+                             <div class="col-md-3">
+                                <label for="slot_start_time" class="form-label">Kezdés</label>
+                                <input type="time" class="form-control" id="slot_start_time" name="slot_start_time" value="<%= formData.slot_start_time || '' %>" required>
+                            </div>
+                             <div class="col-md-3">
+                                <label for="slot_end_time" class="form-label">Vége</label>
+                                <input type="time" class="form-control" id="slot_end_time" name="slot_end_time" value="<%= formData.slot_end_time || '' %>" required>
+                            </div>
+                             <div class="col-md-6">
+                                <label for="series_start_date" class="form-label">Sorozat Kezdete</label>
+                                <input type="date" class="form-control" id="series_start_date" name="series_start_date" value="<%= formData.series_start_date ? new Date(formData.series_start_date).toISOString().split('T')[0] : '' %>" required>
+                            </div>
+                             <div class="col-md-6">
+                                <label for="series_end_date" class="form-label">Sorozat Vége</label>
+                                <input type="date" class="form-control" id="series_end_date" name="series_end_date" value="<%= formData.series_end_date ? new Date(formData.series_end_date).toISOString().split('T')[0] : '' %>" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="notes" class="form-label">Megjegyzés</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="3"><%= formData.notes || '' %></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex justify-content-end">
+                    <a href="/manager/recurring-bookings" class="btn btn-outline-secondary me-2">Mégse</a>
+                    <button type="submit" class="btn btn-primary">Mentés</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<%- include('../partials/admin/_admin_footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const facilitySelect = document.getElementById('facility_id_selector');
+        const resourceSelect = document.getElementById('resource_id');
+        // Biztonságosabb adatátadás, üres tömböt ad vissza, ha a resources nem létezik
+        const allResources = <%- typeof resources !== 'undefined' ? JSON.stringify(resources) : '[]' %>;
+        // JAVÍTVA: A 'series' változót használjuk a kiválasztott ID-hoz
+        const selectedResourceId = "<%= (typeof isEditMode !== 'undefined' && isEditMode && typeof series !== 'undefined') ? series.resource_id : (typeof formData !== 'undefined' ? formData.resource_id : '') %>";
+
+        function filterResources() {
+            const selectedFacilityId = facilitySelect.value;
+            resourceSelect.innerHTML = '<option value="">-- Válasszon --</option>';
+            
+            if (!selectedFacilityId) return;
+
+            allResources
+                .filter(r => r.facility_id == selectedFacilityId)
+                .forEach(r => {
+                    const option = document.createElement('option');
+                    option.value = r.id;
+                    option.textContent = r.name;
+                    if (r.id == selectedResourceId) {
+                        option.selected = true;
+                    }
+                    resourceSelect.appendChild(option);
+                });
+        }
+
+        facilitySelect.addEventListener('change', filterResources);
+        // Oldal betöltésekor azonnal futtatjuk, hogy kitöltse a listát a meglévő adatokkal
+        filterResources();
+    });
+</script>
+</body>
+</html>

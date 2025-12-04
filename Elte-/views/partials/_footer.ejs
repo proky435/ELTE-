@@ -1,0 +1,115 @@
+<%# publicHU/html/partials/_footer.ejs %>
+<footer class="mt-auto"> <%# mt-auto a sticky footerhez, ha a fölötte lévő wrapper flex %>
+    <div class="footer-bg py-4 py-md-5"> <%# Külső wrapper a háttérszínnek és paddingnak %>
+        <div class="container"> <%# Konténer a tartalom központosításához %>
+            <div class="row gy-4 gx-lg-5"> <%# Bootstrap sor, függőleges és vízszintes térközökkel %>
+
+                <%# 1. Oszlop: Kapcsolat %>
+                <div class="col-lg-4 col-md-6 footer-col footer-contact">
+                    <h4 class="footer-logo-text mb-3">ELTE SPORT KFT.</h4>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt fa-fw me-2"></i>1117 Budapest, Magyar Tudósok Körútja 7.</p>
+                    <p class="mb-2"><i class="fas fa-envelope fa-fw me-2"></i><a href="mailto:bogdanfy@eltesport.hu" class="link-light text-decoration-none">bogdanfy@eltesport.hu</a></p>
+                    <p class="mb-0"><i class="fas fa-phone-alt fa-fw me-2"></i><a href="tel:+3612090618" class="link-light text-decoration-none">+36-1 / 209-0618</a></p>
+                </div>
+
+                <%# 2. Oszlop: Linkek %>
+                <div class="col-lg-3 col-md-6 footer-col footer-links">
+                    <h4 class="mb-3">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            INFORMATION
+                        <% } else { %>
+                            INFORMÁCIÓK
+                        <% } %>
+                    </h4>
+                    <ul class="list-unstyled"> <%# Bootstrap lista stílus nélkül %>
+                        <li class="mb-2"><a href="/impresszum" class="link-light text-decoration-none">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Imprint
+                            <% } else { %>
+                                Impresszum
+                            <% } %>
+                        </a></li>
+                        <li class="mb-2"><a href="/aszf" class="link-light text-decoration-none">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                General Terms and Conditions
+                            <% } else { %>
+                                Általános szerződési feltételek
+                            <% } %>
+                        </a></li>
+                        <%# JAVÍTVA: Az útvonal a mainRoutes.js-ben definiáltra cserélve %>
+                        <li class="mb-2"><a href="/adatvedelem" class="link-light text-decoration-none">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Privacy Policy
+                            <% } else { %>
+                                Adatvédelmi tájékoztató
+                            <% } %>
+                        </a></li>
+                        <li class="mb-2"><a href="/dokumentumok" class="link-light text-decoration-none">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Downloadable Documents
+                            <% } else { %>
+                                Letölthető dokumentumok
+                            <% } %>
+                        </a></li>
+                    </ul>
+                </div>
+
+                <%# 3. Oszlop: Térkép %>
+                <div class="col-lg-5 footer-col footer-map d-none d-lg-block"> <%# Nagy képernyőn jelenik csak meg %>
+                    <h4 class="mb-3">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Central Office
+                        <% } else { %>
+                            Központi Iroda
+                        <% } %>
+                    </h4>
+                    <%# Helyettesítsd be a saját Google Maps beágyazó kódoddal! %>
+                    <div class="ratio ratio-16x9"> <%# Bootstrap aspect ratio %>
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2696.747069147065!2d19.06001881562565!3d47.47591697917627!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4741ddb02e1b1b3b%3A0x3b84ded5f7f41e53!2sBudapest%2C%20Magyar%20tud%C3%B3sok%20krt.%207%2C%201117!5e0!3m2!1shu!2shu!4v1678886543210!5m2!1shu!2shu" 
+                            width="600" 
+                            height="450" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade"
+                            title="ELTE Sport Kft. Központi Iroda Térkép">
+                        </iframe>
+                    </div>
+                </div>
+
+            </div> <%# row vége %>
+        </div> <%# container vége %>
+    </div> <%# footer-bg vége %>
+
+    <div class="footer-bottom">
+        <div class="container">
+             <%# Dinamikus évszám %>
+             <p class="mb-0">&copy; <%= new Date().getFullYear() %> ELTE Sport Kft. 
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    All rights reserved!
+                <% } else { %>
+                    Minden jog fenntartva!
+                <% } %>
+            </p>
+        </div>
+    </div>
+
+<div id="globalSpinner" class="spinner-overlay d-none">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+        <span class="visually-hidden">
+            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                Loading...
+            <% } else { %>
+                Betöltés...
+            <% } %>
+        </span>
+    </div>
+</div>
+
+    <%# Modális ablakok (ha a footerben vannak) %>
+    <%# Pl. a megerősítő modal %>
+
+
+
+</footer>

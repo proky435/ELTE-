@@ -1,0 +1,60 @@
+<%# views/manager/manager_dashboard.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<%- include('../partials/manager/header', { title: 'Irodavezetői Vezérlőpult', csrfToken: csrfToken }) %>
+<body data-logged-in="true">
+<%- include('../partials/manager/_sidebar', { user: user, csrfToken: csrfToken, current: 'dashboard' }) %>
+
+<main class="main-content flex-grow-1 d-flex flex-column" style="margin-left:220px;">
+    <div class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid">
+            <h1 class="mb-4">Vezérlőpult</h1>
+            <% if (facilities.length > 0) { %>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card text-center h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">Mai Foglalások</h5>
+                                <p class="card-text fs-1 fw-bold"><%= stats.today_bookings || 0 %></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">Kezelt Pályák/Termek</h5>
+                                <p class="card-text fs-1 fw-bold"><%= stats.total_resources || 0 %></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">Összes Felhasználó</h5>
+                                <p class="card-text fs-1 fw-bold"><%= stats.total_users || 0 %></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <h3>Kezelt Létesítményeid</h3>
+                    <ul class="list-group">
+                        <% facilities.forEach(facility => { %>
+                            <li class="list-group-item"><%= facility.name %></li>
+                        <% }); %>
+                    </ul>
+                </div>
+            <% } else { %>
+                <div class="alert alert-warning">
+                    Jelenleg nincs Önhöz rendelve egyetlen létesítmény sem. Kérjük, vegye fel a kapcsolatot egy adminisztrátorral a jogosultságok beállításához.
+                </div>
+            <% } %>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

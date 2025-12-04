@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<%# --- galeria.ejs (Lightbox funkcionalitással frissítve) --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof isEnglish !== 'undefined' && isEnglish ? 'Gallery' : 'Galéria', 
+        isAdminPage: false 
+    }); %>
+    <style>
+        .gallery-thumbnail {
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            object-fit: cover; /* Biztosítja, hogy a kép kitöltse a helyét levágás nélkül */
+            width: 100%;
+            aspect-ratio: 4 / 3; /* Képarány tartása, pl. 4:3. Igazítsd a képeidhez. */
+            /* Alternatív megoldás fix magassággal, ha az aspect-ratio nem támogatott mindenhol, vagy más kell: */
+            /* height: 200px; */ 
+        }
+        .gallery-thumbnail:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        }
+        .lightbox-caption { 
+            position: absolute;
+            bottom: 15px; /* Kicsit feljebb, hogy ne lógjon le annyira */
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 85%; /* Kicsit szélesebb lehet */
+            text-align: center;
+            border-radius: var(--bs-border-radius-sm); /* Lekerekítés a Bootstrap változóból */
+            font-size: 0.9rem;
+        }
+        /* Stílus a lightbox modal hátteréhez, hogy jobban kiemelje a képet */
+        #galleryLightboxModal .modal-content {
+            background-color: rgba(0, 0, 0, 0.85); /* Sötétebb, áttetszőbb háttér */
+        }
+        #galleryLightboxModal .modal-header {
+             padding: 0.5rem 0.75rem; /* Kisebb padding a fejlécnek */
+        }
+        #galleryLightboxModal .btn-close-white {
+            font-size: 0.8rem; /* Kisebb bezárás gomb */
+            padding: 0.5rem;
+        }
+    </style>
+</head>
+
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: typeof currentPage !== 'undefined' ? currentPage : 'galeria', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %> 
+
+    <section class="hero-section hero-section-modern" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url('/images/facilities/facility-placeholder.png'); background-size: cover; background-position: center; background-attachment: fixed;">
+        <div class="hero-content container text-center">
+            <div class="hero-badge mb-3">
+                <span class="badge bg-dark-subtle text-body px-3 py-2 rounded-pill">
+                    <i class="fas fa-images me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Photo Gallery
+                    <% } else { %>
+                        Képgaléria
+                    <% } %>
+                </span>
+            </div>
+            <h1 class="display-2 fw-bold mb-4 text-white hero-title">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Gallery
+                <% } else { %>
+                    Galéria
+                <% } %>
+            </h1>
+            <p class="lead mb-4 text-white-75 hero-subtitle">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Explore our facilities and events through photos
+                <% } else { %>
+                    Fedezze fel létesítményeinket és rendezvényeinket képeken keresztül
+                <% } %>
+            </p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center bg-transparent">
+                    <li class="breadcrumb-item">
+                        <a href="/" class="text-white-75">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Home
+                            <% } else { %>
+                                Kezdőlap
+                            <% } %>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Gallery
+                        <% } else { %>
+                            Galéria
+                        <% } %>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <main class="content-area container py-4"> <%# Kisebb padding, ha kell %>
+
+        <%# === Dinamikus Szűrő (Bootstrap Pills) === %>
+        <% if (typeof categories !== 'undefined' && categories.length > 0) { %>
+            <ul class="nav nav-pills justify-content-center mb-4 gallery-filters-bs">
+                <li class="nav-item">
+                    <a class="nav-link filter-link <%= (!activeCategory || activeCategory === 'all' || activeCategory === '') ? 'active' : '' %>"
+                       href="/galeria" data-filter="all">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            ALL
+                        <% } else { %>
+                            ÖSSZES
+                        <% } %>
+                    </a>
+                </li>
+                <% categories.forEach(categoryName => { %>
+                    <%# A kategória slug-ot kellene használni a linkben, ha van, egyébként a nevet %>
+                    <% const categorySlug = typeof categoryName === 'object' && categoryName.slug ? categoryName.slug : encodeURIComponent(categoryName); %>
+                    <% const categoryDisplayName = typeof categoryName === 'object' && categoryName.name ? categoryName.name : categoryName; %>
+                    <li class="nav-item">
+                        <a class="nav-link filter-link <%= (activeCategory === (typeof categoryName === 'object' ? categoryName.slug : categoryName)) ? 'active' : '' %>"
+                           href="/galeria?category=<%= categorySlug %>"
+                           data-filter="<%= categorySlug %>">
+                           <%= categoryDisplayName.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) %>
+                        </a>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } %>
+        <%# === Szűrő VÉGE === %>
+
+
+        <%# === Dinamikus Képrács (Bootstrap Grid) === %>
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-3 gallery-grid-bs"> <%# row-cols-lg-5 eltávolítva, hogy nagyobbak legyenek a képek %>
+            <% let imagesFound = typeof images !== 'undefined' && images.length > 0; %>
+            <% if (imagesFound) { %>
+                <% images.forEach(image => { %>
+                    <div class="col">
+                        <div class="gallery-item" data-category="<%= image.category || 'uncategorized' %>">
+                            <% let thumbUrl = image.thumbnail_url || image.image_url; %>
+                            <% let imageUrl = image.image_url; %>
+                            <% let imageTitle = image.title || ''; %>
+                            <%# Feltételezzük, hogy az image objektum tartalmazhat 'description' mezőt %>
+                            <% let imageDescription = image.description || ''; %> 
+
+                            <% if (thumbUrl && imageUrl) { %>
+                                <a href="<%= imageUrl %>" 
+                                   class="gallery-image-link d-block overflow-hidden rounded shadow-sm" <%# Osztályok hozzáadva %>
+                                   data-bs-toggle="modal" 
+                                   data-bs-target="#galleryLightboxModal"
+                                   data-image-src="<%= imageUrl %>"
+                                   data-image-title="<%= imageTitle %>"
+                                   data-image-description="<%= imageDescription %>">
+                                    <img src="<%= thumbUrl %>" 
+                                         alt="<%= imageTitle || (typeof isEnglish !== 'undefined' && isEnglish ? 'Gallery image' : 'Galéria kép') %>" 
+                                         class="img-fluid gallery-thumbnail">
+                                </a>
+                            <% } else { %>
+                                <div class="text-center p-3 bg-light text-muted border rounded d-flex align-items-center justify-content-center" style="aspect-ratio: 4 / 3; font-size: 0.8em;">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Image error<br>(ID: <%= image.id %>)
+                                    <% } else { %>
+                                        Kép hiba<br>(ID: <%= image.id %>)
+                                    <% } %>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } %>
+            <% if (!imagesFound) { %>
+                <div class="col-12">
+                    <p class="text-center fst-italic my-5">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Currently there are no images in this category or in the gallery.
+                        <% } else { %>
+                            Jelenleg nincsenek képek ebben a kategóriában vagy a galériában.
+                        <% } %>
+                    </p>
+                </div>
+            <% } %>
+        </div>
+        <%# === Képrács VÉGE === %>
+
+
+        <%# === LAPOZÁS (Galéria - JAVÍTOTT LOGIKÁVAL) === %>
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+            <% const maxPagesToShow = 5; // Max ennyi oldalszám látszik középen %>
+            <% let currentPageNum = parseInt(currentPage || 1); // Biztosan szám %>
+            <% const categoryQuery = activeCategory ? `category=${encodeURIComponent(activeCategory)}&` : ''; %>
+        
+            <nav aria-label="<% if (typeof isEnglish !== 'undefined' && isEnglish) { %>Gallery pagination<% } else { %>Galéria lapozó<% } %>" class="mt-5 d-flex justify-content-center">
+                <ul class="pagination pagination-sm">
+        
+                    <%# Előző oldal gomb %>
+                    <li class="page-item <%= currentPageNum <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="/galeria?<%= categoryQuery %>page=<%= currentPageNum - 1 %>" aria-label="<% if (typeof isEnglish !== 'undefined' && isEnglish) { %>Previous<% } else { %>Előző<% } %>">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+        
+                    <%# Oldalszámok Logikája %>
+                    <% if (totalPages <= maxPagesToShow + 2) { %>
+                        <%# Ha kevés az oldal (max 7), kiírjuk mindet %>
+                        <% for(let i = 1; i <= totalPages; i++) { %>
+                            <li class="page-item <%= i === currentPageNum ? 'active' : '' %>" <%= i === currentPageNum ? 'aria-current="page"' : '' %>>
+                                <a class="page-link" href="/galeria?<%= categoryQuery %>page=<%= i %>"><%= i %></a>
+                            </li>
+                        <% } %>
+                    <% } else { %>
+                        <%# Ha sok oldal van - bonyolultabb logika ...-tal %>
+                        <% let startPage, endPage; %>
+                        <% if (currentPageNum <= Math.ceil(maxPagesToShow / 2)) { %>
+                            <%# Az elején vagyunk %>
+                            <% startPage = 1; %>
+                            <% endPage = maxPagesToShow; %>
+                        <% } else if (currentPageNum >= totalPages - Math.floor(maxPagesToShow / 2)) { %>
+                            <%# A végén vagyunk %>
+                            <% startPage = totalPages - maxPagesToShow + 1; %>
+                            <% endPage = totalPages; %>
+                        <% } else { %>
+                            <%# Középen vagyunk %>
+                            <% startPage = currentPageNum - Math.floor(maxPagesToShow / 2); %>
+                            <% endPage = currentPageNum + Math.floor(maxPagesToShow / 2); %>
+                             <%# Korrekció páratlan maxPagesToShow esetén %>
+                             <% if (maxPagesToShow % 2 === 0) { endPage--; } %>
+                        <% } %>
+        
+                        <%# Első oldal és ... (ha kell) %>
+                        <% if (startPage > 1) { %>
+                            <li class="page-item"><a class="page-link" href="/galeria?<%= categoryQuery %>page=1">1</a></li>
+                            <% if (startPage > 2) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+                        <% } %>
+        
+                        <%# Aktuális oldal körüli oldalszámok %>
+                        <% for(let i = startPage; i <= endPage; i++) { %>
+                            <li class="page-item <%= i === currentPageNum ? 'active' : '' %>" <%= i === currentPageNum ? 'aria-current="page"' : '' %>>
+                                <a class="page-link" href="/galeria?<%= categoryQuery %>page=<%= i %>"><%= i %></a>
+                            </li>
+                        <% } %>
+        
+                        <%# ... és utolsó oldal (ha kell) %>
+                         <% if (endPage < totalPages) { %>
+                            <% if (endPage < totalPages - 1) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+                             <li class="page-item"><a class="page-link" href="/galeria?<%= categoryQuery %>page=<%= totalPages %>"><%= totalPages %></a></li>
+                        <% } %>
+                    <% } %>
+                    <%# Oldalszámok Logikája Vége %>
+        
+                    <%# Következő oldal gomb %>
+                    <li class="page-item <%= currentPageNum >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="/galeria?<%= categoryQuery %>page=<%= currentPageNum + 1 %>" aria-label="<% if (typeof isEnglish !== 'undefined' && isEnglish) { %>Next<% } else { %>Következő<% } %>">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+        
+                </ul>
+            </nav>
+        <% } %>
+        <%# === LAPOZÁS VÉGE === %>
+    </main>
+</div>
+
+    <%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+    <%# include('../partials/_modals'); %> 
+    <%- include('../partials/_gallery_lightbox_modal'); %>
+    <%- include('../partials/_global_spinner'); %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+    <%# A initializeGalleryLightbox() hívása a main.js-ben történik %>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+ 

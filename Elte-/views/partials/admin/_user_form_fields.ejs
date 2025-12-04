@@ -1,0 +1,125 @@
+<%# publicHU/html/partials/admin/_user_form_fields.ejs %>
+<%# Ez a partial tartalmazza a felhasználó hozzáadásához/szerkesztéséhez szükséges űrlapmezőket. %>
+<%# Változók, amiket vár: %>
+<%# - formData: Objektum, ami hiba esetén visszatölti az űrlap adatait (opcionális) %>
+<%# - user: Objektum, a szerkesztendő felhasználó adatai (csak szerkesztéskor, opcionális) %>
+<%# - isEditMode: Boolean, jelzi, hogy szerkesztési vagy hozzáadási módban vagyunk-e %>
+
+<input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+<div class="row g-3">
+    <%# Bal oldali oszlop %>
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-bold">Alapadatok</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Felhasználónév <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="username" name="username" 
+                           value="<%= typeof formData !== 'undefined' && formData.username ? formData.username : (typeof user !== 'undefined' && user ? user.username : '') %>" 
+                           required minlength="3" pattern="^[a-zA-Z0-9áéíóöőúüűÁÉÍÓÖŐÚÜŰ_\-]{3,50}$">
+                    <div class="invalid-feedback">Felhasználónév megadása kötelező (min. 3 karakter, csak betűk, számok, '_' és '-').</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="fullname" class="form-label">Teljes név (Opcionális)</label>
+                    <input type="text" class="form-control" id="fullname" name="fullname" 
+                           value="<%= typeof formData !== 'undefined' && formData.fullname ? formData.fullname : (typeof user !== 'undefined' && user ? user.fullname : '') %>">
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">E-mail cím <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="email" name="email" 
+                           value="<%= typeof formData !== 'undefined' && formData.email ? formData.email : (typeof user !== 'undefined' && user ? user.email : '') %>" 
+                           required>
+                    <div class="invalid-feedback">Érvényes e-mail cím megadása kötelező.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-bold">Jelszó <%= isEditMode ? '(Módosítás - hagyd üresen, ha nem változik)' : 'Beállítása' %></div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="password" class="form-label">
+                        <%= isEditMode ? 'Új jelszó' : 'Jelszó' %> 
+                        <% if (!isEditMode) { %><span class="text-danger">*</span><% } %>
+                    </label>
+                    <input type="password" class="form-control" id="password" name="password" 
+                           <%= isEditMode ? '' : 'required' %> minlength="8" 
+                           aria-describedby="passwordHelp">
+                    <div id="passwordHelp" class="form-text">Legalább 8 karakter. <%= isEditMode ? 'Hagyd üresen, ha nem szeretnéd módosítani.' : '' %></div>
+                    <div class="invalid-feedback">A jelszónak legalább 8 karakternek kell lennie.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password_confirm" class="form-label">
+                        <%= isEditMode ? 'Új jelszó megerősítése' : 'Jelszó megerősítése' %>
+                        <% if (!isEditMode) { %><span class="text-danger">*</span><% } %>
+                    </label>
+                    <input type="password" class="form-control" id="password_confirm" name="password_confirm" 
+                           <%= isEditMode ? '' : 'required' %> minlength="8">
+                    <div class="invalid-feedback">Kérjük, erősítse meg a jelszót (egyeznie kell).</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%# Jobb oldali oszlop %>
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-bold">Jogosultságok és Csoport</div>
+            <div class="card-body">
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="is_admin" name="is_admin" value="1" 
+                           <% 
+                           let isAdminChecked = false;
+                           if (typeof formData !== 'undefined' && typeof formData.is_admin !== 'undefined') {
+                               isAdminChecked = formData.is_admin === '1' || formData.is_admin === true;
+                           } else if (typeof user !== 'undefined' && user) {
+                               isAdminChecked = user.is_admin;
+                           }
+                           %>
+                           <%= isAdminChecked ? 'checked' : '' %>>
+                    <label class="form-check-label" for="is_admin">
+                        Adminisztrátori jogosultság
+                    </label>
+                </div>
+
+                <div class="mb-3">
+                    <label for="user_group" class="form-label">Felhasználói Csoport</label>
+                    <select class="form-select form-select-sm" id="user_group" name="user_group">
+                        <% const groups = ['Mindenki', 'ELTE Diák', 'ELTE Dolgozó', 'Nyugdíjas', 'Egyéb Kedvezményezett']; %>
+                        <% groups.forEach(group => { %>
+                            <option value="<%= group %>" 
+                                <% 
+                                let groupSelected = false;
+                                if (typeof formData !== 'undefined' && formData.user_group === group) {
+                                    groupSelected = true;
+                                } else if (typeof user !== 'undefined' && user && user.user_group === group) {
+                                    groupSelected = true;
+                                } else if (group === 'Mindenki' && ((typeof formData === 'undefined' || !formData.user_group) && (typeof user === 'undefined' || !user || !user.user_group))) {
+                                    // Ha nincs formData és nincs user.user_group, vagy azok üresek, akkor a 'Mindenki' legyen az alapértelmezett
+                                    groupSelected = true;
+                                }
+                                %>
+                                <%= groupSelected ? 'selected' : '' %>>
+                                <%= group %>
+                            </option>
+                        <% }); %>
+                    </select>
+                    <div class="form-text">Az árak meghatározásánál lehet fontos.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr class="my-4">
+
+<div class="d-flex justify-content-end">
+    <a href="/admin/users" class="btn btn-outline-secondary me-2">Mégse</a>
+    <button type="submit" class="btn btn-primary">
+        <i class="fas fa-save me-1"></i> Felhasználó Mentése
+    </button>
+</div>

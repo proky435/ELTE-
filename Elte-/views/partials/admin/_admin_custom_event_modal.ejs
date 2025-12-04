@@ -1,0 +1,106 @@
+<%# publicHU/html/partials/admin/_admin_custom_event_modal.ejs %>
+<div class="modal fade" id="adminCustomEventModal" tabindex="-1" aria-labelledby="adminCustomEventModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="adminCustomEventForm" novalidate>
+                <input type="hidden" id="customEventIdInput" name="event_id">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="adminCustomEventModalLabel">Egyedi Esemény</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="customEventError" class="alert alert-danger" style="display: none;"></div>
+                    
+                    <div class="mb-3">
+                        <label for="customEventTitle" class="form-label">Esemény Címe <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control form-control-sm" id="customEventTitle" name="title" required maxlength="255">
+                        <div class="invalid-feedback">A cím megadása kötelező.</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="customEventFacility" class="form-label">Létesítmény <span class="text-danger">*</span></label>
+                            <select class="form-select form-select-sm" id="customEventFacility" name="facility_id" required>
+                                <option value="">-- Válasszon létesítményt --</option>
+                                <% if (typeof facilities !== 'undefined' && facilities.length > 0) { %>
+                                    <% facilities.forEach(facility => { %>
+                                        <option value="<%= facility.id %>"><%= facility.name %></option>
+                                    <% }); %>
+                                <% } %>
+                            </select>
+                            <div class="invalid-feedback">Létesítmény kiválasztása kötelező.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="customEventResource" class="form-label">Érintett Pálya/Terem (több is választható)</label>
+                            <%# JAVÍTVA: 'multiple' attribútum és a name='resource_ids' (a backend ezt várja tömbként) %>
+                            <select class="form-select form-select-sm" id="customEventResource" name="resource_ids" multiple size="5">
+                                <%# Dinamikusan töltődik a JS által a kiválasztott létesítmény alapján %>
+                                <option value="" disabled>-- Először válasszon létesítményt --</option>
+                            </select>
+                            <small class="form-text text-muted">Ha nincs kiválasztva, az esemény az egész létesítményre vonatkozik. Több pálya kijelöléséhez tartsa lenyomva a Ctrl (Windows) vagy Command (Mac) gombot.</small>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="customEventStart" class="form-label">Kezdés <span class="text-danger">*</span></label>
+                            <input type="datetime-local" class="form-control form-control-sm" id="customEventStart" name="start_time_local" required>
+                            <div class="invalid-feedback">Kezdési időpont megadása kötelező.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="customEventEnd" class="form-label">Vége <span class="text-danger">*</span></label>
+                            <input type="datetime-local" class="form-control form-control-sm" id="customEventEnd" name="end_time_local" required>
+                            <div class="invalid-feedback">Befejezési időpont megadása kötelező.</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                             <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" value="true" id="customEventAllDay" name="all_day">
+                                <label class="form-check-label" for="customEventAllDay">
+                                    Egész napos esemény
+                                </label>
+                            </div>
+                        </div>
+                         <div class="col-md-4 mb-3">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" value="true" id="customEventIsPublic" name="is_public">
+                                <label class="form-check-label" for="customEventIsPublic">
+                                    Publikus esemény (névvel megjelenik)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="customEventType" class="form-label">Esemény Típusa</label>
+                            <input type="text" class="form-control form-control-sm" id="customEventType" name="type" placeholder="Pl. custom, maintenance">
+                             <small class="form-text text-muted">Belső azonosító, pl. 'maintenance'</small>
+                        </div>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label for="customEventDescription" class="form-label">Leírás</label>
+                        <textarea class="form-control form-control-sm" id="customEventDescription" name="description" rows="3" maxlength="1000"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="customEventBackgroundColor" class="form-label">Háttérszín</label>
+                            <input type="color" class="form-control form-control-color form-control-sm" id="customEventBackgroundColor" name="background_color" value="#3788d8" title="Válasszon színt">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="customEventTextColor" class="form-label">Szövegszín</label>
+                            <input type="color" class="form-control form-control-color form-control-sm" id="customEventTextColor" name="text_color" value="#ffffff" title="Válasszon színt">
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Mégse</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveCustomEvent">Esemény Mentése</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

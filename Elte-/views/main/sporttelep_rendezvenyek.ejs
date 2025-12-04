@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: (typeof facility !== 'undefined' && facility && facility.name) ? `Rendezvények - ${facility.name}` : 'Rendezvények',
+        isAdminPage: false
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'sporttelepeink' }); %>
+
+    <% if (typeof facility !== 'undefined' && facility) { %>
+        <section class="hero-section hero-section-modern" style="<%= facility.image_url ? 'background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url(' + facility.image_url.replace(/'/g, "\\'") + '); background-size: cover; background-position: center; background-attachment: fixed;' : 'background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url(\'/images/facilities/facility-placeholder.png\'); background-size: cover; background-position: center; background-attachment: fixed;' %>">
+            <div class="hero-content container text-center">
+                <div class="hero-badge mb-3">
+                    <span class="badge bg-dark-subtle text-body px-3 py-2 rounded-pill">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Events & Services
+                        <% } else { %>
+                            Rendezvények & Szolgáltatások
+                        <% } %>
+                    </span>
+                </div>
+                <h1 class="display-2 fw-bold mb-4 text-white hero-title">
+                    <%= facility.name %>
+                </h1>
+                <p class="lead mb-4 text-white-75 hero-subtitle">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Discover events, services, and courses at our facility
+                    <% } else { %>
+                        Fedezze fel létesítményünk rendezvényeit, szolgáltatásait és tanfolyamait
+                    <% } %>
+                </p>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center bg-transparent">
+                        <li class="breadcrumb-item">
+                            <a href="/" class="text-white-75">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Home
+                                <% } else { %>
+                                    Kezdőlap
+                                <% } %>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="/sporttelepeink" class="text-white-75">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Sports Facilities
+                                <% } else { %>
+                                    Sporttelepeink
+                                <% } %>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="/sporttelep/<%= facility.slug %>" class="text-white-75"><%= facility.name %></a>
+                        </li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Events & Services
+                            <% } else { %>
+                                Rendezvények
+                            <% } %>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </section>
+
+        <%# ===== Fő Tartalom ===== %>
+        <main class="content-area container">
+
+            <%# === Tartalmi blokkok (egyelőre statikus tartalommal) === %>
+            <%# TODO: Ezeket a tartalmakat később adatbázisból kellene betölteni %>
+            <%# pl. a 'facilities' tábla új oszlopaiból (events_info, services_info, courses_info) %>
+
+            <section class="facility-content-block" id="rendezvenyek">
+                <h2>RENDEZVÉNYEK</h2>
+                <p>Rendezvényhelyszínként...</p>
+                <p>Mind a szabadtéri területek – mind a fedett csarnokban...</p>
+                <p>Rendezvényszervezésben jártas munkatársaink révén...</p>
+                <p><b>Ajánlatunk a rendezvények alatti étkezésre</b></p>
+                <p>Az épületben működő büfé igény szerint vállalja...</p>
+                <p>A rendezvényekkel kapcsolatos szolgáltatásokra minden esetben...</p>
+                <p>Szolgáltatásainkról bővebb tájékoztatást kaphatnak...</p>
+
+                <img src="/kepek/rendezveny_placeholder.jpg" alt="Rendezvény helyszín" style="border: 1px solid #4a4a4a; border-radius: 4px;">
+                <div style="text-align: center; margin-top: 20px;">
+                    <a href="/galeria?filter=rendezvenyek" class="cta-button">Tekintse meg képeinket...</a>
+                </div>
+            </section>
+
+            <section class="facility-content-block" id="szolgaltatasok">
+                <h2>EGYÉB SZOLGÁLTATÁSAINK</h2>
+                <div class="service-item"><h3>Animáció</h3><p>Vállaljuk rendezvények...</p></div>
+                <div class="service-item"><h3>Nyári táborozási lehetőségek</h3><p>Oktatási intézmények...</p></div>
+                <div class="service-item"><h3>Reklámfelület bérbeadása</h3><p>A Sportlétesítmény nagysága...</p></div>
+                <div class="service-item"><h3>Parkolás</h3><p>A Sportlétesítmény területén...</p><ul><li>...Óra díj...</li><li>...Napi díj...</li><li>...Éjszakai díj...</li><li>...Havi díj...</li></ul></div>
+            </section>
+
+            <section class="facility-content-block" id="tanfolyamok">
+                <h2>TANFOLYAMOK</h2>
+                <p><b>Kosárlabda</b></p>
+                <p>A Bogdánfy úti sportlétesítmény parkettás pályáján...</p>
+                <p>Az edzések helyszíne és időpontja...</p>
+                <p>Az érdeklődők bővebb tájékoztatást kaphatnak...</p>
+                <p><b>Triatlon</b></p>
+                <p>Az ELTE Bogdánfy úti Sporttelepén működik...</p>
+                <p>Bővebb tájékoztatás:</p>
+                <p>Borosnyay Virág: ...</p>
+                <p>Molnár Tamás: ...</p>
+                <p>Email: polythlonklub@gmail.com</p> <%# Itt a > jelet javítottam %>
+                <p>Honlap: <a href="http://polythlon.hu/" target="_blank" rel="noopener noreferrer">http://polythlon.hu/</a></p> <%# target és rel hozzáadva %>
+            </section>
+
+            <%# Aloldal Linkek - Dinamikusak és az aktuális kiemelve %>
+            <section class="facility-sublinks">
+                 <a href="/sporttelep/<%= facility.slug %>" class="sublink-button">
+                     <span class="icon"><i class="fas fa-info-circle"></i></span> Részletek <br> <small>Vissza</small>
+                 </a>
+                 <a href="/sporttelep/<%= facility.slug %>/palyak" class="sublink-button">
+                     <span class="icon"><i class="fas fa-futbol"></i></span> Sportpályák <br> <small>Tekintsd meg</small>
+                 </a>
+                 <a href="/sporttelep/<%= facility.slug %>/arak" class="sublink-button">
+                     <span class="icon"><i class="fas fa-tags"></i></span> Árak <br> <small>Tekintsd meg</small>
+                 </a>
+                 <a href="#" class="sublink-button current"> <%# Aktuális oldal %>
+                     <span class="icon"><i class="fas fa-calendar-alt"></i></span> Rendezvények <br> <small>Jelenlegi oldal</small>
+                 </a>
+                 <%# TODO: Házirend Link (ha van) %>
+                 <% if(facility.house_rules_url) { %>
+                      <a href="<%= facility.house_rules_url %>" target="_blank" class="sublink-button">
+                         <span class="icon"><i class="fas fa-file-alt"></i></span> Házirend <br> <small>Letöltés</small>
+                      </a>
+                 <% } else { %>
+                      <a href="#" class="sublink-button disabled" aria-disabled="true" onclick="return false;">
+                         <span class="icon"><i class="fas fa-file-alt"></i></span> Házirend <br> <small>Nem elérhető</small>
+                      </a>
+                 <% } %>
+             </section>
+
+             <section class="ad-rental-section">
+                <div class="container"> <%# Vagy anélkül, ha a main már container %>
+                    <h2>REKLÁMFELÜLET BÉRBEADÁSA</h2>
+                    <p>Hirdessen sporttelepeinken! Érjen el több ezer aktív, sportoló egyetemi polgárt és külső látogatót. Keressen minket egyedi ajánlatokért!</p>
+                    <%# Ez a link a Kapcsolat oldalra visz, jelezve a témát %>
+                    <a href="/kapcsolat?tema=reklam" class="cta-button inverse">Ajánlatkérés</a>
+                </div>
+            </section>
+
+        </main>
+    <% } else { %>
+        <%# Hiba ág, ha nem található a facility %>
+        <main class="content-area container">
+            <h1>A keresett sporttelep tartalma nem található</h1>
+            <p><a href="/sporttelepeink" class="btn btn-primary">Vissza a sporttelepek listájához</a></p>
+        </main>
+    <% } %>
+
+
+    <%# ===== Partials Beillesztése ===== %>
+    <%- include('../partials/_footer'); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+
+    <%# ===== JavaScript Fájlok ===== %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

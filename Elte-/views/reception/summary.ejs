@@ -1,0 +1,148 @@
+<%# views/reception/summary.ejs %>
+<%- include('../partials/reception/header', { title: 'Recepció - Napi Összesítő' }) %>
+
+<%- include('../partials/reception/navbar', { user: user, csrfToken: csrfToken, current: 'summary' }) %>
+
+        <div class="w-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Napi Összesítő</h1>
+                <button class="btn btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-2"></i>Nyomtatás</button>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row gx-3 gy-2 align-items-end">
+                        <div class="col-md-4">
+                            <label for="facilitySelector" class="form-label">Létesítmény:</label>
+                            <select id="facilitySelector" class="form-select">
+                                <% if (facilities.length > 0) { %>
+                                    <% facilities.forEach(facility => { %>
+                                        <option value="<%= facility.id %>"><%= facility.name %></option>
+                                    <% }); %>
+                                <% } else { %>
+                                    <option value="">Nincs hozzárendelt létesítmény</option>
+                                <% } %>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="datePicker" class="form-label">Dátum:</label>
+                            <input type="date" id="datePicker" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="summaryContainer">
+                <div class="text-center p-5"><div class="spinner-border"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/reception/footer') %>
+<%- include('../partials/_global_spinner') %>
+
+<script type="module">
+    import * as apiClient from '/js/modules/apiClient.js';
+    import { showToast } from '/js/modules/uiHelpers.js';
+
+    const facilitySelector = document.getElementById('facilitySelector');
+    const datePicker = document.getElementById('datePicker');
+    const summaryContainer = document.getElementById('summaryContainer');
+
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('hu-HU', { style: 'currency', currency: 'HUF', minimumFractionDigits: 0 }).format(value || 0);
+    }
+
+    function renderSummary(data) {
+        const { summary, details } = data;
+        summaryContainer.innerHTML = `
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card text-center h-100 bg-success-subtle border-success">
+                        <div class="card-body">
+                            <h5 class="card-title">Pályabevétel</h5>
+                            <p class="card-text fs-2 fw-bold">${formatCurrency(summary.bookingRevenue)}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center h-100 bg-info-subtle border-info">
+                        <div class="card-body">
+                            <h5 class="card-title">Termékbevétel</h5>
+                            <p class="card-text fs-2 fw-bold">${formatCurrency(summary.productRevenue)}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center h-100 bg-primary-subtle border-primary">
+                        <div class="card-body">
+                            <h5 class="card-title">Összesen</h5>
+                            <p class="card-text fs-2 fw-bold">${formatCurrency(summary.totalRevenue)}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mt-3">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Részletes Pályabevételek</div>
+                        <ul class="list-group list-group-flush">
+                            ${details.paidBookings.length > 0 ? details.paidBookings.map(b => `
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>${b.fullname || b.username} - ${b.resource_name}</span>
+                                    <strong>${formatCurrency(b.calculated_price)}</strong>
+                                </li>
+                            `).join('') : '<li class="list-group-item text-muted">Nincs fizetett foglalás.</li>'}
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Részletes Termékeladások</div>
+                        <ul class="list-group list-group-flush">
+                             ${details.productSales.length > 0 ? details.productSales.map(s => `
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>${s.quantity}x ${s.product_name}</span>
+                                    <strong>${formatCurrency(s.total_price)}</strong>
+                                </li>
+                            `).join('') : '<li class="list-group-item text-muted">Nincs termékeladás.</li>'}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    async function loadSummary() {
+        const facilityId = facilitySelector.value;
+        const selectedDate = datePicker.value;
+        if (!facilityId) return;
+
+        summaryContainer.innerHTML = '<div class="text-center p-5"><div class="spinner-border"></div></div>';
+        try {
+            const params = new URLSearchParams({ facility_id: facilityId, date: selectedDate });
+            const data = await apiClient.getReceptionSummary(params); // Itt egy új API hívás kell
+            if (data.success) {
+                renderSummary(data);
+            } else {
+                summaryContainer.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+            }
+        } catch (error) {
+            summaryContainer.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+        }
+    }
+
+    facilitySelector.addEventListener('change', loadSummary);
+    datePicker.addEventListener('change', loadSummary);
+    
+    // Kezdeti betöltés
+    if (facilitySelector.value) {
+        loadSummary();
+    } else {
+        summaryContainer.innerHTML = '<div class="alert alert-warning">Válasszon létesítményt az összesítő megtekintéséhez.</div>';
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<%# publicHU/html/admin/invoices_list.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: 'Számlák Kezelése', 
+        isAdminPage: true 
+    }); %>
+</head>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper">
+
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'invoices' }) %>
+
+    <main class="admin-content container py-4">
+
+        <%# === Modern Page Header === %>
+        <div class="modern-page-header mb-4">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Számlák</li>
+                </ol>
+            </nav>
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-file-invoice text-primary me-3"></i>
+                        Számlák Kezelése
+                    </h1>
+                    <p class="page-subtitle mb-0">Generált számlák megtekintése és kezelése</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/admin/invoices/create" class="btn btn-success">
+                        <i class="fas fa-file-plus"></i> Új számla létrehozása
+                    </a>
+                    <a href="/admin/invoices/generate" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Számla generálása
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <%# === Flash Üzenet Megjelenítés === %>
+        <% if (locals.success_msg && success_msg.length > 0 && success_msg[0] !== '') { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <%= success_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+        <% if (locals.error_msg && error_msg.length > 0 && error_msg[0] !== '') { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= error_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+
+        <div class="modern-card">
+            <div class="modern-card-header">
+                <i class="fas fa-list me-2"></i>Számlák Listája
+            </div>
+            <div class="modern-card-body p-0">
+                <% if (invoices && invoices.length > 0) { %>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Számlaszám</th>
+                                    <th>Ügyfél</th>
+                                    <th>Foglalás</th>
+                                    <th>Összeg</th>
+                                    <th>Kiállítás</th>
+                                    <th>Státusz</th>
+                                    <th class="text-center">Műveletek</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% invoices.forEach(invoice => { %>
+                                    <tr>
+                                        <td>
+                                            <strong><%= invoice.invoice_number %></strong>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong><%= invoice.user_fullname || invoice.username %></strong>
+                                                <br>
+                                                <small class="text-muted"><%= invoice.user_email %></small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <% if (invoice.booking_id) { %>
+                                                <a href="/admin/bookings/details/<%= invoice.booking_id %>" class="text-decoration-none">
+                                                    #<%= invoice.booking_id %>
+                                                </a>
+                                                <% if (invoice.start_time) { %>
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        <%= new Date(invoice.start_time).toLocaleDateString('hu-HU') %>
+                                                    </small>
+                                                <% } %>
+                                            <% } else { %>
+                                                -
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <strong class="text-success"><%= invoice.total_amount %> Ft</strong>
+                                        </td>
+                                        <td>
+                                            <%= new Date(invoice.issue_date).toLocaleDateString('hu-HU') %>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill 
+                                                <% if (invoice.status === 'paid') { %>
+                                                    text-bg-success
+                                                <% } else if (invoice.status === 'issued') { %>
+                                                    text-bg-warning
+                                                <% } else if (invoice.status === 'overdue') { %>
+                                                    text-bg-danger
+                                                <% } else { %>
+                                                    text-bg-secondary
+                                                <% } %>
+                                            ">
+                                                <% if (invoice.status === 'paid') { %>
+                                                    Fizetve
+                                                <% } else if (invoice.status === 'issued') { %>
+                                                    Kiállítva
+                                                <% } else if (invoice.status === 'overdue') { %>
+                                                    Lejárt
+                                                <% } else { %>
+                                                    <%= invoice.status %>
+                                                <% } %>
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="btn-group" role="group">
+                                                <a href="/admin/invoices/details/<%= invoice.id %>" 
+                                                   class="btn btn-sm btn-outline-primary" 
+                                                   title="Részletek">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="/admin/invoices/edit/<%= invoice.id %>" 
+                                                   class="btn btn-sm btn-outline-warning" 
+                                                   title="Szerkesztés">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="/admin/invoices/download/<%= invoice.id %>" 
+                                                   class="btn btn-sm btn-outline-success" 
+                                                   title="PDF letöltés">
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                                <form method="POST" 
+                                                      action="/admin/invoices/delete/<%= invoice.id %>"
+                                                      class="d-inline admin-delete-form needs-confirmation-admin"
+                                                      data-confirm-message="Biztosan törli a(z) <%= invoice.invoice_number %> számlát?"
+                                                      data-confirm-title="Számla Törlés Megerősítése">
+                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                    <button type="submit" 
+                                                            class="btn btn-sm btn-outline-danger" 
+                                                            title="Törlés">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } else { %>
+                    <div class="empty-state py-5">
+                        <div class="empty-state-icon mb-3 text-muted">
+                            <i class="fas fa-file-invoice"></i>
+                        </div>
+                        <h4 class="empty-state-title">Nincsenek számlák</h4>
+                        <p class="empty-state-text">Még nem lett generálva egyetlen számla sem.</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+    </main>
+
+    <%- include('../partials/admin/_admin_footer'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

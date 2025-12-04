@@ -1,0 +1,143 @@
+<%# views/reception/inventory.ejs %>
+<%- include('../partials/reception/header', { title: 'Recepció - Leltár' }) %>
+
+<%- include('../partials/reception/navbar', { user: user, csrfToken: csrfToken, current: 'inventory' }) %>
+
+        <div class="w-100">
+            <h1 class="mb-4">Leltározás</h1>
+            <%- include('../partials/admin/_messages') %>
+
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Termékek készlete</span>
+                    <select id="facilitySelector" class="form-select form-select-sm" style="width: 250px;">
+                        <% if (facilities.length > 0) { %>
+                            <% facilities.forEach(facility => { %>
+                                <option value="<%= facility.id %>"><%= facility.name %></option>
+                            <% }); %>
+                        <% } else { %>
+                            <option value="">Nincs hozzárendelt létesítmény</option>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="card-body">
+                    <form id="inventoryForm">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Termék</th>
+                                        <th class="text-center">Rendszer szerinti készlet</th>
+                                        <th style="width: 150px;" class="text-center">Valós készlet</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryTableBody">
+                                    <!-- A termékek ide kerülnek dinamikusan -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" id="saveInventoryBtn" class="btn btn-primary" disabled>
+                                <i class="fas fa-save me-2"></i>Leltár rögzítése
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/reception/footer') %>
+<%- include('../partials/_global_spinner') %>
+
+<script type="module">
+    import * as apiClient from '/js/modules/apiClient.js';
+    import { showToast } from '/js/modules/uiHelpers.js';
+
+    const facilitySelector = document.getElementById('facilitySelector');
+    const inventoryTableBody = document.getElementById('inventoryTableBody');
+    const inventoryForm = document.getElementById('inventoryForm');
+    const saveBtn = document.getElementById('saveInventoryBtn');
+
+    async function loadInventory() {
+        const facilityId = facilitySelector.value;
+        if (!facilityId) return;
+
+        inventoryTableBody.innerHTML = '<tr><td colspan="3" class="text-center"><div class="spinner-border"></div></td></tr>';
+        saveBtn.disabled = true;
+
+        try {
+            const data = await apiClient.getProducts({ facility_id: facilityId });
+            renderInventory(data.products);
+        } catch (error) {
+            inventoryTableBody.innerHTML = `<tr><td colspan="3" class="text-center text-danger">${error.message}</td></tr>`;
+        }
+    }
+
+    function renderInventory(groupedProducts) {
+        inventoryTableBody.innerHTML = '';
+        const categories = Object.keys(groupedProducts);
+
+        if (categories.length === 0) {
+            inventoryTableBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">Nincsenek termékek ebben a létesítményben.</td></tr>';
+            return;
+        }
+
+        categories.forEach(category => {
+            inventoryTableBody.innerHTML += `<tr><td colspan="3" class="fw-bold bg-light">${category}</td></tr>`;
+            groupedProducts[category].forEach(product => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${product.name}</td>
+                    <td class="text-center">${product.stock_quantity} db</td>
+                    <td>
+                        <input type="number" class="form-control form-control-sm inventory-input" 
+                               data-id="${product.id}" 
+                               value="${product.stock_quantity}" 
+                               min="0">
+                    </td>
+                `;
+                inventoryTableBody.appendChild(tr);
+            });
+        });
+        saveBtn.disabled = false;
+    }
+
+    inventoryForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Mentés...';
+
+        const inventoryData = {
+            facility_id: facilitySelector.value,
+            inventory: []
+        };
+
+        inventoryTableBody.querySelectorAll('.inventory-input').forEach(input => {
+            inventoryData.inventory.push({
+                id: input.dataset.id,
+                new_quantity: input.value
+            });
+        });
+
+        try {
+            const result = await apiClient.updateInventory(inventoryData);
+            showToast(result.message, 'success');
+            loadInventory(); // Frissítjük a nézetet az új készlettel
+        } catch (error) {
+            showToast(error.message, 'error');
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '<i class="fas fa-save me-2"></i>Leltár rögzítése';
+        }
+    });
+
+    facilitySelector.addEventListener('change', loadInventory);
+
+    // Kezdeti betöltés
+    loadInventory();
+</script>
+</body>
+</html>

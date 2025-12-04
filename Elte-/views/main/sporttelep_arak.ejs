@@ -1,0 +1,468 @@
+<%# publicHU/html/main/sporttelep_arak.ejs %> 
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light"> 
+<%# --- sporttelep_arak.ejs --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: (typeof facility !== 'undefined' && facility && facility.name) ? `Árak - ${facility.name}` : 'Árak',
+        isAdminPage: false
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<!-- DEBUG: <%= Object.entries(groupedPrices).map(([key, arr]) => key + ': ' + arr.length + ' ár').join(' | ') %> -->
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'sporttelepeink' }); %>
+
+    <% if (typeof facility !== 'undefined' && facility) { %>
+        <section class="hero-section hero-section-modern" style="<%= facility.image_url ? 'background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url(' + facility.image_url.replace(/'/g, "\\'") + '); background-size: cover; background-position: center; background-attachment: fixed;' : 'background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url(\'/images/facilities/facility-placeholder.png\'); background-size: cover; background-position: center; background-attachment: fixed;' %>">
+            <div class="hero-content container text-center">
+                <div class="hero-badge mb-3">
+                    <span class="badge bg-dark-subtle text-body px-3 py-2 rounded-pill">
+                        <i class="fas fa-tags me-2"></i>
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Pricing Information
+                        <% } else { %>
+                            Árak & Díjszabás
+                        <% } %>
+                    </span>
+                </div>
+                <h1 class="display-2 fw-bold mb-4 text-white hero-title">
+                    <%= facility.name %>
+                </h1>
+                <p class="lead mb-4 text-white-75 hero-subtitle">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        View current pricing and booking rates for our facilities
+                    <% } else { %>
+                        Tekintse meg aktuális árajánlatainkat és foglalási díjainkat
+                    <% } %>
+                </p>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center bg-transparent">
+                        <li class="breadcrumb-item">
+                            <a href="/" class="text-white-75">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Home
+                                <% } else { %>
+                                    Kezdőlap
+                                <% } %>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="/sporttelepeink" class="text-white-75">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Sports Facilities
+                                <% } else { %>
+                                    Sporttelepeink
+                                <% } %>
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="/sporttelep/<%= facility.slug %>" class="text-white-75"><%= facility.name %></a>
+                        </li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Prices
+                            <% } else { %>
+                                Árak
+                            <% } %>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </section>
+
+        <main class="content-area">
+            <%# === Quick Stats Section === %>
+            <section class="stats-section py-4 bg-body-secondary">
+                <div class="container">
+                    <div class="row text-center g-3">
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number h3 fw-bold text-primary mb-1">
+                                    <% if (typeof groupedPrices !== 'undefined' && Object.keys(groupedPrices).length > 0) { %>
+                                        <%= Object.keys(groupedPrices).length %>
+                                    <% } else { %>
+                                        0
+                                    <% } %>
+                                </div>
+                                <div class="stat-label small text-muted">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Court Types
+                                    <% } else { %>
+                                        Pályatípus
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number h3 fw-bold text-success mb-1">
+                                    <% let totalPrices = 0; %>
+                                    <% if (typeof groupedPrices !== 'undefined') { %>
+                                        <% Object.values(groupedPrices).forEach(prices => { totalPrices += prices.length; }); %>
+                                    <% } %>
+                                    <%= totalPrices %>
+                                </div>
+                                <div class="stat-label small text-muted">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Price Options
+                                    <% } else { %>
+                                        Ármegoldás
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number h3 fw-bold text-warning mb-1">HUF</div>
+                                <div class="stat-label small text-muted">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Currency
+                                    <% } else { %>
+                                        Pénznem
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-item">
+                                <div class="stat-number h3 fw-bold text-info mb-1">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-label small text-muted">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Per Hour
+                                    <% } else { %>
+                                        Óránként
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="container">
+                <section class="price-list-section py-5">
+                    <div class="text-center mb-5">
+                        <h2 class="display-5 fw-bold">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Pricing Overview
+                            <% } else { %>
+                                Árak Áttekintése
+                            <% } %>
+                        </h2>
+                        <p class="lead text-muted">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Current prices for <%= facility.name %> courts and services
+                            <% } else { %>
+                                <%= facility.name %> pályáinak és szolgáltatásainak aktuális árai
+                            <% } %>
+                        </p>
+                    </div>
+
+                <% let pricesAvailable = typeof groupedPrices !== 'undefined' && Object.keys(groupedPrices).length > 0; %>
+                <% if (pricesAvailable) { %>
+                    <div class="row row-cols-1 row-cols-lg-2 g-4"> <%# Nagyobb képernyőn 2 oszlopos %>
+                        <% Object.entries(groupedPrices).forEach(([resourceKey, prices]) => { %>
+                            <%# resourceKey formátuma: "Pálya Neve (Típus)" %>
+                            <div class="col">
+                                <div class="card h-100 shadow-sm price-card"> <%# Egyedi class + BS %>
+                                    <div class="card-header bg py-3">
+                                        <h3 class="h5 card-title mb-0 fw-semibold"><%= resourceKey %></h3> <%# Kiemelt szín, félkövér %>
+                                    </div>
+                                    <div class="card-body p-0"> <%# Padding eltávolítva, hogy a táblázat kitöltse %>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-striped table-hover mb-0 price-table-simple">
+                                                <thead class="table">
+                                                    <tr>
+                                                        <th>
+                                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                                Service / Description
+                                                            <% } else { %>
+                                                                Szolgáltatás / Leírás
+                                                            <% } %>
+                                                        </th>
+                                                        <th class="text-center">
+                                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                                For Whom?
+                                                            <% } else { %>
+                                                                Kinek szól?
+                                                            <% } %>
+                                                        </th>
+                                                        <th class="text-end">
+                                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                                Price
+                                                            <% } else { %>
+                                                                Ár
+                                                            <% } %>
+                                                        </th>
+                                                        <th class="text-center">
+                                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                                Unit
+                                                            <% } else { %>
+                                                                Egység
+                                                            <% } %>
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% prices.forEach(price => { %>
+                                                        <tr>
+                                                            <td><%= price.description || '-' %></td>
+                                                            <td class="text-center"><%= price.user_group %></td>
+                                                            <td class="text-end"><strong><%= price.price.toLocaleString('hu-HU', { style: 'currency', currency: 'HUF', minimumFractionDigits: 0, maximumFractionDigits: 0 }) %></strong></td>
+                                                            <td class="text-center"><%= price.unit %></td>
+                                                        </tr>
+                                                    <% }); %>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } %>
+                <% if (!pricesAvailable) { %>
+                    <div class="alert alert-info mt-4 text-center">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Currently no public prices are recorded for this facility. Please inquire at our contact information!
+                        <% } else { %>
+                            Ehhez a létesítményhez jelenleg nincsenek nyilvános árak rögzítve. Kérjük, érdeklődjön elérhetőségeinken!
+                        <% } %>
+                    </div>
+                <% } %>
+
+                <%# Dinamikusan betöltött Megjegyzések %>
+                <% if (facility.price_notes && facility.price_notes.trim() !== '') { %>
+                    <div class="price-notes alert-info mt-4 border rounded bg">
+                        <h4 class="h5 text-muted mb-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Important Information About Prices:
+                            <% } else { %>
+                                Fontos Tudnivalók az Árakkal Kapcsolatban:
+                            <% } %>
+                        </h4>
+                        <div class="notes-content small">
+                            <%- facility.price_notes %> <%# Unescaped HTML output %>
+                        </div>
+                    </div>
+                <% } %>
+            </section>
+
+            <%# Aloldal Linkek (Bootstrap Grid) %>
+            <section class="mt-5 pt-4 border-top">
+                <h3 class="text-center mb-4">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Additional Information
+                    <% } else { %>
+                        További Információk
+                    <% } %>
+                </h3>
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 facility-sublinks-bs">
+                    <div class="col">
+                        <a href="/sporttelep/<%= facility.slug %>" class="sublink-button d-flex flex-column justify-content-center align-items-center p-3">
+                            <span class="icon display-6 mb-2"><i class="fas fa-info-circle fa-fw"></i></span>
+                            <span class="fw-bold">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    DETAILS
+                                <% } else { %>
+                                    RÉSZLETEK
+                                <% } %>
+                            </span>
+                            <small class="d-block mt-1 text-white-50">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Contact, info
+                                <% } else { %>
+                                    Elérhetőség, infók
+                                <% } %>
+                            </small>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a href="/sporttelep/<%= facility.slug %>/palyak" class="sublink-button d-flex flex-column justify-content-center align-items-center p-3">
+                            <span class="icon display-6 mb-2"><i class="fas fa-futbol fa-fw"></i></span>
+                            <span class="fw-bold">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    SPORTS COURTS
+                                <% } else { %>
+                                    SPORTPÁLYÁK
+                                <% } %>
+                            </span>
+                            <small class="d-block mt-1 text-white-50">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    View them
+                                <% } else { %>
+                                    Tekintsd meg
+                                <% } %>
+                            </small>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a href="/sporttelep/<%= facility.slug %>/arak" class="sublink-button active d-flex flex-column justify-content-center align-items-center p-3" aria-current="page">
+                            <span class="icon display-6 mb-2"><i class="fas fa-tags fa-fw"></i></span>
+                            <span class="fw-bold">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    PRICES
+                                <% } else { %>
+                                    ÁRAK
+                                <% } %>
+                            </span>
+                            <small class="d-block mt-1 text-white-50">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Current page
+                                <% } else { %>
+                                    Jelenlegi oldal
+                                <% } %>
+                            </small>
+                        </a>
+                    </div>
+                     <div class="col">
+                        <a href="/sporttelep/<%= facility.slug %>/info" class="sublink-button d-flex flex-column justify-content-center align-items-center p-3">
+                            <span class="icon display-6 mb-2"><i class="fas fa-calendar-alt fa-fw"></i></span>
+                            <span class="fw-bold">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    INFO
+                                <% } else { %>
+                                    INFÓ
+                                <% } %>
+                            </span>
+                            <small class="d-block mt-1 text-white-50">
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Events, Services
+                                <% } else { %>
+                                    Rendezvények, Szolgáltatások
+                                <% } %>
+                            </small>
+                        </a>
+                    </div>
+                    <% if(facility.house_rules_url) { %>
+                        <div class="col">
+                            <a href="<%= facility.house_rules_url %>" target="_blank" rel="noopener noreferrer" class="sublink-button d-flex flex-column justify-content-center align-items-center p-3">
+                                <span class="icon display-6 mb-2"><i class="fas fa-file-alt fa-fw"></i></span>
+                                <span class="fw-bold">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        HOUSE RULES
+                                    <% } else { %>
+                                        HÁZIREND
+                                    <% } %>
+                                </span>
+                                <small class="d-block mt-1 text-white-50">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Download
+                                    <% } else { %>
+                                        Letöltés
+                                    <% } %>
+                                </small>
+                            </a>
+                        </div>
+                    <% } else { %>
+                        <div class="col">
+                            <span class="sublink-button disabled d-flex flex-column justify-content-center align-items-center p-3" aria-disabled="true">
+                                 <span class="icon display-6 mb-2"><i class="fas fa-file-alt fa-fw"></i></span>
+                                 <span class="fw-bold">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        HOUSE RULES
+                                    <% } else { %>
+                                        HÁZIREND
+                                    <% } %>
+                                </span>
+                                 <small class="d-block mt-1 text-white-50">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Not available
+                                    <% } else { %>
+                                        Nem elérhető
+                                    <% } %>
+                                </small>
+                            </span>
+                        </div>
+                    <% } %>
+                </div>
+            </section>
+
+            <%# CTA Szekció %>
+            <section class="cta-booking text-center my-5"> <%# my-5 a függőleges térközért %>
+                <div class="container">
+                    <h2>
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            COURT BOOKING
+                        <% } else { %>
+                            PÁLYAFOGLALÁS
+                        <% } %>
+                    </h2>
+                    <p>
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            View our available courts and book easily through our online system!
+                        <% } else { %>
+                            Tekintse meg szabad pályáinkat és foglaljon egyszerűen online rendszerünkön keresztül!
+                        <% } %>
+                    </p>
+                    <a href="/palyafoglalas?facility=<%= facility.slug %>" class="btn btn-success btn-lg cta-button">
+                        <i class="fas fa-calendar-check me-2"></i>
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Start Court Booking
+                        <% } else { %>
+                            Pályafoglalás Indítása
+                        <% } %>
+                    </a>
+                </div>
+            </section>
+            </div>
+
+        <% } else { %>
+            <div class="alert alert-danger text-center" role="alert">
+                 <h1 class="alert-heading">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Error
+                    <% } else { %>
+                        Hiba
+                    <% } %>
+                </h1>
+                 <p>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        The prices for the requested sports facility cannot be found.
+                    <% } else { %>
+                        A keresett sporttelep árai nem találhatóak.
+                    <% } %>
+                </p>
+                 <hr>
+                 <p class="mb-0">
+                    <a href="/sporttelepeink" class="btn btn-secondary">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Back to sports facilities list
+                        <% } else { %>
+                            Vissza a sporttelepek listájához
+                        <% } %>
+                    </a>
+                </p>
+            </div>
+        <% } %>
+    </main>
+
+</div> <%# .site-wrapper vége %>
+
+    <%- include('../partials/_footer'); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+
+    <%# === Kommentek a fájl végén === %>
+    <%#
+        EJS Sablon: publicHU/html/main/sporttelep_arak.ejs
+        Egy adott sporttelep árait listázza, erőforrásonként csoportosítva, kártyákban.
+        - facility: A létesítmény adatai.
+        - groupedPrices: Objektum, ahol a kulcsok az erőforrásnevek (típussal), az értékek pedig az árak tömbjei.
+        - Az aloldal linkek és a CTA szekció is itt van.
+        - A .price-notes szekció a facility.price_notes tartalmát jeleníti meg (HTML-ként).
+    %>
+</body>
+</html>

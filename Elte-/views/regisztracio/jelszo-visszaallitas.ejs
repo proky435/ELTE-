@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<%# --- jelszo-visszaallitas.ejs (Frissítve az azonnali validációhoz) --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: 'Új jelszó beállítása', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="false" data-is-admin="false">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: false, username: null }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: null }); %>
+
+    <section class="hero-section hero-section-simple">
+        <div class="hero-content container">
+            <h1><%= typeof title !== 'undefined' ? title : 'Új jelszó beállítása' %></h1>
+            <p class="breadcrumbs"><a href="/">Kezdőlap</a> &gt; Jelszó visszaállítás</p>
+        </div>
+    </section>
+
+    <main class="content-area container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6 col-xl-5">
+                <section class="password-reset-section p-4 p-md-5 border rounded shadow-sm bg-body-tertiary">
+                    <h2 class="text-center mb-4">Adja meg az új jelszavát</h2>
+
+                    <%# Flash üzenetek megjelenítése (res.locals-ból) %>
+                    <% if (locals.success_msg && success_msg.length > 0 && success_msg[0] !== '') { %>
+                        <% success_msg.forEach(function(msg) { %>
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                <%= msg %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezárás"></button>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                    <% if (locals.error_msg && error_msg.length > 0 && error_msg[0] !== '') { %>
+                        <% error_msg.forEach(function(msg) { %>
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <%= msg %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezárás"></button>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                    
+                    <form method="POST" action="/jelszo-visszaallitas" class="needs-validation" novalidate>
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                        <input type="hidden" id="reset_token" name="token" value="<%= typeof token !== 'undefined' ? token : '' %>">
+
+                        <div class="mb-3">
+                            <label for="reset_password" class="form-label">Új jelszó <span class="text-danger">*</span></label>
+                            <input 
+                                type="password" 
+                                id="reset_password" 
+                                name="password" 
+                                class="form-control" 
+                                required 
+                                minlength="8" 
+                                autofocus
+                                data-validate="required password"> <%# MODIFIED: data-validate hozzáadva %>
+                            <div class="form-text small text-muted">Legalább 8 karakter hosszúnak kell lennie.</div>
+                            <%# A JavaScript fogja ide beszúrni az invalid-feedback div-et, ha hiba van %>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reset_password_confirm" class="form-label">Új jelszó újra <span class="text-danger">*</span></label>
+                            <input 
+                                type="password" 
+                                id="reset_password_confirm" 
+                                name="password_confirm" 
+                                class="form-control" 
+                                required 
+                                minlength="8"
+                                data-validate="required"> <%# MODIFIED: data-validate hozzáadva (az egyezést a JS külön kezeli) %>
+                            <%# A JavaScript fogja ide beszúrni az invalid-feedback div-et, ha hiba van %>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">Új jelszó beállítása</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+
+</div> <%# .site-wrapper vége %>
+
+<%- include('../partials/_footer'); %>
+<%- include('../partials/_cookie_banner'); %>
+<%- include('../partials/_scroll_top'); %>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

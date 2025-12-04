@@ -1,0 +1,202 @@
+<%# publicHU/html/admin/recurring_bookings_list.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: 'Ismétlődő Foglalások', 
+        isAdminPage: true 
+    }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper">
+
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'recurring_bookings' }) %>
+
+<main class="admin-content" style="margin-left:220px; min-height:100vh; padding: 2rem;">
+    <!-- Modern Page Header -->
+    <div class="page-header fade-in">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h1 class="page-title mb-2">
+                    <i class="fas fa-repeat text-gradient me-3"></i>Ismétlődő Foglalási Sorozatok
+                </h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="modern-breadcrumb breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Ismétlődő Foglalások</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="header-actions">
+                <a href="/admin/recurring-bookings/add" class="btn btn-modern btn-success">
+                    <i class="fas fa-plus me-2"></i>Új Sorozat
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/admin/_messages') %> <%# Flash üzenetek partial-je %>
+
+    <!-- Modern Table Card -->
+    <div class="modern-table-card slide-in-up">
+        <div class="modern-card-header">
+            <i class="fas fa-list me-2"></i>Sorozatok Listája
+        </div>
+        <div class="card-body p-0">
+            <% if (typeof seriesList !== 'undefined' && seriesList.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover admin-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cím</th>
+                                <th>Létesítmény</th>
+                                <th>Erőforrás</th>
+                                <th>Nap</th>
+                                <th>Idősáv</th>
+                                <th>Sorozat Kezdete</th>
+                                <th>Sorozat Vége</th>
+                                <th>Gyakoriság</th>
+                                <th>Státusz</th>
+                                <th>Felhasználó</th>
+                                <th>Létrehozta</th>
+                                <th>Fizetés</th>
+                                <th class="text-center">Műveletek</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% seriesList.forEach(series => { %>
+                                <tr>
+                                    <td><%= series.id %></td>
+                                    <td><%= series.title || '-' %></td>
+                                    <td><%= series.facility_name %></td>
+                                    <td><%= series.resource_name %></td>
+                                    <td><%= series.day_of_week_text %></td>
+                                    <td><%= series.slot_start_time_formatted %> - <%= series.slot_end_time_formatted %></td>
+                                    <td><%= series.series_start_date_formatted %></td>
+                                    <td><%= series.series_end_date_formatted %></td>
+                                    <td><%= series.recurrence_frequency_text %></td>
+                                    <td>
+                                        <% if (series.status === 'active') { %><span class="badge bg-success"><%= series.status_text %></span><% } %>
+                                        <%  if (series.status === 'inactive') { %><span class="badge bg-warning text-dark"><%= series.status_text %></span><% } %>
+                                        <%  if (series.status === 'ended') { %><span class="badge bg-secondary"><%= series.status_text %></span><% } %>
+                                        <%  if (series.status === ''){ %><span class="badge bg-light text-dark border"><%= series.status_text %></span><% } %>
+                                    </td>
+                                    <td><%= series.assigned_user_username || '-' %></td>
+                                    <td><%= series.created_by_admin_username || '-' %></td>
+                                    <td>
+                                        <% if (series.payment_status_agg === 'paid') { %>
+                                            <span class="badge bg-success">Fizetett</span>
+                                        <% } else if (series.payment_status_agg === 'pending_payment') { %>
+                                            <span class="badge bg-warning text-dark">Fizetésre vár</span>
+                                        <% } else if (series.payment_status_agg === 'expired_unpaid') { %>
+                                            <span class="badge bg-danger">Lejárt</span>
+                                        <% } else if (series.payment_status_agg === 'mixed') { %>
+                                            <span class="badge bg-info text-dark">Vegyes</span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary">Nincs adat</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="/admin/recurring-bookings/edit/<%= series.id %>" class="btn btn-warning btn-sm" title="Szerkesztés">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        
+                                        <form method="POST" action="/admin/recurring-bookings/delete/<%= series.id %>" class="d-inline needs-confirmation-admin"
+                                              data-confirm-title="Sorozat Törlésének Megerősítése"
+                                              data-confirm-message="Biztosan törölni szeretné ezt az ismétlődő sorozatot (ID: <%= series.id %>)? A már legenerált foglalások NEM törlődnek automatikusan ezzel a művelettel, de a sorozathoz való kapcsolatuk megszűnik.">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <button type="submit" class="btn btn-danger btn-sm ms-1" title="Sorozat Törlése">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+
+                                        <%# ÚJ: Példányok Generálása Gomb (űrlappal) %>
+                                        <form method="POST" action="/admin/recurring-bookings/generate-instances/<%= series.id %>" class="d-inline needs-confirmation-admin"
+                                              data-confirm-title="Foglalási Példányok Generálása"
+                                              data-confirm-message="Biztosan legenerálja a foglalási példányokat ehhez a sorozathoz (ID: <%= series.id %>) a következő 4 hétre? Ez felülírhatja a korábban manuálisan törölt példányokat, ha az időszak átfedésben van.">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <button type="submit" class="btn btn-info btn-sm ms-1" title="Példányok Generálása (köv. 4 hét)">
+                                                <i class="fas fa-cogs"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="text-center text-muted p-4">Nincsenek még rögzített ismétlődő foglalási sorozatok.</p>
+            <% } %>
+        </div>
+    </div>
+
+    <%# === Modern Pagination === %>
+    <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+        <%
+            const maxPagesToShow = 5; 
+            let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+            let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+            if (endPage - startPage + 1 < maxPagesToShow) { 
+                startPage = Math.max(1, endPage - maxPagesToShow + 1); 
+            }
+            
+            // Összeállítjuk a query stringet a meglévő szűrőkből
+            let filterQueryString = '';
+            if (typeof activeFilters !== 'undefined') {
+                const activeFilterParams = new URLSearchParams();
+                if (activeFilters.facility) activeFilterParams.append('facility', activeFilters.facility);
+                if (activeFilters.status) activeFilterParams.append('status', activeFilters.status);
+                if (activeFilters.user) activeFilterParams.append('user', activeFilters.user);
+                filterQueryString = activeFilterParams.toString() ? activeFilterParams.toString() + '&' : '';
+            }
+        %>
+    
+        <nav aria-label="Sorozatok lapozó" class="mt-4 d-flex justify-content-center slide-in-up">
+            <ul class="pagination pagination-lg">
+                <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                    <a class="page-link" href="/admin/recurring-bookings?<%= filterQueryString %>page=<%= currentPage - 1 %>" aria-label="Előző">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+    
+                <% if (startPage > 1) { %>
+                    <li class="page-item"><a class="page-link" href="/admin/recurring-bookings?<%= filterQueryString %>page=1">1</a></li>
+                    <% if (startPage > 2) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+                <% } %>
+    
+                <% for(let i = startPage; i <= endPage; i++) { %>
+                    <li class="page-item <%= i === currentPage ? 'active' : '' %>" <%= i === currentPage ? 'aria-current="page"' : '' %>>
+                        <a class="page-link" href="/admin/recurring-bookings?<%= filterQueryString %>page=<%= i %>"><%= i %></a>
+                    </li>
+                <% } %>
+    
+                <% if (endPage < totalPages) { %>
+                    <% if (endPage < totalPages - 1) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+                    <li class="page-item"><a class="page-link" href="/admin/recurring-bookings?<%= filterQueryString %>page=<%= totalPages %>"><%= totalPages %></a></li>
+                <% } %>
+    
+                <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                    <a class="page-link" href="/admin/recurring-bookings?<%= filterQueryString %>page=<%= currentPage + 1 %>" aria-label="Következő">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    <% } %>
+    <%# === LAPOZÁS VÉGE === %>
+
+</main>
+</div>
+
+<%# ================================= %>
+
+    <%- include('../partials/admin/_admin_footer') %>
+    <%- include('../partials/modals/_confirmation_modal') %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>

@@ -1,0 +1,74 @@
+// =======================================================
+// Fájl: routes/mainRoutes.js (VÉGLEGES)
+// =======================================================
+
+const express = require('express');
+const router = express.Router();
+const csrf = require('csurf');
+const csrfProtection = csrf({ cookie: true });
+
+// === Controller és Middleware importok (Frissített útvonalakkal) ===
+
+// A controllerek a testvér-modul mappákból jönnek
+const mainController = require('./mainController'); 
+const authController = require('../auth/authController'); 
+
+// A middleware-ek a gyökér mappából jönnek, ezért kettőt kell visszalépni
+const { isLoggedIn } = require('../../middleware/authMiddleware');
+const { uploadIdCardImageMiddleware } = require('../../middleware/uploadMiddleware');
+
+// Debugger middleware (ha szükséges)
+function debugBodyCookiesHeaders(req, res, next) {
+    console.warn('[DEBUG] MULTER után req.body:', req.body);
+    console.warn('[DEBUG] MULTER után req.cookies:', req.cookies);
+    console.warn('[DEBUG] MULTER után req.headers:', req.headers);
+    next();
+}
+
+
+router.get('/', mainController.showHome);
+router.get('/partnereink', mainController.showPartners);
+router.get('/rolunk', mainController.showAbout);
+router.get('/kapcsolat', mainController.showContact);
+router.post('/urlap-feldolgozas', mainController.handleContactForm);
+router.get('/sporttelepeink', mainController.listFacilitiesPublic);
+router.get('/sporttelep/:slug', mainController.showFacilityDetails);
+router.get('/sporttelep/:slug/info', mainController.showFacilityInfo);
+router.get('/sporttelep/:slug/arak', mainController.showFacilityPrices);
+router.get('/sporttelep/:slug/rendezvenyek', mainController.showFacilityEvents);
+router.get('/sporttelep/:slug/palyak', mainController.showFacilityResources);
+router.get('/hirek', mainController.listNewsPublic);
+router.get('/hirek/:slug', mainController.showNewsDetails);
+router.get('/palyafoglalas', mainController.showPublicBookingTablePage);
+router.get('/galeria', mainController.showGalleryPublic);
+router.get('/aszf', mainController.showAszf);
+router.get('/impresszum', mainController.showImpresszum);
+router.get('/adatvedelem', mainController.showAdatvedelem);
+router.get('/dokumentumok', mainController.showDokumentumok);
+router.get('/profil', isLoggedIn, mainController.showUserProfile);
+router.get('/profil/jelszo-modositas', isLoggedIn, mainController.showPasswordChangeForm);
+router.post('/profil/jelszo-modositas', isLoggedIn, authController.handleProfilePasswordChange);
+router.post('/profil/igazolvany-feltoltes', isLoggedIn, uploadIdCardImageMiddleware.single('id_card_image'), csrfProtection, mainController.uploadIdCard);
+router.get('/fizetes/:bookingId', isLoggedIn, mainController.showPaymentPage);
+router.post('/fizetes/:bookingId/pay', isLoggedIn, mainController.handlePayment);
+router.post('/fizetes/recurring/:seriesId/pay', isLoggedIn, mainController.handleRecurringSeriesPayment);
+router.get('/fizetes/recurring/:seriesId', isLoggedIn, mainController.showRecurringPaymentPage);
+
+// === TESZT ROUTE: CSRF nélkül ===
+// (TESZT ROUTE törölve)
+
+module.exports = router;
+
+
+// Foglalásaim oldal (bejelentkezés szükséges)
+// router.get('/foglalasaim', isLoggedIn, mainController.showMyBookingsPage);
+
+// Adatvédelmi és egyéb statikus oldalak
+router.get('/adatvedelem', (req, res) => res.render('static/privacy', {
+    title: 'Adatvédelem',
+    user: req.user
+}));
+router.get('/aszf', (req, res) => res.render('static/terms', {
+    title: 'ÁSZF',
+    user: req.user
+}));

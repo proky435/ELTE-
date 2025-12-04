@@ -1,0 +1,159 @@
+<%# Developer Sidebar - Fejlesztői felület oldalsáv %>
+<div class="sidebar bg-dark text-white position-fixed h-100 d-flex flex-column" style="width: 220px; z-index: 1000;">
+    <!-- Sidebar Header -->
+    <div class="sidebar-header p-3 border-bottom border-secondary">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-code-slash fs-4 me-2 text-primary"></i>
+            <div>
+                <h6 class="mb-0 fw-bold">Developer</h6>
+                <small class="text-muted">Fejlesztői Felület</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="flex-grow-1 p-3">
+        <ul class="nav nav-pills flex-column">
+            <!-- Dashboard -->
+            <li class="nav-item mb-2">
+                <a href="/developer/dashboard" class="nav-link text-white <%= current === 'dashboard' ? 'active bg-primary' : '' %>">
+                    <i class="bi bi-speedometer2 me-2"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <!-- API Tesztelő -->
+            <li class="nav-item mb-2">
+                <a href="/developer/api-tester" class="nav-link text-white <%= current === 'api-tester' ? 'active bg-primary' : '' %>">
+                    <i class="bi bi-api me-2"></i>
+                    API Tesztelő
+                </a>
+            </li>
+
+            <!-- Konfigurációkezelő -->
+            <li class="nav-item mb-2">
+                <a href="/developer/config" class="nav-link text-white <%= current === 'config' ? 'active bg-primary' : '' %>">
+                    <i class="bi bi-gear me-2"></i>
+                    Konfiguráció
+                </a>
+            </li>
+
+            <!-- Log Nézegető -->
+            <li class="nav-item mb-2">
+                <a href="/developer/logs" class="nav-link text-white <%= current === 'logs' ? 'active bg-primary' : '' %>">
+                    <i class="bi bi-file-text me-2"></i>
+                    Log Nézegető
+                </a>
+            </li>
+
+            <!-- Adatbázis Böngésző -->
+            <li class="nav-item mb-2">
+                <a href="/developer/database" class="nav-link text-white <%= current === 'database' ? 'active bg-primary' : '' %>">
+                    <i class="bi bi-database me-2"></i>
+                    Adatbázis
+                </a>
+            </li>
+
+            <!-- Ütemező -->
+            <li class="nav-item mb-2">
+                <a href="/developer/scheduler" class="nav-link text-white <%= current === 'scheduler' ? 'active bg-primary' : '' %>">
+                    <i class="bi bi-clock me-2"></i>
+                    Ütemező
+                </a>
+            </li>
+
+            <!-- Teljesítmény Monitor -->
+            <li class="nav-item mb-2">
+                <a href="/developer/performance" class="nav-link text-white <%= current === 'performance' ? 'active bg-primary' : '' %>">
+                    <i class="bi bi-speedometer2 me-2"></i>
+                    Teljesítmény Monitor
+                </a>
+            </li>
+
+            <hr class="border-secondary my-3">
+
+            <!-- Rendszer Információk -->
+            <li class="nav-item mb-2">
+                <div class="text-muted small">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Rendszer Info
+                </div>
+            </li>
+
+            <!-- Gyors linkek -->
+            <li class="nav-item mb-1">
+                <a href="/admin" class="nav-link text-white-50 small">
+                    <i class="bi bi-shield-check me-2"></i>
+                    Admin Felület
+                </a>
+            </li>
+            
+            <li class="nav-item mb-1">
+                <a href="/manager" class="nav-link text-white-50 small">
+                    <i class="bi bi-person-badge me-2"></i>
+                    Manager Felület
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer p-3 border-top border-secondary">
+        <div class="d-flex align-items-center">
+            <div class="flex-grow-1">
+                <small class="text-muted d-block">Fejlesztő</small>
+                <small class="text-white fw-bold"><%= user.fullname || user.username %></small>
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-link text-white p-0" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/profile"><i class="bi bi-person me-2"></i>Profil</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Kijelentkezés</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Fejlesztői sidebar stílusok */
+    .sidebar {
+        background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%) !important;
+    }
+    
+    .sidebar .nav-link {
+        border-radius: 0.375rem;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+    
+    .sidebar .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.1) !important;
+        transform: translateX(5px);
+    }
+    
+    .sidebar .nav-link.active {
+        background: linear-gradient(135deg, var(--bs-primary), var(--bs-primary-dark)) !important;
+        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+    }
+    
+    .sidebar-header {
+        background: rgba(0, 0, 0, 0.2);
+    }
+    
+    .sidebar-footer {
+        background: rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Sötét téma támogatás */
+    [data-bs-theme="dark"] .sidebar {
+        background: linear-gradient(180deg, #0d1117 0%, #161b22 100%) !important;
+    }
+    
+    [data-bs-theme="dark"] .sidebar .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.15) !important;
+    }
+</style>

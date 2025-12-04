@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<%# --- hir-reszlet.ejs (Hír Részletező) --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: (typeof newsItem !== 'undefined' && newsItem && newsItem.title) ? newsItem.title : 'Hír', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'hirek' }); %> <%# Marad a hirek aktív %>
+
+    <%# Hero szekció (változatlan maradhat, vagy lehet egyszerűbb) %>
+    <section class="hero-section hero-section-hirek-reszlet">
+         <div class="hero-content container">
+             <%# A címet inkább a fő tartalomban jelenítjük meg %>
+             <h1>Hírek</h1> <%# Vagy valami általánosabb %>
+             <% if (typeof newsItem !== 'undefined' && newsItem) { %>
+                 <p class="breadcrumbs"><a href="/">Kezdőlap</a> &gt; <a href="/hirek">Hírek</a> &gt; <%= newsItem.title.substring(0, 50) %>...</p> <%# Rövidített cím a morzsában %>
+             <% } else { %>
+                 <p class="breadcrumbs"><a href="/">Kezdőlap</a> &gt; <a href="/hirek">Hírek</a></p>
+             <% } %>
+         </div>
+     </section>
+
+    <main class="container my-4 my-md-5"> <%# Konténer függőleges térközzel %>
+        <div class="row justify-content-center"> <%# Sor a tartalom középre igazításához (opcionális) %>
+            <div class="col-lg-9 news-detail-content"> <%# Oszlop a tartalomnak (max 9/12 széles nagy képernyőn) %>
+
+                <%# Ellenőrizzük, hogy megkaptuk-e a hír adatait %>
+                <% if (typeof newsItem !== 'undefined' && newsItem) { %>
+
+                    <article class="news-detail-item">
+
+                        <%# Hír Címe - nagyobb, margóval %>
+                        <h1 class="news-detail-title display-5 mb-3"><%= newsItem.title %></h1>
+
+                        <%# Metaadatok (Dátum, Szerző) - Bootstrap stílusokkal %>
+                        <div class="news-metadata mb-4 pb-3 border-bottom text-muted">
+                            <% if (newsItem.publish_date) { %>
+                                <span class="publish-date">
+                                    <i class="fas fa-calendar-alt fa-fw me-1"></i>Publikálva:
+                                    <%= new Date(newsItem.publish_date).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                                </span>
+                            <% } %>
+                            <% if (newsItem.author_username) { %>
+                                <span class="author ms-3"> <%# Kis térköz a kettő között %>
+                                    <i class="fas fa-user fa-fw me-1"></i>Szerző: <%= newsItem.author_username %>
+                                </span>
+                             <% } %>
+                        </div>
+
+                        <%# Kép (ha van) - Bootstrap osztályokkal %>
+                        <% if (newsItem.image_url) { %>
+                            <img src="<%= newsItem.image_url %>" alt="<%= newsItem.title %>" class="news-detail-image img-fluid rounded shadow-sm mb-4">
+                        <% } %>
+
+                        <%# PDF Melléklet (ha van) - Bootstrap osztályokkal %>
+                        <% if (newsItem.pdf_url) { %>
+                            <div class="news-pdf-attachment mb-4">
+                                <div class="alert alert-info d-flex align-items-center">
+                                    <i class="fas fa-file-pdf fa-3x me-3 text-danger"></i>
+                                    <div class="flex-grow-1">
+                                        <h5 class="alert-heading mb-2">
+                                            <i class="fas fa-paperclip me-2"></i>Melléklet
+                                        </h5>
+                                        <p class="mb-2">PDF dokumentum letöltése vagy megtekintése:</p>
+                                        <a href="<%= newsItem.pdf_url %>" target="_blank" class="btn btn-outline-danger btn-sm me-2">
+                                            <i class="fas fa-external-link-alt me-1"></i>Megnyitás új ablakban
+                                        </a>
+                                        <a href="<%= newsItem.pdf_url %>" download class="btn btn-danger btn-sm">
+                                            <i class="fas fa-download me-1"></i>Letöltés
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        <% } %>
+
+                        <%# Hír Törzse - margóval %>
+                        <%# Fontos: A `.news-content` osztályra vonatkozó CSS szabályok kellenek a `css.css`-ből! %>
+                        <div class="news-content mt-4">
+                            <%# Győződj meg róla, hogy a tartalom biztonságos (szerveroldalon szanitizált)! %>
+                            <%- newsItem.content %>
+                        </div>
+
+                    </article>
+
+                    <%# Vissza Gomb/Link - Bootstrap gombként %>
+                    <a href="/hirek" class="btn btn-outline-secondary mt-4 mb-3">
+                        <i class="fas fa-arrow-left me-2"></i>Vissza a Hírekhez
+                    </a>
+
+                <% } else { %>
+                    <%# Ha hiba van, vagy nem található a hír - Bootstrap Alert %>
+                    <div class="alert alert-warning" role="alert">
+                        <h4 class="alert-heading">Hír nem található</h4>
+                        <p>A keresett hír nem található vagy nem érhető el.</p>
+                        <hr>
+                        <a href="/hirek" class="btn btn-secondary btn-sm">Vissza a Hírek listájára</a>
+                    </div>
+                <% } %>
+
+            </div> <%# .news-detail-content / .col vége %>
+        </div> <%# .row vége %>
+    </main> <%# .container vége %>
+
+    </div> <%# .site-wrapper vége %>
+
+    <%# Partials %>
+    <%- include('../partials/_footer'); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+
+    <%# JavaScript Fájlok %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

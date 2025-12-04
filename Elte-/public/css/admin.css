@@ -1,0 +1,331 @@
+/* publicHU/css/admin.css */
+
+
+.admin-sidebar .nav-link.active-submenu {
+        font-weight: bold;
+        color: var(--bs-navbar-active-color, #fff); /* Bootstrap 5.3+ active color */
+    }
+    .admin-sidebar .nav-link.active-submenu::before {
+        content: "» "; /* Kis jelzés az aktív almenüpont előtt */
+        margin-left: -10px; /* Behúzás csökkentése, hogy ne lógjon ki */
+    }
+    .admin-sidebar .collapse .nav-link {
+        padding-left: 2rem; /* Behúzás az almenüpontoknak */
+    }
+    .admin-sidebar .nav-link .fa-chevron-down {
+        transition: transform 0.2s ease-in-out;
+    }
+    .admin-sidebar .nav-link[aria-expanded="true"] .fa-chevron-down {
+        transform: rotate(180deg);
+    }
+/* Stílusok kifejezetten az adminisztrációs felülethez */
+
+.schedule-custom-event {
+    /* Alapértelmezett stílus, ha nincs background_color/text_color megadva az eseményhez */
+    background-color: var(--bs-secondary-bg-subtle, #e9ecef); 
+    color: var(--bs-emphasis-color, #212529);
+    border-color: var(--bs-secondary, #adb5bd) !important; /* Fontos, hogy felülírja az alap .schedule-booking-ot */
+    /* További egyedi stílusok az egyedi eseményeknek */
+}
+.schedule-custom-event strong .status-icon { /* Ikon elrejtése vagy más ikon használata */
+    /* display: none; */
+}
+
+
+/* === Általános Admin Layout és Tartalom === */
+body[data-is-admin="true"] {
+    /* background-color: var(--bs-tertiary-bg); */ /* Opcionális: Eltérő alap háttér az admin felületnek */
+}
+
+.admin-content { /* Ezt a class-t add a <main> elemhez az admin oldalakon */
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+    /* min-height számítása a sticky footerhez, ha van admin specifikus footer magasság */
+}
+
+.admin-content > h1, 
+.admin-content > .h1 { /* Főcím az admin oldalakon */
+    font-family: var(--elte-font-headings, sans-serif);
+    font-size: 1.75rem; 
+    color: var(--bs-emphasis-color);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.admin-actions { /* Pl. "Új hozzáadása" gomb konténere */
+    margin-bottom: 1.5rem;
+    text-align: right;
+}
+
+/* === Admin Fejléc (Header) === */
+.admin-main-header {
+    background-color: var(--bs-dark);
+    color: var(--bs-light);
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    box-shadow: var(--bs-box-shadow-sm);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: sticky; /* Opcionális: sticky header */
+    top: 0;
+    z-index: 1025; /* Magasabb, mint a nav, de alacsonyabb, mint a top-bar */
+}
+.admin-header-title {
+    font-family: var(--elte-font-headings, sans-serif);
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+.admin-header-title a { color: var(--bs-light); text-decoration: none; }
+.admin-header-title a:hover { color: var(--bs-white); }
+.admin-header-title i { margin-right: 0.6rem; color: var(--bs-primary); }
+.admin-user-info .welcome-msg { color: var(--bs-light); font-size: 0.875rem; }
+.admin-user-info .welcome-msg strong { font-weight: 600; }
+.admin-main-header .theme-toggle-btn.btn-outline-secondary {
+    color: var(--bs-gray-400); /* Konkrét szín, vagy Bootstrap text-*-emphasis */
+    border-color: var(--bs-gray-500); /* Konkrét szín */
+    padding: 0.1rem 0.4rem; font-size: 0.8rem;
+}
+.admin-main-header .theme-toggle-btn.btn-outline-secondary:hover,
+.admin-main-header .theme-toggle-btn.btn-outline-secondary:focus {
+    color: var(--bs-light); background-color: var(--bs-gray-700); border-color: var(--bs-gray-600); /* Konkrét színek */
+}
+.admin-main-header .theme-toggle-btn.btn-outline-secondary i { vertical-align: middle; }
+.admin-main-header .admin-user-info .btn-outline-danger {
+    border-color: var(--bs-danger-border-subtle); color: var(--bs-danger-text-emphasis);
+    padding: 0.25rem 0.6rem; font-size: 0.8rem;
+}
+.admin-main-header .admin-user-info .btn-outline-danger:hover {
+    background-color: var(--bs-danger); color: var(--bs-light);
+}
+
+/* === Admin Navigációs Sáv === */
+.admin-main-nav.navbar {
+    background-color: var(--bs-secondary-bg); /* Világosabb háttér a navnak */
+    box-shadow: var(--bs-box-shadow-sm);
+    border-bottom: 1px solid var(--bs-border-color);
+    padding-top: 0; padding-bottom: 0;
+    position: sticky; /* Opcionális: sticky nav */
+    top: 50px; /* Igazítsd az admin-main-header magasságához, ha az sticky */
+    z-index: 1020; 
+}
+[data-bs-theme="dark"] .admin-main-nav.navbar {
+    background-color: var(--bs-gray-800); /* Konkrét sötét szín */
+    border-bottom-color: var(--bs-gray-700); /* Konkrét sötét szín */
+}
+.admin-main-nav .navbar-nav .nav-link {
+    font-family: var(--elte-font-sans-serif, sans-serif);
+    font-size: 0.9rem; font-weight: 500;
+    padding: 0.75rem 1rem;
+    color: var(--bs-nav-link-color, var(--bs-emphasis-color));
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+.admin-main-nav .navbar-nav .nav-link:hover {
+    color: var(--bs-primary);
+    border-bottom-color: var(--bs-primary-bg-subtle);
+}
+.admin-main-nav .navbar-nav .nav-link.active {
+    color: var(--bs-primary) !important;
+    font-weight: 600;
+    border-bottom-color: var(--bs-primary);
+}
+[data-bs-theme="dark"] .admin-main-nav .navbar-nav .nav-link { color: var(--bs-light); }
+[data-bs-theme="dark"] .admin-main-nav .navbar-nav .nav-link:hover { color: var(--bs-primary); border-bottom-color: var(--bs-primary-bg-subtle); }
+[data-bs-theme="dark"] .admin-main-nav .navbar-nav .nav-link.active { color: var(--bs-primary) !important; border-bottom-color: var(--bs-primary); }
+.admin-main-nav .navbar-nav .nav-link i.fa-fw {
+    width: 1.2em; margin-right: 0.5rem; opacity: 0.8;
+    color: var(--bs-secondary-color);
+}
+.admin-main-nav .navbar-nav .nav-link:hover i.fa-fw,
+.admin-main-nav .navbar-nav .nav-link.active i.fa-fw {
+    opacity: 1; color: var(--bs-primary);
+}
+[data-bs-theme="dark"] .admin-main-nav .navbar-nav .nav-link i.fa-fw { color: var(--bs-gray-500); /* Konkrét szín */ }
+[data-bs-theme="dark"] .admin-main-nav .navbar-nav .nav-link:hover i.fa-fw,
+[data-bs-theme="dark"] .admin-main-nav .navbar-nav .nav-link.active i.fa-fw { color: var(--bs-primary); }
+
+/* === Admin Dashboard Kártyák === */
+.dashboard-stat-card {
+    border-radius: var(--bs-border-radius-lg);
+    border: 1px solid var(--bs-border-color-translucent);
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    background-color: var(--bs-card-bg); /* Témafüggő */
+}
+.dashboard-stat-card:hover { transform: translateY(-4px); box-shadow: var(--bs-box-shadow); }
+.dashboard-stat-card .card-body { padding: 1.25rem; display: flex; flex-direction: column; height: 100%; }
+.dashboard-stat-card .card-title { font-weight: 500; color: var(--bs-secondary-color); font-size: 0.95rem; margin-bottom: 0.75rem !important; }
+.dashboard-stat-card .card-title i { margin-bottom: 0.5rem !important; }
+.dashboard-stat-card .card-text.display-6 { color: var(--bs-body-emphasis-color); margin-bottom: 1.25rem; font-weight: 600; flex-grow: 1; }
+.dashboard-stat-card .btn { font-weight: 500; }
+
+/* === Gyors Műveletek Lista (Dashboard) === */
+.quick-actions-list .list-group-item { padding: 0; border-left: none; border-right: none; background-color: transparent; }
+.quick-actions-list .list-group-item:first-child { border-top-left-radius: 0; border-top-right-radius: 0; }
+.quick-actions-list .list-group-item:last-child { border-bottom: none; }
+.quick-actions-list .list-group-item a { color: var(--bs-body-color); transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out; padding: 0.65rem 1rem; font-size: 0.9rem; display: block; text-decoration: none; }
+.quick-actions-list .list-group-item a:hover { background-color: var(--bs-tertiary-bg); color: var(--bs-primary); }
+.quick-actions-list .list-group-item a i.fa-fw { color: var(--bs-secondary-color); transition: color 0.15s ease-in-out; width: 1.3em; }
+.quick-actions-list .list-group-item a:hover i.fa-fw { color: var(--bs-primary); }
+
+/* === Admin Részletező Oldalak Kártyái (pl. Foglalás részletei) === */
+.admin-details-card {
+    border-radius: var(--bs-border-radius-lg);
+    border: 1px solid var(--bs-border-color-translucent);
+    background-color: var(--bs-card-bg);
+}
+.admin-details-card .card-header {
+    background-color: var(--bs-tertiary-bg);
+    border-bottom: 1px solid var(--bs-border-color);
+    padding-top: 0.75rem; padding-bottom: 0.75rem;
+    font-family: var(--elte-font-headings, sans-serif);
+    font-weight: 600; font-size: 1.05rem;
+}
+.admin-details-card .card-header i { color: var(--bs-secondary-color); }
+.admin-details-card .card-body dl.row dt { font-weight: 500; color: var(--bs-secondary-color); padding-top: 0.4rem; padding-bottom: 0.4rem; font-size: 0.9em; }
+.admin-details-card .card-body dl.row dd { color: var(--bs-body-emphasis-color); padding-top: 0.4rem; padding-bottom: 0.4rem; font-size: 0.9em; word-break: break-word; }
+.admin-details-card .card-body .btn { font-size: 0.85rem; }
+
+/* === Admin Táblázatok === */
+.admin-table { 
+    font-size: 0.9rem; 
+    margin-bottom: 0; 
+    border: 1px solid var(--bs-border-color); /* Külső keret */
+}
+.admin-table thead.table-light th, /* Ha Bootstrap osztályt használsz a thead-en */
+.admin-table > thead > tr > th {    /* Vagy általánosabban a th-ra */
+    background-color: var(--bs-secondary-bg); 
+    border-bottom-width: 2px;
+    font-weight: 600; font-size: 0.85em;
+    padding-top: 0.6rem; padding-bottom: 0.6rem;
+    white-space: nowrap;
+}
+.admin-table .badge { font-size: 0.75em; padding: 0.35em 0.6em; font-weight: 500; }
+.admin-table .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.8rem; }
+.admin-table-thumbnail {
+    max-width: 70px; max-height: 45px; height: auto; width: auto;
+    border-radius: var(--bs-border-radius-sm);
+    border: 1px solid var(--bs-border-color);
+    object-fit: cover;
+}
+
+/* === Admin Szűrő Űrlapok === */
+.admin-filter-form { /* Ezt az osztályt add a szűrő formokhoz */
+    background-color: var(--bs-tertiary-bg);
+    padding: 1rem 1.25rem;
+    border-radius: var(--bs-border-radius);
+    border: 1px solid var(--bs-border-color-translucent);
+    margin-bottom: 1.5rem; /* Térköz a táblázat/tartalom előtt */
+}
+.admin-filter-form .form-label {
+    margin-bottom: 0.25rem; color: var(--bs-secondary-color);
+    font-weight: 500; font-size: 0.8rem;
+}
+.admin-filter-form .form-select-sm,
+.admin-filter-form .form-control-sm {
+    font-size: 0.85rem;
+    border-radius: var(--bs-border-radius-sm);
+}
+
+/* === Admin Általános Űrlapok (Hozzáadás/Szerkesztés) === */
+/* Általában .card-body-ban vannak, így a Bootstrap stílusok érvényesülnek */
+.admin-content form .form-label { font-weight: 500; color: var(--bs-emphasis-color); }
+.admin-content form .form-control,
+.admin-content form .form-select { border-radius: var(--bs-border-radius); }
+.admin-content form .form-text { font-size: 0.8em; }
+.admin-content form hr { margin-top: 1.5rem; margin-bottom: 1.5rem; }
+.form-actions { /* Űrlap alján lévő gombok konténere */
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--bs-border-color);
+    text-align: right;
+}
+.form-actions .btn + .btn { margin-left: 0.5rem; }
+
+
+/* === Admin Napi Menetrend Táblázat (Schedule Table) === */
+.schedule-table-container { /* Konténer a görgethetőséghez, ha kell */
+    overflow-x: auto;
+    margin-bottom: 2rem;
+}
+.schedule-table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    border: 1px solid var(--bs-border-color);
+}
+.schedule-table th, 
+.schedule-table td {
+    border: 1px solid var(--bs-border-color);
+    padding: 0.25rem;
+    text-align: center;
+    vertical-align: top;
+    word-break: break-word;
+}
+.schedule-table th {
+    background-color: var(--bs-tertiary-bg);
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.25rem;
+    white-space: nowrap;
+}
+.schedule-table th:first-child { /* Idősáv oszlop */
+    width: 70px; /* Kicsit szélesebb */
+    font-size: 0.7rem;
+}
+.schedule-table td {
+    height: 30px; 
+    position: relative;
+}
+.schedule-table td.empty-slot {
+    cursor: pointer;
+    background-color: var(--bs-body-bg);
+    transition: background-color 0.15s ease-in-out;
+}
+.schedule-table td.empty-slot:hover {
+    background-color: var(--bs-primary-bg-subtle);
+}
+.schedule-booking {
+    position: absolute;
+    left: 1px; right: 1px; top: 1px; bottom: 1px;
+    border-radius: var(--bs-border-radius-sm);
+    padding: 3px 5px; /* Kicsit több padding */
+    font-size: 0.75rem; /* Kicsit nagyobb betű */
+    overflow: hidden; 
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    text-align: left;
+    z-index: 10;
+    cursor: pointer;
+    line-height: 1.3; /* Jobb olvashatóság */
+    box-shadow: var(--bs-box-shadow-sm);
+    border-width: 1px;
+    border-style: solid;
+}
+.schedule-booking:hover { opacity: 0.9; z-index: 11; box-shadow: var(--bs-box-shadow); }
+.schedule-booking strong { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; margin-bottom: 2px; }
+.schedule-booking small { display: block; opacity: 0.85; font-size: 0.9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+.schedule-booking .status-icon { font-size: 0.8em; margin-right: 3px; }
+/* Státusz színek (CSS változókból) */
+.schedule-booking.status-pending_payment { background-color: var(--fc-event-pending-bg-color, var(--bs-warning-bg-subtle)); border-color: var(--fc-event-pending-border-color, var(--bs-warning)); color: var(--fc-event-pending-text-color, var(--bs-warning-text-emphasis)); }
+.schedule-booking.status-paid { background-color: var(--fc-event-paid-bg-color, var(--bs-success-bg-subtle)); border-color: var(--fc-event-paid-border-color, var(--bs-success)); color: var(--fc-event-paid-text-color, var(--bs-success-text-emphasis)); }
+.schedule-booking.status-expired_unpaid { background-color: var(--fc-event-expired-bg-color, var(--bs-secondary-bg)); border-color: var(--fc-event-expired-border-color, var(--bs-secondary)); color: var(--fc-event-expired-text-color, var(--bs-secondary-color)); text-decoration: line-through;  }
+.schedule-booking.status-cancelled { background-color: var(--fc-event-cancelled-bg-color, var(--bs-danger-bg-subtle)); border-color: var(--fc-event-cancelled-border-color, var(--bs-danger)); color: var(--fc-event-cancelled-text-color, var(--bs-danger-text-emphasis)); text-decoration: line-through; opacity: 0.8; }
+
+
+/* Reszponzivitás az admin felületen */
+@media (max-width: 768px) {
+    .admin-content { padding: 1rem; margin-top: 0.5rem; }
+    .admin-content > h1, .admin-content > .h1 { font-size: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem;}
+    .admin-table th,
+    .admin-table td { padding: 0.5rem; font-size: 0.85rem; }
+    .admin-table td.text-center { white-space: normal; } /* Gombok törhetnek */
+    .admin-actions { text-align: left; }
+    .form-actions { text-align: left; }
+    .form-actions .btn { margin-left: 0; margin-right: 0.5rem; margin-bottom: 0.5rem; display: block; width: 100%; }
+    .form-actions .btn + .btn { margin-left: 0; margin-top: 0.5rem; }
+    .admin-main-nav.navbar { top: 46px; /* Igazítsd az admin header magasságához mobilon */ }
+}

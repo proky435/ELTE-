@@ -1,0 +1,443 @@
+<!-- Admin/Reception Booking Modal -->
+<div class="modal fade" id="newBookingModal" tabindex="-1" aria-labelledby="newBookingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form id="newBookingForm" method="POST" action="/api/bookings">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="newBookingModalLabel">
+                        <i class="fas fa-calendar-plus me-2"></i>
+                        Új foglalás létrehozása
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="newBookingErrorContainer" class="alert alert-danger d-flex align-items-center d-none">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <div id="newBookingErrorText"></div>
+                    </div>
+                    
+                    <!-- Ár megjelenítés -->
+                    <div id="newBookingPriceDisplay" class="mb-4 text-center">
+                        <div class="card bg-light border-0">
+                            <div class="card-body py-3">
+                                <h6 class="card-title mb-2">
+                                    <i class="fas fa-tags text-success me-1"></i>
+                                    Becsült költség
+                                </h6>
+                                <div class="price-amount h2 text-success mb-0 fw-bold" id="priceAmount">
+                                    <i class="fas fa-calculator me-2"></i>Válassz időpontot
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Erőforrás információ -->
+                    <div class="mb-4">
+                        <div class="card border-primary border-opacity-25">
+                            <div class="card-body">
+                                <h6 class="card-title d-flex align-items-center mb-2">
+                                    <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                    Kiválasztott helyszín
+                                </h6>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-primary text-white">
+                                        <i class="fas fa-building"></i>
+                                    </span>
+                                    <input type="text" id="bookingResourceName" class="form-control form-control-lg fw-bold" disabled>
+                                    <input type="hidden" id="bookingResourceId" name="resourceId">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Időpont választás -->
+                    <div class="mb-4">
+                        <h6 class="mb-3 d-flex align-items-center">
+                            <i class="fas fa-clock text-info me-2"></i>
+                            Időpont beállítása
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="bookingStartTime" class="form-label fw-semibold">
+                                    <i class="fas fa-play text-success me-1"></i>
+                                    Kezdés ideje
+                                </label>
+                                <input type="datetime-local" id="bookingStartTime" name="start" class="form-control form-control-lg" required>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Válaszd ki a foglalás kezdésének időpontját
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="bookingEndTime" class="form-label fw-semibold">
+                                    <i class="fas fa-stop text-danger me-1"></i>
+                                    Befejezés ideje
+                                </label>
+                                <input type="datetime-local" id="bookingEndTime" name="end" class="form-control form-control-lg" required>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Válaszd ki a foglalás végének időpontját
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ügyfél típus választás - Admin/Reception funkció -->
+                    <div class="mb-4">
+                        <h6 class="mb-3 d-flex align-items-center">
+                            <i class="fas fa-users text-warning me-2"></i>
+                            Ki számára a foglalás?
+                        </h6>
+                        <div id="customerTypeSelector" class="card border-0 bg-light">
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="form-check form-check-card h-100">
+                                            <input class="form-check-input" type="radio" name="customerType" id="customerTypeUser" value="user" checked>
+                                            <label class="form-check-label d-flex flex-column align-items-center p-3 border rounded h-100" for="customerTypeUser">
+                                                <i class="fas fa-user-check text-primary fs-2 mb-2"></i>
+                                                <span class="fw-semibold">Regisztrált felhasználó</span>
+                                                <small class="text-muted text-center">Válassz a regisztrált felhasználók közül</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check form-check-card h-100">
+                                            <input class="form-check-input" type="radio" name="customerType" id="customerTypeGuest" value="guest">
+                                            <label class="form-check-label d-flex flex-column align-items-center p-3 border rounded h-100" for="customerTypeGuest">
+                                                <i class="fas fa-user-plus text-info fs-2 mb-2"></i>
+                                                <span class="fw-semibold">Vendég</span>
+                                                <small class="text-muted text-center">Nem regisztrált személy számára</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Felhasználó választás -->
+                    <div id="userSelectContainer" class="mb-4">
+                        <label for="bookingUser" class="form-label fw-semibold">
+                            <i class="fas fa-user text-primary me-1"></i>
+                            Felhasználó kiválasztása
+                        </label>
+                        <select id="bookingUser" name="user_id" class="form-select form-select-lg">
+                            <option value="">
+                                <i class="fas fa-user-circle"></i> -- Magamnak --
+                            </option>
+                            <% if (typeof users !== 'undefined') { %>
+                                <% users.forEach(user => { %>
+                                    <option value="<%= user.id %>"><%= user.fullname || user.username %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Ha üres marad, a foglalás a saját nevedre kerül
+                        </div>
+                    </div>
+                    
+                    <!-- Vendég neve -->
+                    <div id="guestNameContainer" class="mb-4" style="display: none;">
+                        <label for="guestName" class="form-label fw-semibold">
+                            <i class="fas fa-signature text-info me-1"></i>
+                            Vendég neve
+                        </label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text">
+                                <i class="fas fa-user"></i>
+                            </span>
+                            <input type="text" id="guestName" name="guest_name" class="form-control" placeholder="Add meg a vendég teljes nevét" disabled>
+                        </div>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            A vendég teljes neve szükséges a foglaláshoz
+                        </div>
+                    </div>
+
+                    <!-- Megjegyzés -->
+                    <div class="mb-4">
+                        <label for="bookingNotes" class="form-label fw-semibold">
+                            <i class="fas fa-sticky-note text-secondary me-1"></i>
+                            Megjegyzés <span class="text-muted">(opcionális)</span>
+                        </label>
+                        <textarea id="bookingNotes" name="notes" class="form-control" rows="3" placeholder="Itt adhatsz meg különleges kéréseket, megjegyzéseket a foglalással kapcsolatban..."></textarea>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            További információk, speciális igények
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0 p-4">
+                    <div class="d-flex justify-content-between w-100">
+                        <button type="button" class="btn btn-outline-secondary btn-lg px-4" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i>
+                            Mégse
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-lg px-4">
+                            <i class="fas fa-calendar-check me-2"></i>
+                            Foglalás rögzítése
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Admin booking modal enhancements */
+#newBookingModal .modal-content {
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+#newBookingModal .modal-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+    color: white;
+    border-radius: 15px 15px 0 0;
+    border: none;
+}
+
+#newBookingModal .modal-title {
+    font-weight: 600;
+}
+
+#newBookingModal .btn-close {
+    filter: brightness(0) invert(1);
+}
+
+#newBookingModal .modal-body {
+    padding: 2rem;
+}
+
+#newBookingModal .modal-footer {
+    border: none;
+    padding: 1.5rem 2rem;
+    background: #f8f9fa;
+}
+
+/* Form check card styles */
+.form-check-card .form-check-label {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+}
+
+.form-check-card .form-check-label:hover {
+    border-color: #0d6efd;
+    background: rgba(13, 110, 253, 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.form-check-card .form-check-input:checked + .form-check-label {
+    border-color: #0d6efd !important;
+    background: rgba(13, 110, 253, 0.1);
+    color: #0d6efd;
+    font-weight: 600;
+}
+
+/* Card enhancements */
+.card {
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.card.bg-light {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+}
+
+.card.border-primary {
+    border-color: rgba(13, 110, 253, 0.3) !important;
+}
+
+/* Form control enhancements */
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.form-control-lg, .form-select-lg {
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+}
+
+/* Input group styling */
+.input-group-text {
+    background: #0d6efd;
+    color: white;
+    border: 2px solid #0d6efd;
+    font-weight: 500;
+}
+
+/* Price display styling */
+#priceAmount {
+    color: #198754 !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Hide toastr messages in modals */
+#newBookingModal .toast-container,
+#newBookingModal #toast-container {
+    display: none !important;
+}
+
+/* Dark mode support */
+[data-bs-theme="dark"] #newBookingModal .modal-content {
+    background: #1a202c;
+    border: 1px solid #2d3748;
+}
+
+[data-bs-theme="dark"] #newBookingModal .modal-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+    border-bottom: 1px solid #2d3748;
+}
+
+[data-bs-theme="dark"] #newBookingModal .modal-body {
+    background: #1a202c;
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] #newBookingModal .modal-footer {
+    background: #1a202c;
+    border-top: 1px solid #2d3748;
+}
+
+[data-bs-theme="dark"] .card {
+    background: #2d3748 !important;
+    border-color: #4a5568;
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .card.bg-light {
+    background: #2d3748 !important;
+    border-color: #4a5568;
+}
+
+[data-bs-theme="dark"] .card.border-primary {
+    border-color: #4a5568 !important;
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+    background: #2d3748;
+    border-color: #4a5568;
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus {
+    background: #2d3748;
+    border-color: #0d6efd;
+    color: #e2e8f0;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+[data-bs-theme="dark"] .form-control::placeholder {
+    color: #a0aec0;
+}
+
+[data-bs-theme="dark"] .form-label {
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .form-text {
+    color: #a0aec0;
+}
+
+[data-bs-theme="dark"] .input-group-text {
+    background: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+}
+
+[data-bs-theme="dark"] .form-check-card .form-check-label {
+    background: #2d3748;
+    border-color: #4a5568;
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .form-check-card .form-check-label:hover {
+    background: #374151;
+    border-color: #0d6efd;
+}
+
+[data-bs-theme="dark"] .form-check-card .form-check-input:checked + .form-check-label {
+    background: rgba(13, 110, 253, 0.2);
+    border-color: #0d6efd !important;
+    color: #60a5fa;
+}
+
+[data-bs-theme="dark"] .alert-danger {
+    background: #7f1d1d;
+    border-color: #991b1b;
+    color: #fca5a5;
+}
+
+[data-bs-theme="dark"] h6,
+[data-bs-theme="dark"] .card-title {
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] small,
+[data-bs-theme="dark"] .text-muted {
+    color: #a0aec0 !important;
+}
+</style>
+
+<script>
+// Ez a szkript a modal saját logikáját kezeli, és a modals.js-től függetlenül működik.
+document.addEventListener('DOMContentLoaded', () => {
+    const newBookingModalEl = document.getElementById('newBookingModal');
+    if (!newBookingModalEl) return;
+
+    const userRadio = newBookingModalEl.querySelector('#customerTypeUser');
+    const guestRadio = newBookingModalEl.querySelector('#customerTypeGuest');
+    const userSelectDiv = newBookingModalEl.querySelector('#userSelectContainer');
+    const guestInputDiv = newBookingModalEl.querySelector('#guestNameContainer');
+    const userSelect = newBookingModalEl.querySelector('#bookingUser');
+    const guestInput = newBookingModalEl.querySelector('#guestName');
+
+    function toggleCustomerType() {
+        if (guestRadio.checked) {
+            userSelectDiv.style.display = 'none';
+            guestInputDiv.style.display = 'block';
+            userSelect.disabled = true;
+            guestInput.disabled = false;
+            guestInput.required = true;
+        } else {
+            userSelectDiv.style.display = 'block';
+            guestInputDiv.style.display = 'none';
+            userSelect.disabled = false;
+            guestInput.disabled = true;
+            guestInput.required = false;
+        }
+    }
+
+    userRadio.addEventListener('change', toggleCustomerType);
+    guestRadio.addEventListener('change', toggleCustomerType);
+    
+    // Alaphelyzetbe állítás a modal megnyitásakor
+    newBookingModalEl.addEventListener('show.bs.modal', () => {
+        userRadio.checked = true;
+        toggleCustomerType();
+    });
+});
+</script>

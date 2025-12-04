@@ -1,0 +1,763 @@
+<%# publicHU/html/admin/facility_form.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof titleAction !== 'undefined' ? titleAction : 'Létesítmény Kezelése', 
+        isAdminPage: true 
+    }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+    <%# TinyMCE script %>
+    <script src="https://cdn.tiny.cloud/1/4bz1pmnnmvkckep6wkr78zqau76advk15p2bn50l8nmioyoi/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+    
+    <style>
+        .image-upload-zone, .pdf-upload-zone {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #f8f9fa;
+        }
+        
+        .image-upload-zone:hover, .pdf-upload-zone:hover {
+            border-color: #0d6efd;
+            background: #f0f8ff;
+        }
+        
+        .image-upload-zone.dragover, .pdf-upload-zone.dragover {
+            border-color: #0d6efd;
+            background: #e7f3ff;
+            transform: scale(1.02);
+        }
+        
+        .pdf-upload-zone {
+            border-color: #dc3545;
+        }
+        
+        .pdf-upload-zone:hover {
+            border-color: #dc3545;
+            background: #fff5f5;
+        }
+        
+        .pdf-upload-zone.dragover {
+            border-color: #dc3545;
+            background: #ffe6e6;
+        }
+        
+        .current-image-preview {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .upload-progress {
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; height: 0; }
+            to { opacity: 1; height: auto; }
+        }
+    </style>
+</head>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper">
+
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'facilities' }) %>
+
+    <main class="admin-content" style="margin-left:220px; min-height:100vh; padding: 2rem;">
+        <!-- Modern Page Header -->
+        <div class="page-header fade-in">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-building text-gradient me-3"></i><%= typeof titleAction !== 'undefined' ? titleAction : 'Létesítmény Kezelése' %>
+                    </h1>
+                    <nav aria-label="breadcrumb">
+                        <ol class="modern-breadcrumb breadcrumb">
+                            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="/admin/facilities">Létesítmények</a></li>
+                            <li class="breadcrumb-item active" aria-current="page"><%= typeof facility !== 'undefined' && facility && facility.id ? 'Szerkesztés' : 'Új létesítmény' %></li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <%- include('../partials/admin/_messages') %>
+
+        <form method="POST" 
+              id="facilityForm" <%# Hozzáadva: egyedi ID az űrlapnak %>
+              action="<%= typeof facility !== 'undefined' && facility && facility.id ? '/admin/facilities/edit/' + facility.id : '/admin/facilities/add' %>" 
+              novalidate> <%# A 'needs-confirmation-admin' class eltávolítva, hogy a saját szkriptünk fusson %>
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+            <div class="row g-4">
+                <%# Bal oszlop: Fő adatok és leírások %>
+                <div class="col-lg-8">
+                    <div class="modern-card slide-in-up mb-3">
+                        <div class="modern-card-header">Alapadatok</div>
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Név <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-lg" id="name" name="name" value="<%= typeof formData !== 'undefined' && formData.name ? formData.name : (typeof facility !== 'undefined' && facility ? facility.name : '') %>" required>
+                                <div class="invalid-feedback">A név megadása kötelező.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="slug" class="form-label">Slug (URL rész)</label>
+                                <input type="text" class="form-control" id="slug" name="slug" value="<%= typeof formData !== 'undefined' && formData.slug ? formData.slug : (typeof facility !== 'undefined' && facility ? facility.slug : '') %>" pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$" aria-describedby="slugHelpFacility">
+                                <div id="slugHelpFacility" class="form-text">Hagyd üresen az automatikus generáláshoz a névből. Csak kisbetű, szám, kötőjel.</div>
+                                <div class="invalid-feedback">Érvénytelen slug formátum.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Cím</label>
+                                <input type="text" class="form-control" id="address" name="address" value="<%= typeof formData !== 'undefined' && formData.address ? formData.address : (typeof facility !== 'undefined' && facility ? facility.address : '') %>">
+                            </div>
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Rövid Leírás (Listázó oldalra)</label>
+                                <textarea class="form-control" id="description" name="description" rows="3"><%= typeof formData !== 'undefined' && formData.description ? formData.description : (typeof facility !== 'undefined' && facility ? facility.description : '') %></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header fw-bold bg py-3">Részletes Információk (Publikus oldalakra)</div>
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <label for="opening_hours" class="form-label">Nyitvatartás (soronként)</label>
+                                <textarea class="form-control" id="opening_hours" name="opening_hours" rows="4"><%= typeof formData !== 'undefined' && formData.opening_hours ? formData.opening_hours : (typeof facility !== 'undefined' && facility ? facility.opening_hours : '') %></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="transport_info" class="form-label">Megközelítés (Tömegközlekedés, soronként)</label>
+                                <textarea class="form-control" id="transport_info" name="transport_info" rows="4"><%= typeof formData !== 'undefined' && formData.transport_info ? formData.transport_info : (typeof facility !== 'undefined' && facility ? facility.transport_info : '') %></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="parking_details" class="form-label">Parkolási Információ (Részletes)</label>
+                                <textarea class="form-control tinymce-editor" id="parking_details" name="parking_details" rows="6"><%= typeof formData !== 'undefined' && formData.parking_details ? formData.parking_details : (typeof facility !== 'undefined' && facility ? facility.parking_details : '') %></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="events_info" class="form-label">Rendezvény Információk (HTML lehet)</label>
+                                <textarea class="form-control tinymce-editor" id="events_info" name="events_info" rows="8"><%= typeof formData !== 'undefined' && formData.events_info ? formData.events_info : (typeof facility !== 'undefined' && facility ? facility.events_info : '') %></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="services_info" class="form-label">Egyéb Szolgáltatások (HTML lehet)</label>
+                                <textarea class="form-control tinymce-editor" id="services_info" name="services_info" rows="8"><%= typeof formData !== 'undefined' && formData.services_info ? formData.services_info : (typeof facility !== 'undefined' && facility ? facility.services_info : '') %></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="courses_info" class="form-label">Tanfolyam Információk (HTML lehet)</label>
+                                <textarea class="form-control tinymce-editor" id="courses_info" name="courses_info" rows="8"><%= typeof formData !== 'undefined' && formData.courses_info ? formData.courses_info : (typeof facility !== 'undefined' && facility ? facility.courses_info : '') %></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="price_notes" class="form-label">Árakhoz Tartozó Megjegyzések (HTML lehet)</label>
+                                <textarea class="form-control tinymce-editor" id="price_notes" name="price_notes" rows="6"><%= typeof formData !== 'undefined' && formData.price_notes ? formData.price_notes : (typeof facility !== 'undefined' && facility ? facility.price_notes : '') %></textarea>
+                                <div class="form-text">Ezek a megjegyzések az Árak aloldal alján jelennek meg.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <%# Jobb oldali oszlop: Média és Kapcsolat %>
+                <div class="col-lg-4">
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header fw-bold bg py-3">Média</div>
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <label class="form-label">Listázó Kép</label>
+                                <% let facilityImgUrl = typeof formData !== 'undefined' && formData.image_url ? formData.image_url : (typeof facility !== 'undefined' && facility ? facility.image_url : ''); %>
+                                
+                                <!-- Drag and Drop Zone -->
+                                <div class="image-upload-zone" id="imageUploadZone" data-target="image_url">
+                                    <div class="upload-content">
+                                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                        <p class="mb-2"><strong>Húzza ide a képet</strong> vagy kattintson a tallózáshoz</p>
+                                        <p class="text-muted small">Támogatott formátumok: JPG, PNG, WebP (max 5MB)</p>
+                                        <input type="file" class="file-input" id="imageFileInput" accept="image/*" style="display: none;">
+                                    </div>
+                                    <div class="upload-progress" style="display: none;">
+                                        <div class="progress mb-2">
+                                            <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <small class="text-muted">Feltöltés...</small>
+                                    </div>
+                                </div>
+                                
+                                <!-- Current Image Preview -->
+                                <div class="current-image-preview" id="currentImagePreview" <% if (!facilityImgUrl) { %>style="display: none;"<% } %>>
+                                    <div class="d-flex align-items-center justify-content-between bg-light p-3 rounded mt-2">
+                                        <div class="d-flex align-items-center">
+                                            <img src="<%= facilityImgUrl %>" alt="Jelenlegi kép" class="img-thumbnail me-3" style="max-height: 80px; object-fit: cover;">
+                                            <div>
+                                                <div class="fw-bold">Jelenlegi kép</div>
+                                                <small class="text-muted">Kép megtartva módosításkor</small>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeCurrentImage('image_url')">
+                                            <i class="fas fa-trash"></i> Eltávolítás
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Hidden input for URL -->
+                                <input type="hidden" id="image_url" name="image_url" value="<%= facilityImgUrl %>">
+                                
+                                <!-- Manual URL input (fallback) -->
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleManualInput('image_url')">
+                                        <i class="fas fa-link"></i> Manuális URL megadás
+                                    </button>
+                                </div>
+                                <div class="manual-url-input mt-2" id="manualImageUrl" style="display: none;">
+                                    <input type="url" class="form-control" placeholder="Kép URL megadása" onchange="updateImageFromManualUrl(this, 'image_url')">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Hero Kép (Részletező oldal tetejére)</label>
+                                <% let facilityHeroImgUrl = typeof formData !== 'undefined' && formData.hero_image_url ? formData.hero_image_url : (typeof facility !== 'undefined' && facility ? facility.hero_image_url : ''); %>
+                                
+                                <!-- Drag and Drop Zone -->
+                                <div class="image-upload-zone" id="heroImageUploadZone" data-target="hero_image_url">
+                                    <div class="upload-content">
+                                        <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                                        <p class="mb-2"><strong>Húzza ide a hero képet</strong> vagy kattintson a tallózáshoz</p>
+                                        <p class="text-muted small">Támogatott formátumok: JPG, PNG, WebP (max 5MB)</p>
+                                        <input type="file" class="file-input" id="heroImageFileInput" accept="image/*" style="display: none;">
+                                    </div>
+                                    <div class="upload-progress" style="display: none;">
+                                        <div class="progress mb-2">
+                                            <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <small class="text-muted">Feltöltés...</small>
+                                    </div>
+                                </div>
+                                
+                                <!-- Current Hero Image Preview -->
+                                <div class="current-image-preview" id="currentHeroImagePreview" <% if (!facilityHeroImgUrl) { %>style="display: none;"<% } %>>
+                                    <div class="d-flex align-items-center justify-content-between bg-light p-3 rounded mt-2">
+                                        <div class="d-flex align-items-center">
+                                            <img src="<%= facilityHeroImgUrl %>" alt="Jelenlegi hero kép" class="img-thumbnail me-3" style="max-height: 60px; object-fit: cover;">
+                                            <div>
+                                                <div class="fw-bold">Jelenlegi hero kép</div>
+                                                <small class="text-muted">Kép megtartva módosításkor</small>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeCurrentImage('hero_image_url')">
+                                            <i class="fas fa-trash"></i> Eltávolítás
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Hidden input for URL -->
+                                <input type="hidden" id="hero_image_url" name="hero_image_url" value="<%= facilityHeroImgUrl %>">
+                                
+                                <!-- Manual URL input (fallback) -->
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleManualInput('hero_image_url')">
+                                        <i class="fas fa-link"></i> Manuális URL megadás
+                                    </button>
+                                </div>
+                                <div class="manual-url-input mt-2" id="manualHeroImageUrl" style="display: none;">
+                                    <input type="url" class="form-control" placeholder="Hero kép URL megadása" onchange="updateImageFromManualUrl(this, 'hero_image_url')">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="map_embed_url" class="form-label">Google Maps Beágyazó Kód (iframe)</label>
+                                <textarea class="form-control" id="map_embed_url" name="map_embed_url" rows="4" aria-describedby="mapEmbedHelp"><%= typeof formData !== 'undefined' && formData.map_embed_url ? formData.map_embed_url : (typeof facility !== 'undefined' && facility ? facility.map_embed_url : '') %></textarea>
+                                <div id="mapEmbedHelp" class="form-text">A teljes &lt;iframe...&gt;...&lt;/iframe&gt; kódot másold be.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header fw-bold bg py-3">Kapcsolati Adatok</div>
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <label for="parking_info" class="form-label">Parkolási Infó (Rövid, gyorsinfó sávba)</label>
+                                <input type="text" class="form-control" id="parking_info" name="parking_info" value="<%= typeof formData !== 'undefined' && formData.parking_info ? formData.parking_info : (typeof facility !== 'undefined' && facility ? facility.parking_info : '') %>">
+                            </div>
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Központi Telefon</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" value="<%= typeof formData !== 'undefined' && formData.phone ? formData.phone : (typeof facility !== 'undefined' && facility ? facility.phone : '') %>">
+                            </div>
+                            <div class="mb-3">
+                                <label for="contact_person" class="form-label">Kontakt Személy</label>
+                                <input type="text" class="form-control" id="contact_person" name="contact_person" value="<%= typeof formData !== 'undefined' && formData.contact_person ? formData.contact_person : (typeof facility !== 'undefined' && facility ? facility.contact_person : '') %>">
+                            </div>
+                             <div class="mb-3">
+                                 <label for="contact_email" class="form-label">Kontakt Email</label>
+                                 <input type="email" class="form-control" id="contact_email" name="contact_email" value="<%= typeof formData !== 'undefined' && formData.contact_email ? formData.contact_email : (typeof facility !== 'undefined' && facility ? facility.contact_email : '') %>">
+                             </div>
+                            <div class="mb-3">
+                                <label for="reception_phone" class="form-label">Porta / Recepció Telefon</label>
+                                <input type="tel" class="form-control" id="reception_phone" name="reception_phone" value="<%= typeof formData !== 'undefined' && formData.reception_phone ? formData.reception_phone : (typeof facility !== 'undefined' && facility ? facility.reception_phone : '') %>">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Házirend PDF</label>
+                                <% let facilityHouseRulesUrl = typeof formData !== 'undefined' && formData.house_rules_url ? formData.house_rules_url : (typeof facility !== 'undefined' && facility ? facility.house_rules_url : ''); %>
+                                
+                                <!-- PDF Drag and Drop Zone -->
+                                <div class="pdf-upload-zone" id="pdfUploadZone" data-target="house_rules_url">
+                                    <div class="upload-content">
+                                        <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                        <p class="mb-2"><strong>Húzza ide a PDF-et</strong> vagy kattintson a tallózáshoz</p>
+                                        <p class="text-muted small">Támogatott formátum: PDF (max 10MB)</p>
+                                        <input type="file" class="file-input" id="pdfFileInput" accept=".pdf,application/pdf" style="display: none;">
+                                    </div>
+                                    <div class="upload-progress" style="display: none;">
+                                        <div class="progress mb-2">
+                                            <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <small class="text-muted">Feltöltés...</small>
+                                    </div>
+                                </div>
+                                
+                                <!-- Current PDF Preview -->
+                                <div class="current-pdf-preview" id="currentPdfPreview" <% if (!facilityHouseRulesUrl) { %>style="display: none;"<% } %>>
+                                    <div class="d-flex align-items-center justify-content-between bg-light p-3 rounded mt-2">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-file-pdf fa-2x text-danger me-3"></i>
+                                            <div>
+                                                <div class="fw-bold">Jelenlegi házirend PDF</div>
+                                                <small class="text-muted">PDF megtartva módosításkor</small>
+                                                <% if (facilityHouseRulesUrl) { %>
+                                                    <div class="mt-1">
+                                                        <a href="<%= facilityHouseRulesUrl %>" target="_blank" class="btn btn-outline-primary btn-sm">
+                                                            <i class="fas fa-external-link-alt me-1"></i>Megtekintés
+                                                        </a>
+                                                    </div>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeCurrentPdf('house_rules_url')">
+                                            <i class="fas fa-trash"></i> Eltávolítás
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Hidden input for URL -->
+                                <input type="hidden" id="house_rules_url" name="house_rules_url" value="<%= facilityHouseRulesUrl %>">
+                                
+                                <!-- Manual URL input (fallback) -->
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleManualPdfInput('house_rules_url')">
+                                        <i class="fas fa-link"></i> Manuális URL megadás
+                                    </button>
+                                </div>
+                                <div class="manual-url-input mt-2" id="manualPdfUrl" style="display: none;">
+                                    <input type="url" class="form-control" placeholder="PDF URL megadása" onchange="updatePdfFromManualUrl(this, 'house_rules_url')">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-end">
+                <a href="/admin/facilities" class="btn btn-outline-secondary me-2">Mégse</a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save fa-fw me-1"></i> Létesítmény Mentése
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <%- include('../partials/admin/_admin_footer'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+
+
+
+
+<!-- JAVÍTOTT SCRIPT BLOKK -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // TinyMCE inicializálása
+        if (typeof tinymce !== 'undefined') {
+            tinymce.init({
+                selector: '.tinymce-editor',
+                plugins: 'lists link image table code help wordcount',
+                toolbar: 'undo redo | blocks | bold italic | alignleft aligncenter alignright | bullist numlist outdent indent | link image | table | code | help',
+                entity_encoding: 'raw',
+                entities: '',
+                convert_urls: false,
+                relative_urls: false,
+                remove_script_host: false,
+                forced_root_block: 'p',
+                force_br_newlines: false,
+                force_p_newlines: true,
+                convert_newlines_to_brs: false
+            });
+        }
+
+        // Drag and Drop Image Upload inicializálása
+        initializeImageUpload();
+        
+        // Drag and Drop PDF Upload inicializálása
+        initializePdfUpload();
+
+        const form = document.getElementById('facilityForm');
+        const confirmationModalElement = document.getElementById('confirmationModal');
+        
+        if (form && confirmationModalElement) {
+            const confirmationModal = new bootstrap.Modal(confirmationModalElement);
+            const confirmBtn = document.getElementById('confirmActionBtn');
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                if (typeof tinymce !== 'undefined') {
+                    tinymce.triggerSave();
+                }
+
+                if (!form.checkValidity()) {
+                    event.stopPropagation();
+                    form.classList.add('was-validated');
+                    return;
+                }
+
+                const modalTitle = confirmationModalElement.querySelector('.modal-title');
+                const modalBody = confirmationModalElement.querySelector('.modal-body');
+                
+                if(modalTitle) modalTitle.textContent = 'Mentés megerősítése';
+                if(modalBody) modalBody.textContent = 'Biztosan menteni szeretné a változtatásokat?';
+
+                const newConfirmBtn = confirmBtn.cloneNode(true);
+                confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+
+                newConfirmBtn.addEventListener('click', function () {
+                    form.submit();
+                });
+                
+                confirmationModal.show();
+            });
+        }
+    });
+
+    // Image Upload Functions
+    function initializeImageUpload() {
+        const uploadZones = document.querySelectorAll('.image-upload-zone');
+        
+        uploadZones.forEach(zone => {
+            const targetField = zone.dataset.target;
+            const fileInput = zone.querySelector('.file-input');
+            
+            // Click to browse
+            zone.addEventListener('click', () => fileInput.click());
+            
+            // File input change
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileUpload(e.target.files[0], targetField);
+                }
+            });
+            
+            // Drag and drop events
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+            
+            zone.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+            });
+            
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileUpload(files[0], targetField);
+                }
+            });
+        });
+    }
+
+    function handleFileUpload(file, targetField) {
+        // Validate file
+        if (!file.type.startsWith('image/')) {
+            alert('Csak képfájlokat lehet feltölteni!');
+            return;
+        }
+        
+        if (file.size > 5 * 1024 * 1024) { // 5MB limit
+            alert('A fájl mérete nem lehet nagyobb 5MB-nál!');
+            return;
+        }
+        
+        // Show progress
+        const uploadZone = document.querySelector(`[data-target="${targetField}"]`);
+        const uploadContent = uploadZone.querySelector('.upload-content');
+        const uploadProgress = uploadZone.querySelector('.upload-progress');
+        const progressBar = uploadProgress.querySelector('.progress-bar');
+        
+        uploadContent.style.display = 'none';
+        uploadProgress.style.display = 'block';
+        
+        // Create FormData
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('type', targetField === 'hero_image_url' ? 'hero' : 'listing');
+        
+        // Upload file
+        fetch('/admin/facilities/upload-facility-image', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-Token': document.querySelector('input[name="_csrf"]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update hidden input
+                document.getElementById(targetField).value = data.imageUrl;
+                
+                // Show current image preview
+                updateImagePreview(targetField, data.imageUrl);
+                
+                // Reset upload zone
+                uploadContent.style.display = 'block';
+                uploadProgress.style.display = 'none';
+                progressBar.style.width = '0%';
+                
+                // Show success message
+                showToast('Kép sikeresen feltöltve!', 'success');
+            } else {
+                throw new Error(data.message || 'Feltöltési hiba');
+            }
+        })
+        .catch(error => {
+            console.error('Upload error:', error);
+            alert('Hiba a feltöltés során: ' + error.message);
+            
+            // Reset upload zone
+            uploadContent.style.display = 'block';
+            uploadProgress.style.display = 'none';
+            progressBar.style.width = '0%';
+        });
+    }
+
+    function updateImagePreview(targetField, imageUrl) {
+        const previewId = targetField === 'hero_image_url' ? 'currentHeroImagePreview' : 'currentImagePreview';
+        const preview = document.getElementById(previewId);
+        const img = preview.querySelector('img');
+        
+        img.src = imageUrl;
+        preview.style.display = 'block';
+    }
+
+    function removeCurrentImage(targetField) {
+        const previewId = targetField === 'hero_image_url' ? 'currentHeroImagePreview' : 'currentImagePreview';
+        const preview = document.getElementById(previewId);
+        
+        // Clear hidden input
+        document.getElementById(targetField).value = '';
+        
+        // Hide preview
+        preview.style.display = 'none';
+        
+        showToast('Kép eltávolítva', 'info');
+    }
+
+    function toggleManualInput(targetField) {
+        const manualInputId = targetField === 'hero_image_url' ? 'manualHeroImageUrl' : 'manualImageUrl';
+        const manualInput = document.getElementById(manualInputId);
+        
+        if (manualInput.style.display === 'none' || !manualInput.style.display) {
+            manualInput.style.display = 'block';
+        } else {
+            manualInput.style.display = 'none';
+        }
+    }
+
+    function updateImageFromManualUrl(input, targetField) {
+        const url = input.value.trim();
+        if (url) {
+            document.getElementById(targetField).value = url;
+            updateImagePreview(targetField, url);
+            showToast('Kép URL frissítve', 'success');
+        }
+    }
+
+    // PDF Upload Functions
+    function initializePdfUpload() {
+        const pdfUploadZone = document.getElementById('pdfUploadZone');
+        const pdfFileInput = document.getElementById('pdfFileInput');
+        
+        if (!pdfUploadZone || !pdfFileInput) return;
+        
+        // Click to browse
+        pdfUploadZone.addEventListener('click', () => pdfFileInput.click());
+        
+        // File input change
+        pdfFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handlePdfUpload(e.target.files[0]);
+            }
+        });
+        
+        // Drag and drop events
+        pdfUploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            pdfUploadZone.classList.add('dragover');
+        });
+        
+        pdfUploadZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            pdfUploadZone.classList.remove('dragover');
+        });
+        
+        pdfUploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            pdfUploadZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handlePdfUpload(files[0]);
+            }
+        });
+    }
+
+    function handlePdfUpload(file) {
+        // Validate file
+        if (file.type !== 'application/pdf') {
+            alert('Csak PDF fájlokat lehet feltölteni!');
+            return;
+        }
+        
+        if (file.size > 10 * 1024 * 1024) { // 10MB limit
+            alert('A fájl mérete nem lehet nagyobb 10MB-nál!');
+            return;
+        }
+        
+        // Show progress
+        const uploadZone = document.getElementById('pdfUploadZone');
+        const uploadContent = uploadZone.querySelector('.upload-content');
+        const uploadProgress = uploadZone.querySelector('.upload-progress');
+        const progressBar = uploadProgress.querySelector('.progress-bar');
+        
+        uploadContent.style.display = 'none';
+        uploadProgress.style.display = 'block';
+        
+        // Create FormData
+        const formData = new FormData();
+        formData.append('pdf', file);
+        
+        // Upload file
+        fetch('/admin/facilities/upload-house-rules-pdf', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-Token': document.querySelector('input[name="_csrf"]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update hidden input
+                document.getElementById('house_rules_url').value = data.pdfUrl;
+                
+                // Show current PDF preview
+                updatePdfPreview(data.pdfUrl);
+                
+                // Reset upload zone
+                uploadContent.style.display = 'block';
+                uploadProgress.style.display = 'none';
+                progressBar.style.width = '0%';
+                
+                // Show success message
+                showToast('PDF sikeresen feltöltve!', 'success');
+            } else {
+                throw new Error(data.message || 'Feltöltési hiba');
+            }
+        })
+        .catch(error => {
+            console.error('Upload error:', error);
+            alert('Hiba a feltöltés során: ' + error.message);
+            
+            // Reset upload zone
+            uploadContent.style.display = 'block';
+            uploadProgress.style.display = 'none';
+            progressBar.style.width = '0%';
+        });
+    }
+
+    function updatePdfPreview(pdfUrl) {
+        const preview = document.getElementById('currentPdfPreview');
+        const viewLink = preview.querySelector('a');
+        
+        if (viewLink) {
+            viewLink.href = pdfUrl;
+        }
+        preview.style.display = 'block';
+    }
+
+    function removeCurrentPdf(targetField) {
+        const preview = document.getElementById('currentPdfPreview');
+        
+        // Clear hidden input
+        document.getElementById(targetField).value = '';
+        
+        // Hide preview
+        preview.style.display = 'none';
+        
+        showToast('PDF eltávolítva', 'info');
+    }
+
+    function toggleManualPdfInput(targetField) {
+        const manualInput = document.getElementById('manualPdfUrl');
+        
+        if (manualInput.style.display === 'none' || !manualInput.style.display) {
+            manualInput.style.display = 'block';
+        } else {
+            manualInput.style.display = 'none';
+        }
+    }
+
+    function updatePdfFromManualUrl(input, targetField) {
+        const url = input.value.trim();
+        if (url) {
+            document.getElementById(targetField).value = url;
+            updatePdfPreview(url);
+            showToast('PDF URL frissítve', 'success');
+        }
+    }
+
+    function showToast(message, type = 'info') {
+        // Simple toast notification
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type} position-fixed`;
+        toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        toast.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close ms-auto" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.remove();
+            }
+        }, 3000);
+    }
+</script>
+
+</body>
+</html>

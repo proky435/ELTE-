@@ -1,0 +1,864 @@
+<%# publicHU/html/admin/settings.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<%# --- settings.ejs --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: 'Beállítások', 
+        isAdminPage: true 
+    }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+<%# Admin oldalon feltételezhetjük a bejelentkezett és admin állapotot %>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper"> <%# Sticky footerhez %>
+
+    <%# Admin Partials %>
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'settings' }) %> <%# Aktív menüpont jelzése %>
+
+    <main class="admin-content" style="margin-left:220px; min-height:100vh; padding: 2rem;">
+        <!-- Modern Page Header -->
+        <div class="page-header fade-in">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-cogs text-gradient me-3"></i>
+                        Beállítások
+                    </h1>
+                    <nav aria-label="breadcrumb">
+                        <ol class="modern-breadcrumb breadcrumb">
+                            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Beállítások</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <%- include('../partials/admin/_messages') %>
+        
+        <div class="row g-4">
+                <!-- Adminisztrátorok kezelése szekció -->
+            <div class="col-12">
+                <div class="modern-card slide-in-up mb-4">
+                    <div class="modern-card-header bg-primary">
+                        <i class="fas fa-user-shield me-2"></i>Adminisztrátorok Kezelése
+                    </div>
+                    <div class="card-body p-4">
+                            
+                            <!-- Szerepkör hozzáadása -->
+                            <div class="mb-4">
+                                <h6 class="fw-bold mb-3">Szerepkör hozzáadása</h6>
+                                
+                                <!-- Tab navigation -->
+                                <ul class="nav nav-tabs mb-3" id="roleTypeTabs" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link active" id="facility-role-tab" data-bs-toggle="tab" data-bs-target="#facility-role" type="button" role="tab">
+                                            <i class="fas fa-building me-1"></i>Intézmény-specifikus
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="global-role-tab" data-bs-toggle="tab" data-bs-target="#global-role" type="button" role="tab">
+                                            <i class="fas fa-globe me-1"></i>Globális
+                                        </button>
+                                    </li>
+                                </ul>
+                                
+                                <!-- Tab content -->
+                                <div class="tab-content" id="roleTypeTabContent">
+                                    <!-- Facility-specific role tab -->
+                                    <div class="tab-pane fade show active" id="facility-role" role="tabpanel">
+                                        <form id="addAdminForm" method="POST" action="/admin/settings/add-admin" class="needs-validation" novalidate>
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <div class="row g-3 align-items-end">
+                                                <div class="col-md-3">
+                                                    <label for="userSelect" class="form-label">Felhasználó</label>
+                                                    <select class="form-select" id="userSelect" name="user_id" required>
+                                                        <option value="">Válassz felhasználót...</option>
+                                                        <% if (typeof allUsers !== 'undefined' && allUsers) { %>
+                                                            <% allUsers.forEach(user => { %>
+                                                                <option value="<%= user.id %>" title="<%= user.email %>" data-username="<%= user.fullname || user.username %>" data-email="<%= user.email %>">
+                                                                    <%= user.fullname || user.username %> (<%= user.email %>)
+                                                                </option>
+                                                            <% }); %>
+                                                        <% } %>
+                                                    </select>
+                                                    <div class="invalid-feedback">Válassz egy felhasználót!</div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label for="facilitySelect" class="form-label">Intézmény</label>
+                                                    <select class="form-select" id="facilitySelect" name="facility_id" required>
+                                                        <option value="">Válassz intézményt...</option>
+                                                        <% if (typeof facilities !== 'undefined' && facilities) { %>
+                                                            <% facilities.forEach(facility => { %>
+                                                                <option value="<%= facility.id %>" data-name="<%= facility.name %>"><%= facility.name %></option>
+                                                            <% }); %>
+                                                        <% } %>
+                                                    </select>
+                                                    <div class="invalid-feedback">Válassz egy intézményt!</div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label for="roleSelect" class="form-label">Szerepkör</label>
+                                                    <select class="form-select" id="roleSelect" name="role_id" required>
+                                                        <option value="">Válassz szerepkört...</option>
+                                                        <% if (typeof roles !== 'undefined' && roles) { %>
+                                                            <% roles.forEach(role => { %>
+                                                                <option value="<%= role.id %>" title="<%= role.description %>" data-name="<%= role.name %>"><%= role.name %></option>
+                                                            <% }); %>
+                                                        <% } %>
+                                                    </select>
+                                                    <div class="invalid-feedback">Válassz egy szerepkört!</div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <button type="submit" class="btn btn-modern btn-primary w-100"><i class="fas fa-plus me-2"></i>Hozzáadás</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    
+                                    <!-- Global role tab -->
+                                    <div class="tab-pane fade" id="global-role" role="tabpanel">
+                                        <form id="addGlobalRoleForm" method="POST" action="/admin/settings/add-global-role" class="needs-validation" novalidate>
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <div class="row g-3 align-items-end">
+                                                <div class="col-md-4">
+                                                    <label for="globalUserSelect" class="form-label">Felhasználó</label>
+                                                    <select class="form-select" id="globalUserSelect" name="user_id" required>
+                                                        <option value="">Válassz felhasználót...</option>
+                                                        <% if (typeof allUsers !== 'undefined' && allUsers) { %>
+                                                            <% allUsers.forEach(user => { %>
+                                                                <option value="<%= user.id %>" title="<%= user.email %>" data-username="<%= user.fullname || user.username %>" data-email="<%= user.email %>">
+                                                                    <%= user.fullname || user.username %> (<%= user.email %>)
+                                                                </option>
+                                                            <% }); %>
+                                                        <% } %>
+                                                    </select>
+                                                    <div class="invalid-feedback">Válassz egy felhasználót!</div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label for="globalRoleSelect" class="form-label">Globális szerepkör</label>
+                                                    <select class="form-select" id="globalRoleSelect" name="role_id" required>
+                                                        <option value="">Válassz szerepkört...</option>
+                                                        <% if (typeof roles !== 'undefined' && roles) { %>
+                                                            <% roles.forEach(role => { %>
+                                                                <option value="<%= role.id %>" title="<%= role.description %>" data-name="<%= role.name %>"><%= role.name %></option>
+                                                            <% }); %>
+                                                        <% } %>
+                                                    </select>
+                                                    <div class="invalid-feedback">Válassz egy szerepkört!</div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <button type="submit" class="btn btn-modern btn-success w-100"><i class="fas fa-globe me-2"></i>Globális hozzáadás</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <hr>
+                            
+                            <!-- Jelenlegi adminisztrátorok intézményenként -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="fw-bold mb-0">Jelenlegi adminisztrátorok intézményenként</h6>
+                                    <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#facilityAdminsCollapse" aria-expanded="false">
+                                        <i class="fas fa-chevron-down me-1"></i>Megjelenítés/Elrejtés
+                                    </button>
+                                </div>
+                                <div class="collapse" id="facilityAdminsCollapse">
+                                    <% if (typeof adminsByFacility !== 'undefined' && adminsByFacility && adminsByFacility.length > 0) { %>
+                                        <div class="accordion" id="facilityAccordion">
+                                            <% adminsByFacility.forEach((facilityGroup, index) => { %>
+                                                <div class="accordion-item">
+                                                    <h2 class="accordion-header" id="facility-<%= index %>">
+                                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-<%= index %>" aria-expanded="false">
+                                                            <i class="fas fa-building me-2"></i><%= facilityGroup.facility.name %>
+                                                            <span class="badge bg-primary ms-2"><%= facilityGroup.admins ? facilityGroup.admins.length : 0 %></span>
+                                                        </button>
+                                                    </h2>
+                                                    <div id="collapse-<%= index %>" class="accordion-collapse collapse" data-bs-parent="#facilityAccordion">
+                                                        <div class="accordion-body">
+                                                            <% if (facilityGroup.admins && facilityGroup.admins.length > 0) { %>
+                                                                <div class="table-responsive">
+                                                                    <table class="table table-sm table-hover">
+                                                                        <thead class="table-light">
+                                                                            <tr>
+                                                                                <th>Név</th>
+                                                                                <th>E-mail</th>
+                                                                                <th>Szerepkör</th>
+                                                                                <th>Hozzárendelve</th>
+                                                                                <th>Műveletek</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            <% facilityGroup.admins.forEach(admin => { %>
+                                                                                <tr>
+                                                                                    <td><%= admin.fullname || admin.username %></td>
+                                                                                    <td><%= admin.email %></td>
+                                                                                    <td>
+                                                                                        <span class="badge bg-secondary" title="<%= admin.role_description %>"><%= admin.role_name %></span>
+                                                                                    </td>
+                                                                                    <td><%= new Date(admin.assigned_at).toLocaleDateString('hu-HU') %></td>
+                                                                                    <td>
+                                                                                        <button type="button" class="btn btn-modern btn-sm btn-outline-danger remove-admin-btn" 
+                                                                                data-user-id="<%= admin.user_id %>" 
+                                                                                data-facility-id="<%= admin.facility_id %>" 
+                                                                                data-role-id="<%= admin.role_id %>" 
+                                                                                data-user-name="<%= admin.fullname || admin.username %>" 
+                                                                                data-user-email="<%= admin.email %>" 
+                                                                                data-facility-name="<%= facilityGroup.facility.name %>" 
+                                                                                data-role-name="<%= admin.role_name %>"><i class="fas fa-trash me-1"></i>Eltávolítás</button>
+                                                                                    </td>
+                                                                                </tr>
+                                                                            <% }); %>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            <% } else { %>
+                                                                <p class="text-muted fst-italic">Nincs adminisztrátor hozzárendelve ehhez az intézményhez.</p>
+                                                            <% } %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <% }); %>
+                                        </div>
+                                    <% } else { %>
+                                        <p class="text-muted fst-italic">Nincsenek intézmények vagy adminisztrátorok találhatók.</p>
+                                    <% } %>
+                                </div>
+                            </div>
+                            
+                            <hr>
+                            
+                            <!-- Globális szerepkörök -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="fw-bold mb-0">Globális szerepkörök</h6>
+                                    <button class="btn btn-sm btn-outline-success" type="button" data-bs-toggle="collapse" data-bs-target="#globalRolesCollapse" aria-expanded="false">
+                                        <i class="fas fa-chevron-down me-1"></i>Megjelenítés/Elrejtés
+                                    </button>
+                                </div>
+                                <div class="collapse" id="globalRolesCollapse">
+                                    <% if (typeof globalRoles !== 'undefined' && globalRoles && globalRoles.length > 0) { %>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-hover">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Név</th>
+                                                        <th>E-mail</th>
+                                                        <th>Szerepkör</th>
+                                                        <th>Hozzárendelve</th>
+                                                        <th>Műveletek</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% globalRoles.forEach(globalRole => { %>
+                                                        <tr>
+                                                            <td><%= globalRole.fullname || globalRole.username %></td>
+                                                            <td><%= globalRole.email %></td>
+                                                            <td>
+                                                                <span class="badge bg-success" title="<%= globalRole.role_description %>"><%= globalRole.role_name %></span>
+                                                            </td>
+                                                            <td><%= new Date(globalRole.assigned_at).toLocaleDateString('hu-HU') %></td>
+                                                            <td>
+                                                                <button type="button" class="btn btn-modern btn-sm btn-outline-danger remove-global-role-btn" 
+                                                        data-user-id="<%= globalRole.user_id %>" 
+                                                        data-role-id="<%= globalRole.role_id %>" 
+                                                        data-user-name="<%= globalRole.fullname || globalRole.username %>" 
+                                                        data-user-email="<%= globalRole.email %>" 
+                                                        data-role-name="<%= globalRole.role_name %>"><i class="fas fa-trash me-1"></i>Eltávolítás</button>
+                                                            </td>
+                                                        </tr>
+                                                    <% }); %>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    <% } else { %>
+                                        <p class="text-muted fst-italic">Nincsenek globális szerepkörök hozzárendelve.</p>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Foglalási szabályok szekció -->
+            <div class="col-12">
+                <div class="modern-card slide-in-up mb-4">
+                    <div class="modern-card-header bg-info">
+                        <i class="fas fa-calendar-check me-2"></i>Foglalási Szabályok
+                    </div>
+                    <div class="card-body p-4">
+                            <form method="POST" action="/admin/settings/booking-rules" class="needs-validation" novalidate>
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label for="maxDays" class="form-label">Max. foglalható napok száma előre</label>
+                                        <input type="number" class="form-control" id="maxDays" name="max_days" min="1" max="365" value="<%= settings.booking_max_days || 30 %>" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="minNotice" class="form-label">Minimum előzetes idő (óra)</label>
+                                        <input type="number" class="form-control" id="minNotice" name="min_notice" min="0" max="168" value="<%= settings.booking_min_notice || 2 %>" required>
+                                        <div class="form-text">A foglalásokat legalább ennyi órával a kezdés előtt lehet leadni. Pl. ha 2, akkor csak 2 órával későbbi időpontra lehet foglalni.</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="cancelLimit" class="form-label">Lemondási határidő (óra)</label>
+                                        <input type="number" class="form-control" id="cancelLimit" name="cancel_limit" min="0" max="168" value="<%= settings.booking_cancel_limit || 24 %>" required>
+                                    </div>
+                                </div>
+                                <div class="form-actions mt-4 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-modern btn-success"><i class="fas fa-save me-2"></i>Mentés</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Értesítések szekció -->
+            <div class="col-12">
+                <div class="modern-card slide-in-up mb-4">
+                    <div class="modern-card-header bg-warning">
+                        <i class="fas fa-bell me-2"></i>Értesítések
+                    </div>
+                    <div class="card-body p-4">
+                            <form method="POST" action="/admin/settings/notifications" class="needs-validation" novalidate>
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <div class="mb-3">
+                                    <label for="notifyEmail" class="form-label">Értesítési e-mail cím</label>
+                                    <input type="email" class="form-control" id="notifyEmail" name="notify_email" value="<%= settings.notify_email || '' %>" required>
+                                </div>
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="bookingNotif" name="booking_notif" <%= settings.booking_notif === '1' ? 'checked' : '' %>>
+                                    <label class="form-check-label" for="bookingNotif">Foglalás visszaigazolás küldése e-mailben</label>
+                                </div>
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="cancelNotif" name="cancel_notif" <%= settings.cancel_notif === '1' ? 'checked' : '' %>>
+                                    <label class="form-check-label" for="cancelNotif">Lemondásról értesítés küldése</label>
+                                </div>
+                                <div class="form-actions mt-4 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-modern btn-success"><i class="fas fa-save me-2"></i>Mentés</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Árak szekció -->
+            <div class="col-12">
+                <div class="modern-card slide-in-up mb-4">
+                    <div class="modern-card-header bg-success">
+                        <i class="fas fa-tags me-2"></i>Árak
+                    </div>
+                    <div class="card-body p-4">
+                            <form method="POST" action="/admin/settings/prices" class="needs-validation" novalidate>
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="defaultPrice" class="form-label">Alapértelmezett ár (Ft/óra)</label>
+                                        <input type="number" class="form-control" id="defaultPrice" name="default_price" min="0" value="5000" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="studentPrice" class="form-label">Diák ár (Ft/óra)</label>
+                                        <input type="number" class="form-control" id="studentPrice" name="student_price" min="0" value="3500" required>
+                                    </div>
+                                </div>
+                                <div class="form-actions mt-4 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-modern btn-success"><i class="fas fa-save me-2"></i>Mentés</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Fizetési beállítások szekció -->
+            <div class="col-12">
+                <div class="modern-card slide-in-up mb-4">
+                    <div class="modern-card-header bg-info">
+                        <i class="fas fa-credit-card me-2"></i>Fizetési Beállítások
+                    </div>
+                    <div class="card-body p-4">
+                            <form method="POST" action="/admin/settings/payment" class="needs-validation" novalidate>
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <div class="mb-3">
+                                    <label for="paymentProvider" class="form-label">Fizetési szolgáltató</label>
+                                    <select class="form-select" id="paymentProvider" name="payment_provider" required>
+                                        <option value="demo">Demo (teszt)</option>
+                                        <option value="barion">Barion</option>
+                                        <option value="otp">OTP Simple</option>
+                                        <option value="stripe">Stripe</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="paymentEmail" class="form-label">Számlázási e-mail</label>
+                                    <input type="email" class="form-control" id="paymentEmail" name="payment_email" value="admin@example.com">
+                                </div>
+                                <div class="form-actions mt-4 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-modern btn-success"><i class="fas fa-save me-2"></i>Mentés</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Rendszer szekció -->
+            <div class="col-12">
+                <div class="modern-card slide-in-up mb-4">
+                    <div class="modern-card-header bg-danger">
+                        <i class="fas fa-server me-2"></i>Rendszer
+                    </div>
+                    <div class="card-body p-4">
+                            <form method="POST" action="/admin/settings/system" class="needs-validation" novalidate>
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <div class="mb-3">
+                                    <label for="maintenanceMode" class="form-label">Karbantartási mód</label>
+                                    <select class="form-select" id="maintenanceMode" name="maintenance_mode">
+                                        <option value="off">Kikapcsolva</option>
+                                        <option value="on">Bekapcsolva</option>
+                                    </select>
+                                </div>
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="debugMode" name="debug_mode">
+                                    <label class="form-check-label" for="debugMode">Debug mód engedélyezése</label>
+                                </div>
+                                <div class="form-actions mt-4 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-modern btn-success"><i class="fas fa-save me-2"></i>Mentés</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Kredit beállítások szekció -->
+            <div class="col-12">
+                <div class="modern-card slide-in-up mb-4">
+                    <div class="modern-card-header bg-warning">
+                        <i class="fas fa-coins me-2"></i>Kredit Rendszer
+                    </div>
+                    <div class="card-body p-4">
+                            <form method="POST" action="/admin/settings/credits" class="needs-validation" novalidate>
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="enableCreditRefunds" name="enable_credit_refunds" <%= typeof settings !== 'undefined' && settings.enable_credit_refunds === 'true' ? 'checked' : '' %>>
+                                    <label class="form-check-label" for="enableCreditRefunds">
+                                        <strong>Kredit visszatérítések engedélyezése</strong>
+                                        <small class="d-block text-muted">Ha bekapcsolva, a lemondott fizetett foglalások után automatikusan kredit jóváírás történik</small>
+                                    </label>
+                                </div>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Működés:</strong> Ha ez a beállítás aktív, akkor minden lemondott fizetett foglalás után a felhasználó automatikusan megkapja a teljes összeget kreditként, amit később felhasználhat újabb foglalásokhoz.
+                                </div>
+                                <div class="form-actions mt-4 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-modern btn-success"><i class="fas fa-save me-2"></i>Mentés</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Logolás szekció -->
+            <div class="col-12">
+                <div class="modern-card slide-in-up mb-4">
+                    <div class="modern-card-header bg-secondary">
+                        <i class="fas fa-clipboard-list me-2"></i>Logolás
+                    </div>
+                    <div class="card-body p-4">
+                            <form method="POST" action="/admin/settings/logging" class="needs-validation" novalidate>
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="enableLogging" name="enable_logging" checked>
+                                    <label class="form-check-label" for="enableLogging">Rendszeresemények naplózása</label>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="logLevel" class="form-label">Logolás szintje</label>
+                                    <select class="form-select" id="logLevel" name="log_level">
+                                        <option value="info">Info</option>
+                                        <option value="warning">Warning</option>
+                                        <option value="error">Error</option>
+                                        <option value="debug">Debug</option>
+                                    </select>
+                                </div>
+                                <div class="form-actions mt-4 d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-modern btn-success"><i class="fas fa-save me-2"></i>Mentés</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </main>
+
+</div> <%# site-wrapper vége %>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <script type="module" src="/js/main.js"></script>
+
+  <script>
+    // Event listeners for remove admin buttons
+    document.addEventListener('DOMContentLoaded', function() {
+        const removeButtons = document.querySelectorAll('.remove-admin-btn');
+        const removeConfirmModal = new bootstrap.Modal(document.getElementById('confirmRemoveAdminModal'));
+        const removeConfirmBtn = document.getElementById('confirmRemoveAdminBtn');
+        const removeAdminForm = document.getElementById('removeAdminForm');
+        
+        removeButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Get data from button attributes
+                const userId = this.dataset.userId;
+                const facilityId = this.dataset.facilityId;
+                const roleId = this.dataset.roleId;
+                const userName = this.dataset.userName;
+                const userEmail = this.dataset.userEmail;
+                const facilityName = this.dataset.facilityName;
+                const roleName = this.dataset.roleName;
+                
+                // Update modal content
+                document.getElementById('removeModalUserName').textContent = userName;
+                document.getElementById('removeModalUserEmail').textContent = userEmail;
+                document.getElementById('removeModalFacilityName').textContent = facilityName;
+                document.getElementById('removeModalRoleName').textContent = roleName;
+                
+                // Update hidden form fields
+                document.getElementById('removeUserId').value = userId;
+                document.getElementById('removeFacilityId').value = facilityId;
+                document.getElementById('removeRoleId').value = roleId;
+                
+                // Show modal
+                removeConfirmModal.show();
+            });
+        });
+        
+        // Confirm remove admin button
+        if (removeConfirmBtn) {
+            removeConfirmBtn.addEventListener('click', function() {
+                removeAdminForm.submit();
+            });
+        }
+        
+        // Global role removal logic
+        const removeGlobalRoleButtons = document.querySelectorAll('.remove-global-role-btn');
+        const removeGlobalRoleModal = new bootstrap.Modal(document.getElementById('confirmRemoveGlobalRoleModal'));
+        const removeGlobalRoleConfirmBtn = document.getElementById('confirmRemoveGlobalRoleBtn');
+        const removeGlobalRoleForm = document.getElementById('removeGlobalRoleForm');
+        
+        removeGlobalRoleButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Get data from button attributes
+                const userId = this.dataset.userId;
+                const roleId = this.dataset.roleId;
+                const userName = this.dataset.userName;
+                const userEmail = this.dataset.userEmail;
+                const roleName = this.dataset.roleName;
+                
+                // Update modal content
+                document.getElementById('removeGlobalModalUserName').textContent = userName;
+                document.getElementById('removeGlobalModalUserEmail').textContent = userEmail;
+                document.getElementById('removeGlobalModalRoleName').textContent = roleName;
+                
+                // Update hidden form fields
+                document.getElementById('removeGlobalUserId').value = userId;
+                document.getElementById('removeGlobalRoleId').value = roleId;
+                
+                // Show modal
+                removeGlobalRoleModal.show();
+            });
+        });
+        
+        // Confirm remove global role button
+        if (removeGlobalRoleConfirmBtn) {
+            removeGlobalRoleConfirmBtn.addEventListener('click', function() {
+                removeGlobalRoleForm.submit();
+            });
+        }
+    });
+  </script>
+</body>
+</html>
+<!-- Megerősítő modal adminisztrátor hozzáadásához -->
+<div class="modal fade" id="confirmAddAdminModal" tabindex="-1" aria-labelledby="confirmAddAdminModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmAddAdminModalLabel">
+                    <i class="fas fa-user-shield text-primary me-2"></i>Adminisztrátor hozzáadása
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info d-flex align-items-center mb-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <div>Biztosan hozzá szeretnéd adni ezt az adminisztrátor szerepkört?</div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title mb-3"><i class="fas fa-clipboard-list me-1"></i> Részletek:</h6>
+                                <div class="row g-2">
+                                    <div class="col-sm-4"><strong>Felhasználó:</strong></div>
+                                    <div class="col-sm-8" id="modalUserName">-</div>
+                                    <div class="col-sm-4"><strong>E-mail:</strong></div>
+                                    <div class="col-sm-8" id="modalUserEmail">-</div>
+                                    <div class="col-sm-4"><strong>Intézmény:</strong></div>
+                                    <div class="col-sm-8" id="modalFacilityName">-</div>
+                                    <div class="col-sm-4"><strong>Szerepkör:</strong></div>
+                                    <div class="col-sm-8" id="modalRoleName">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-modern btn-secondary" data-bs-dismiss="modal">Mégse</button>
+                <button type="button" class="btn btn-modern btn-primary" id="confirmAddAdminBtn">
+                    <i class="fas fa-check me-1"></i>Igen, hozzáadom
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Megerősítő modal adminisztrátor eltávolításához -->
+<div class="modal fade" id="confirmRemoveAdminModal" tabindex="-1" aria-labelledby="confirmRemoveAdminModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmRemoveAdminModalLabel">
+                    <i class="fas fa-user-times text-danger me-2"></i>Adminisztrátor eltávolítása
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning d-flex align-items-center mb-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <div>Biztosan eltávolítod ezt az adminisztrátor szerepkört?</div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title mb-3"><i class="fas fa-clipboard-list me-1"></i> Eltávolítandó szerepkör:</h6>
+                                <div class="row g-2">
+                                    <div class="col-sm-4"><strong>Felhasználó:</strong></div>
+                                    <div class="col-sm-8" id="removeModalUserName">-</div>
+                                    <div class="col-sm-4"><strong>E-mail:</strong></div>
+                                    <div class="col-sm-8" id="removeModalUserEmail">-</div>
+                                    <div class="col-sm-4"><strong>Intézmény:</strong></div>
+                                    <div class="col-sm-8" id="removeModalFacilityName">-</div>
+                                    <div class="col-sm-4"><strong>Szerepkör:</strong></div>
+                                    <div class="col-sm-8" id="removeModalRoleName">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info mt-3 mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <small>Ez a művelet visszavonhatatlan. A felhasználó elveszíti az adminisztrátori jogosultságait ezen az intézményen.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-modern btn-secondary" data-bs-dismiss="modal">Mégse</button>
+                <button type="button" class="btn btn-modern btn-danger" id="confirmRemoveAdminBtn">
+                    <i class="fas fa-trash me-2"></i>Eltávolítás
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Megerősítő modal globális szerepkör eltávolításához -->
+<div class="modal fade" id="confirmRemoveGlobalRoleModal" tabindex="-1" aria-labelledby="confirmRemoveGlobalRoleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmRemoveGlobalRoleModalLabel">
+                    <i class="fas fa-globe text-danger me-2"></i>Globális szerepkör eltávolítása
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning d-flex align-items-center mb-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <div>Biztosan eltávolítod ezt a globális szerepkört?</div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title mb-3"><i class="fas fa-clipboard-list me-1"></i> Eltávolítandó globális szerepkör:</h6>
+                                <div class="row g-2">
+                                    <div class="col-sm-4"><strong>Felhasználó:</strong></div>
+                                    <div class="col-sm-8" id="removeGlobalModalUserName">-</div>
+                                    <div class="col-sm-4"><strong>E-mail:</strong></div>
+                                    <div class="col-sm-8" id="removeGlobalModalUserEmail">-</div>
+                                    <div class="col-sm-4"><strong>Globális szerepkör:</strong></div>
+                                    <div class="col-sm-8" id="removeGlobalModalRoleName">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info mt-3 mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <small>Ez a művelet visszavonhatatlan. A felhasználó elveszíti ezt a globális jogosultságot.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-modern btn-secondary" data-bs-dismiss="modal">Mégse</button>
+                <button type="button" class="btn btn-modern btn-danger" id="confirmRemoveGlobalRoleBtn">
+                    <i class="fas fa-trash me-2"></i>Eltávolítás
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rejtett form az eltávolításhoz -->
+<form id="removeAdminForm" method="POST" action="/admin/settings/remove-admin" style="display: none;">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="user_id" id="removeUserId">
+    <input type="hidden" name="facility_id" id="removeFacilityId">
+    <input type="hidden" name="role_id" id="removeRoleId">
+</form>
+
+<!-- Rejtett form a globális szerepkör eltávolításához -->
+<form id="removeGlobalRoleForm" method="POST" action="/admin/settings/remove-global-role" style="display: none;">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="user_id" id="removeGlobalUserId">
+    <input type="hidden" name="role_id" id="removeGlobalRoleId">
+</form>
+
+<%- include('../partials/admin/_admin_footer') %>
+<style>
+.admin-settings-card { border-radius: 1.2rem; background: var(--bs-body-bg); }
+[data-bs-theme="dark"] .admin-settings-card { background: linear-gradient(135deg, #23272b 60%, #2c3136 100%); }
+.admin-settings-card .card-body { border-radius: 1.2rem; }
+
+/* Dark mode táblázat stílusok */
+[data-bs-theme="dark"] .table {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.05);
+    --bs-table-striped-color: #dee2e6;
+    --bs-table-active-bg: rgba(255, 255, 255, 0.1);
+    --bs-table-active-color: #dee2e6;
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.075);
+    --bs-table-hover-color: #dee2e6;
+    color: #dee2e6;
+}
+
+[data-bs-theme="dark"] .table > :not(caption) > * > * {
+    background-color: var(--bs-table-bg);
+    border-bottom-color: rgba(255, 255, 255, 0.2);
+    color: #dee2e6;
+}
+
+[data-bs-theme="dark"] .table-light {
+    --bs-table-color: #000;
+    --bs-table-bg: rgba(255, 255, 255, 0.1);
+    --bs-table-border-color: rgba(255, 255, 255, 0.2);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.05);
+    --bs-table-striped-color: #dee2e6;
+    --bs-table-active-bg: rgba(255, 255, 255, 0.1);
+    --bs-table-active-color: #dee2e6;
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.075);
+    --bs-table-hover-color: #dee2e6;
+    color: #dee2e6;
+}
+
+[data-bs-theme="dark"] .table-hover > tbody > tr:hover > * {
+    --bs-table-accent-bg: var(--bs-table-hover-bg);
+    color: var(--bs-table-hover-color);
+}
+
+/* Badge stílusok dark mode-ban */
+[data-bs-theme="dark"] .badge.bg-secondary {
+    background-color: #6c757d !important;
+    color: #fff;
+}
+
+/* Modal kártya stílusok dark mode-ban */
+[data-bs-theme="dark"] .modal-content {
+    background-color: #212529;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+[data-bs-theme="dark"] .modal-header {
+    border-bottom-color: rgba(255, 255, 255, 0.2);
+}
+
+[data-bs-theme="dark"] .modal-footer {
+    border-top-color: rgba(255, 255, 255, 0.2);
+}
+
+[data-bs-theme="dark"] .card.bg-light {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+[data-bs-theme="dark"] .card.bg-light .card-body {
+    color: #dee2e6;
+}
+</style>
+<script type="module" src="/js/main.js"></script>
+<script>
+// Adminisztrátor hozzáadás megerősítő modal logika
+document.addEventListener('DOMContentLoaded', function() {
+    const addAdminBtn = document.getElementById('addAdminBtn');
+    const addAdminForm = document.getElementById('addAdminForm');
+    const confirmModal = new bootstrap.Modal(document.getElementById('confirmAddAdminModal'));
+    const confirmBtn = document.getElementById('confirmAddAdminBtn');
+    
+    // Hozzáad gomb kattintás
+    addAdminBtn.addEventListener('click', function() {
+        // Form validáció
+        if (!addAdminForm.checkValidity()) {
+            addAdminForm.classList.add('was-validated');
+            return;
+        }
+        
+        // Kiválasztott értékek lekérése
+        const userSelect = document.getElementById('userSelect');
+        const facilitySelect = document.getElementById('facilitySelect');
+        const roleSelect = document.getElementById('roleSelect');
+        
+        const selectedUser = userSelect.options[userSelect.selectedIndex];
+        const selectedFacility = facilitySelect.options[facilitySelect.selectedIndex];
+        const selectedRole = roleSelect.options[roleSelect.selectedIndex];
+        
+        // Modal tartalmának frissítése
+        document.getElementById('modalUserName').textContent = selectedUser.dataset.username || selectedUser.textContent;
+        document.getElementById('modalUserEmail').textContent = selectedUser.dataset.email || '';
+        document.getElementById('modalFacilityName').textContent = selectedFacility.dataset.name || selectedFacility.textContent;
+        document.getElementById('modalRoleName').textContent = selectedRole.dataset.name || selectedRole.textContent;
+        
+        // Modal megjelenítése
+        confirmModal.show();
+    });
+    
+    // Megerősítés gomb kattintás
+    confirmBtn.addEventListener('click', function() {
+        // Form elküldése
+        addAdminForm.submit();
+    });
+    
+    // Form validáció törlése amikor a modal bezáródik
+    document.getElementById('confirmAddAdminModal').addEventListener('hidden.bs.modal', function() {
+        addAdminForm.classList.remove('was-validated');
+    });
+    
+    // Additional form validation for add admin form
+    const addFormElement = document.getElementById('addAdminForm');
+    if (addFormElement) {
+        const addBtn = addFormElement.querySelector('button[type="submit"]');
+        if (addBtn) {
+            addBtn.addEventListener('click', function(e) {
+                if (!addFormElement.checkValidity()) {
+                    e.preventDefault();
+                    addFormElement.classList.add('was-validated');
+                }
+            });
+        }
+    }
+});
+</script>
+</body> 

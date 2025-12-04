@@ -1,0 +1,103 @@
+<%# publicHU/html/partials/_top_bar.ejs %>
+<%# Javítva a Passport.js 'user' objektumának és a logout form-nak a használatához %>
+
+<div class="top-bar">
+    <div class="container">
+        <div class="top-bar-content d-flex flex-wrap justify-content-between align-items-center">
+            
+            <%# Bal oldali rész: Elérhetőségek %>
+            <div class="contact-info d-none d-md-flex align-items-center">
+                <span class="me-3 small">
+                    <i class="fas fa-phone-alt fa-fw me-1"></i> <a href="tel:+3612090618" class="text-decoration-none">+36-1 / 209-0618</a>
+                </span>
+                <span class="small">
+                    <i class="fas fa-envelope fa-fw me-1"></i> <a href="mailto:info@eltesport.hu" class="text-decoration-none">info@eltesport.hu</a>
+                </span>
+            </div>
+
+            <%# Jobb oldali rész: Nyelvválasztó és Felhasználói Linkek %>
+            <div class="user-actions d-flex align-items-center ms-md-auto">
+                
+                <%# Nyelvválasztó %>
+                <div class="lang-switch me-3 small">
+                    <a href="?lang=hu" class="text-decoration-none <%= typeof lang !== 'undefined' && lang === 'hu' ? 'active fw-bold' : '' %>">Magyar</a>
+                    <span class="mx-1">|</span>
+                    <a href="?lang=en" class="text-decoration-none <%= typeof lang !== 'undefined' && lang === 'en' ? 'active fw-bold' : '' %>">English</a>
+                </div>
+
+                <%# Témaváltó Gomb %>
+                <button class="btn btn-sm btn-outline-light py-0 px-2 theme-toggle-btn me-2" type="button" title="<%= typeof isEnglish !== 'undefined' && isEnglish ? 'Switch Theme' : 'Téma Váltása' %>">
+                    <i class="fas" id="themeSwitcherIcon"></i>
+                </button>
+
+                <%# --- JAVÍTOTT FELHASZNÁLÓI MENÜ --- %>
+                <% if (locals.loggedIn && locals.user) { %>
+                    <%# Bejelentkezett felhasználó menüje %>
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-toggle text-decoration-none top-bar-link top-bar-dropdown-toggle" role="button" id="userDropdownTop" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-circle fa-fw me-1"></i> 
+                            <%# A teljes nevet írjuk ki, ha van, egyébként a felhasználónevet %>
+                            <%= user.fullname || user.username %>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end top-bar-dropdown-menu" aria-labelledby="userDropdownTop">
+                            <li><a class="dropdown-item" href="/profil">
+                                <i class="fas fa-id-card fa-fw me-1 text-muted"></i> 
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    My Profile
+                                <% } else { %>
+                                    Profilom
+                                <% } %>
+                            </a></li>
+                            
+                            <%# JAVÍTÁS: user.roles ellenőrzése kisbetűs 'admin'-ra %>
+                            <% if (user.roles && (user.roles.includes('admin') || user.roles.includes('superadmin'))) { %>
+                                <li><a class="dropdown-item" href="/admin">
+                                    <i class="fas fa-user-shield fa-fw me-1 text-muted"></i> 
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Admin Panel
+                                    <% } else { %>
+                                        Admin Felület
+                                    <% } %>
+                                </a></li>
+                            <% } %>
+
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <%# JAVÍTÁS: A kijelentkezés egy rejtett űrlapon keresztül történik, hogy POST kérés legyen %>
+                                <form id="logoutFormTopBar" action="/kijelentkezes" method="POST" style="display: inline;">
+                                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                    <button type="submit" class="dropdown-item" style="cursor: pointer;">
+                                        <i class="fas fa-sign-out-alt fa-fw me-1 text-muted"></i> 
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Logout
+                                        <% } else { %>
+                                            Kijelentkezés
+                                        <% } %>
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                <% } else { %>
+                    <%# Nincs bejelentkezve %>
+                    <a href="/bejelentkezes" class="text-decoration-none me-3 top-bar-link">
+                        <i class="fas fa-sign-in-alt fa-fw"></i> 
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Login
+                        <% } else { %>
+                            Bejelentkezés
+                        <% } %>
+                    </a>
+                    <a href="/regisztracio" class="text-decoration-none top-bar-link">
+                        <i class="fas fa-user-plus fa-fw"></i> 
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            Register
+                        <% } else { %>
+                            Regisztráció
+                        <% } %>
+                    </a>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>

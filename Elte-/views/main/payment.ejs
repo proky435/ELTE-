@@ -1,0 +1,401 @@
+<%# publicHU/html/main/payment.ejs %>
+<%- include('../partials/_head', { title: typeof isEnglish !== 'undefined' && isEnglish ? 'Payment' : 'Fizetés', isAdminPage: false }) %>
+<body>
+<%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+<%- include('../partials/_header') %>
+<%- include('../partials/_nav', { currentPage: 'booking_table', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card shadow-sm payment-card">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="mb-0">
+                            <i class="fas fa-credit-card me-2"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Booking Payment
+                            <% } else { %>
+                                Foglalás Fizetése
+                            <% } %>
+                        </h2>
+                        <a href="/palyafoglalas" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-arrow-left me-1"></i>
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Back to booking table
+                            <% } else { %>
+                                Vissza a foglalási táblázathoz
+                            <% } %>
+                        </a>
+                    </div>
+                    <% if (error) { %>
+                        <div class="alert alert-danger text-center"><%= error %></div>
+                    <% } else if (booking) { %>
+                        <div class="mb-3">
+                            <strong>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Facility:
+                                <% } else { %>
+                                    Létesítmény:
+                                <% } %>
+                            </strong> <%= booking.facility_name %><br>
+                            <strong>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Court/Room:
+                                <% } else { %>
+                                    Pálya/Terem:
+                                <% } %>
+                            </strong> <%= booking.resource_name %><br>
+                            <strong>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Time:
+                                <% } else { %>
+                                    Időpont:
+                                <% } %>
+                            </strong> <%= new Date(booking.start_time).toLocaleString(typeof isEnglish !== 'undefined' && isEnglish ? 'en-US' : 'hu-HU', { dateStyle: 'medium', timeStyle: 'short' }) %> - <%= new Date(booking.end_time).toLocaleTimeString(typeof isEnglish !== 'undefined' && isEnglish ? 'en-US' : 'hu-HU', { hour: '2-digit', minute: '2-digit' }) %><br>
+                            <strong>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Status:
+                                <% } else { %>
+                                    Státusz:
+                                <% } %>
+                            </strong> 
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                <%= booking.payment_status === 'paid' ? 'Paid' : 'Awaiting payment' %>
+                            <% } else { %>
+                                <%= booking.payment_status === 'paid' ? 'Fizetve' : 'Fizetésre vár' %>
+                            <% } %>
+                        </div>
+                        <% if (typeof paymentSuccess !== 'undefined' && paymentSuccess) { %>
+                            <div class="alert alert-success text-center fs-5">
+                                <i class="fas fa-check-circle fa-2x mb-2"></i><br>
+                                Sikeres fizetés!<br>
+                                <a href="/profil" class="btn btn-outline-success mt-3">Vissza a profilomhoz</a>
+                            </div>
+                        <% } else if (booking.payment_status === 'paid') { %>
+                            <div class="alert alert-success text-center fs-5">
+                                <i class="fas fa-check-circle fa-2x mb-2"></i><br>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    This booking is already paid for.<br>
+                                    <a href="/profil" class="btn btn-outline-success mt-3">Back to my profile</a>
+                                <% } else { %>
+                                    Ez a foglalás már ki van fizetve.<br>
+                                    <a href="/profil" class="btn btn-outline-success mt-3">Vissza a profilomhoz</a>
+                                <% } %>
+                            </div>
+                        <% } else { %>
+                        <form id="paymentForm" method="POST" action="/fizetes/<%= booking.id %>/pay">
+                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                            <div class="mb-3">
+                                <label for="cardNumber" class="form-label">Bankkártya szám</label>
+                                <input type="text" class="form-control" id="cardNumber" name="cardNumber" maxlength="19" placeholder="1234 5678 9012 3456" required>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="cardExpiry" class="form-label">Lejárat</label>
+                                    <input type="text" class="form-control" id="cardExpiry" name="cardExpiry" maxlength="5" placeholder="MM/YY" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="cardCVC" class="form-label">CVC</label>
+                                    <input type="text" class="form-control" id="cardCVC" name="cardCVC" maxlength="4" placeholder="123" required>
+                                </div>
+                            </div>
+                            <!-- Kredit egyenleg megjelenítése -->
+                            <% 
+                                // Összeg meghatározása: booking.price vagy recurring.total
+                                var paymentAmount = 0;
+                                if (typeof booking !== 'undefined' && booking && booking.price) {
+                                    paymentAmount = booking.price;
+                                } else if (typeof recurring !== 'undefined' && recurring && recurring.total) {
+                                    paymentAmount = recurring.total;
+                                }
+                            %>
+                            <% if (typeof creditBalance !== 'undefined' && creditBalance.available_credits > 0) { %>
+                                <div class="alert alert-info mb-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-coins me-2"></i>
+                                            <strong>Elérhető kredit:</strong> <%= creditBalance.available_credits %> Ft
+                                        </div>
+                                        <% if (paymentAmount > 0 && creditBalance.available_credits >= paymentAmount) { %>
+                                            <span class="badge bg-success">Elegendő kredittel rendelkezel!</span>
+                                        <% } %>
+                                    </div>
+                                    
+                                    <!-- Kredit felhasználás checkbox -->
+                                    <% if (paymentAmount > 0) { %>
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" id="useCreditCheckbox" name="use_credit" value="1">
+                                        <label class="form-check-label" for="useCreditCheckbox">
+                                            <strong>Kredit felhasználása a fizetéshez</strong>
+                                            <small class="d-block text-muted">
+                                                <% if (creditBalance.available_credits >= paymentAmount) { %>
+                                                    Teljes összeg levonása kreditből (<%= paymentAmount %> Ft)
+                                                <% } else { %>
+                                                    Részleges levonás kreditből (<%= creditBalance.available_credits %> Ft), fennmaradó: <%= paymentAmount - creditBalance.available_credits %> Ft
+                                                <% } %>
+                                            </small>
+                                        </label>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            <% } %>
+                            
+                            <div class="mb-4 text-center">
+                                <span class="fs-5 fw-bold">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Amount to pay: <span id="finalAmount"><%= paymentAmount > 0 ? paymentAmount + ' Ft' : '---' %></span>
+                                    <% } else { %>
+                                        Fizetendő összeg: <span id="finalAmount"><%= paymentAmount > 0 ? paymentAmount + ' Ft' : '---' %></span>
+                                    <% } %>
+                                </span>
+                                <% if (typeof creditBalance !== 'undefined' && creditBalance.available_credits > 0 && paymentAmount > 0) { %>
+                                    <div id="creditInfo" class="mt-2 text-muted small" style="display: none;">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        <span id="creditUsageText"></span>
+                                    </div>
+                                <% } %>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100 py-2 fs-5">
+                                <i class="fas fa-credit-card me-2"></i>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Pay
+                                <% } else { %>
+                                    Fizetés
+                                <% } %>
+                            </button>
+                        </form>
+                        <% } %>
+                    <% } else if (recurring) { %>
+                        <% if (typeof paymentSuccess !== 'undefined' && paymentSuccess) { %>
+                            <div class="alert alert-success text-center fs-5">
+                                <i class="fas fa-check-circle fa-2x mb-2"></i><br>
+                                Sikeres fizetés!<br>
+                                <a href="/profil" class="btn btn-outline-success mt-3">Vissza a profilomhoz</a>
+                            </div>
+                        <% } else { %>
+                            <div class="mb-3">
+                                <strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Facility:
+                                    <% } else { %>
+                                        Létesítmény:
+                                    <% } %>
+                                </strong> <%= recurring.facility_name %><br>
+                                <strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Court/Room:
+                                    <% } else { %>
+                                        Pálya/Terem:
+                                    <% } %>
+                                </strong> <%= recurring.resource_name %><br>
+                                <strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Period:
+                                    <% } else { %>
+                                        Időszak:
+                                    <% } %>
+                                </strong> <%= new Date(recurring.series_start_date).toLocaleDateString(typeof isEnglish !== 'undefined' && isEnglish ? 'en-US' : 'hu-HU') %> - <%= new Date(recurring.series_end_date).toLocaleDateString(typeof isEnglish !== 'undefined' && isEnglish ? 'en-US' : 'hu-HU') %><br>
+                                <strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Frequency:
+                                    <% } else { %>
+                                        Gyakoriság:
+                                    <% } %>
+                                </strong> 
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    <%= recurring.recurrence_frequency === 'weekly' ? 'Weekly' : 'Bi-weekly' %>
+                                <% } else { %>
+                                    <%= recurring.recurrence_frequency === 'weekly' ? 'Heti' : 'Kétheti' %>
+                                <% } %><br>
+                                <strong>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Pending sessions:
+                                    <% } else { %>
+                                        Fizetésre váró alkalmak:
+                                    <% } %>
+                                </strong> <%= recurring.pendingInstances.length %> 
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    pcs
+                                <% } else { %>
+                                    db
+                                <% } %>
+                                <ul class="list-group mt-2 mb-3">
+                                    <% recurring.pendingInstances.forEach(inst => { %>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span><i class="fas fa-calendar-alt fa-fw"></i> <%= new Date(inst.start_time).toLocaleString(typeof isEnglish !== 'undefined' && isEnglish ? 'en-US' : 'hu-HU', {dateStyle: 'medium', timeStyle: 'short'}) %></span>
+                                            <span><%= recurring.pricePerOccasion ? recurring.pricePerOccasion + ' Ft' : '---' %></span>
+                                        </li>
+                                    <% }); %>
+                                </ul>
+                            </div>
+                            <form id="recurringPaymentForm" method="POST" action="/fizetes/recurring/<%= recurring.id %>/pay">
+                                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                <div class="mb-3">
+                                    <label for="cardNumber" class="form-label">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Card Number
+                                        <% } else { %>
+                                            Bankkártya szám
+                                        <% } %>
+                                    </label>
+                                    <input type="text" class="form-control" id="cardNumber" name="cardNumber" maxlength="19" placeholder="1234 5678 9012 3456" required>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="cardExpiry" class="form-label">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Expiry
+                                            <% } else { %>
+                                                Lejárat
+                                            <% } %>
+                                        </label>
+                                        <input type="text" class="form-control" id="cardExpiry" name="cardExpiry" maxlength="5" placeholder="MM/YY" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="cardCVC" class="form-label">CVC</label>
+                                        <input type="text" class="form-control" id="cardCVC" name="cardCVC" maxlength="4" placeholder="123" required>
+                                    </div>
+                                </div>
+                                <div class="mb-4 text-center">
+                                    <span class="fs-5 fw-bold">
+                                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                            Total amount: <%= recurring.total ? recurring.total + ' Ft' : '---' %>
+                                        <% } else { %>
+                                            Összesen fizetendő: <%= recurring.total ? recurring.total + ' Ft' : '---' %>
+                                        <% } %>
+                                    </span>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100 py-2 fs-5">
+                                    <i class="fas fa-credit-card me-2"></i>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Pay all sessions
+                                    <% } else { %>
+                                        Összes alkalom kifizetése
+                                    <% } %>
+                                </button>
+                            </form>
+                        <% } %>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+                <% 
+    // Újra definiáljuk a paymentAmount változót a script előtt
+    let scriptPaymentAmount = 0;
+    if (booking && booking.price) {
+        scriptPaymentAmount = booking.price;
+    } else if (typeof recurring !== 'undefined' && recurring && recurring.total) {
+        scriptPaymentAmount = recurring.total;
+    }
+%>
+<% if (typeof creditBalance !== 'undefined' && creditBalance.available_credits > 0 && scriptPaymentAmount > 0) { %>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const useCreditCheckbox = document.getElementById('useCreditCheckbox');
+    const finalAmountSpan = document.getElementById('finalAmount');
+    const creditInfo = document.getElementById('creditInfo');
+    const creditUsageText = document.getElementById('creditUsageText');
+    
+    const originalAmount = <%= scriptPaymentAmount %>;
+    const availableCredits = <%= creditBalance.available_credits %>;
+    
+    if (useCreditCheckbox) {
+        useCreditCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                const creditToUse = Math.min(availableCredits, originalAmount);
+                const remainingAmount = originalAmount - creditToUse;
+                
+                finalAmountSpan.textContent = remainingAmount + ' Ft';
+                
+                if (remainingAmount === 0) {
+                    creditUsageText.textContent = 'Teljes összeg kreditből fedezve (' + creditToUse + ' Ft)';
+                } else {
+                    creditUsageText.textContent = creditToUse + ' Ft kreditből, ' + remainingAmount + ' Ft kártyával';
+                }
+                
+                creditInfo.style.display = 'block';
+            } else {
+                finalAmountSpan.textContent = originalAmount + ' Ft';
+                creditInfo.style.display = 'none';
+            }
+        });
+    }
+});
+</script>
+<% } %>
+<%- include('../partials/_footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script type="module" src="/js/main.js"></script>
+<style>
+  /* Modern payment card style for both themes */
+  .card.payment-card {
+    border-radius: 1.5rem;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.10), 0 1.5px 8px rgba(0,0,0,0.08);
+    border: none;
+    background: var(--bs-body-bg);
+    transition: box-shadow 0.2s, background 0.2s;
+  }
+  [data-bs-theme="dark"] .card.payment-card {
+    background: linear-gradient(135deg, #23272b 60%, #2c3136 100%);
+    box-shadow: 0 4px 32px rgba(0,0,0,0.35), 0 1.5px 8px rgba(0,0,0,0.18);
+  }
+  .payment-card .card-body {
+    border-radius: 1.5rem;
+    background: none;
+    padding: 2.5rem 2rem 2rem 2rem;
+  }
+  .payment-card h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--bs-emphasis-color);
+  }
+  .payment-card label.form-label {
+    font-weight: 600;
+    color: var(--bs-emphasis-color);
+  }
+  .payment-card input.form-control {
+    border-radius: 0.7rem;
+    font-size: 1.1em;
+    background: var(--bs-light, #f8f9fa);
+    border: 1.5px solid var(--bs-border-color);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  [data-bs-theme="dark"] .payment-card input.form-control {
+    background: #23272b;
+    color: #f8f9fa;
+    border-color: #444b53;
+  }
+  .payment-card input.form-control:focus {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 2px rgba(0,80,160,0.15);
+  }
+  .payment-card .btn-success {
+    font-size: 1.15em;
+    border-radius: 0.7rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,106,78,0.08);
+    background: linear-gradient(90deg, var(--elte-zold), var(--elte-kek));
+    border: none;
+  }
+  .payment-card .btn-success:hover {
+    background: linear-gradient(90deg, var(--elte-zold-darker), var(--elte-kek-darker));
+    box-shadow: 0 4px 16px rgba(0,106,78,0.13);
+  }
+  .theme-toggle-hint {
+    display: flex; align-items: center; gap: 0.5em; font-size: 0.95em; color: var(--bs-secondary-color); margin-bottom: 1.2em; justify-content: flex-end;
+  }
+  .theme-toggle-hint i { font-size: 1.2em; }
+</style>
+<script>
+// Optionally show a hint for dark mode toggle
+if (document.querySelector('.theme-toggle-btn')) {
+  const hint = document.createElement('div');
+  hint.className = 'theme-toggle-hint';
+  hint.innerHTML = '<i class="fas fa-moon"></i> ' + (typeof isEnglish !== 'undefined' && isEnglish ? 'Dark/Light mode toggle in the top right corner' : 'Sötét/Világos mód váltása a jobb felső sarokban');
+  const main = document.querySelector('main .card-body');
+  if (main) main.prepend(hint);
+}
+</script>
+</body> 

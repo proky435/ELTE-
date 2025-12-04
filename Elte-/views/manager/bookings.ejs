@@ -1,0 +1,434 @@
+<%# views/manager/bookings.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof title !== 'undefined' ? title : 'Irodavezető - Foglalások', 
+        isAdminPage: true 
+    }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper">
+
+    <%- include('../partials/manager/header', { username: typeof username !== 'undefined' ? username : 'Irodavezető' }) %>
+    <%- include('../partials/manager/_sidebar', { current: 'bookings' }) %>
+
+    <main class="admin-content" style="margin-left:220px; min-height:100vh; padding: 2rem;">
+        <!-- Modern Page Header -->
+        <div class="page-header fade-in">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-calendar-check text-gradient me-3"></i>
+                        <%= typeof title !== 'undefined' ? title : 'Foglalások Kezelése' %>
+                    </h1>
+                    <nav aria-label="breadcrumb">
+                        <ol class="modern-breadcrumb breadcrumb">
+                            <li class="breadcrumb-item"><a href="/manager"><i class="fas fa-home"></i> Dashboard</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Foglalások</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="header-actions">
+                    <a href="/manager/bookings/new" class="btn btn-modern btn-success">
+                        <i class="fas fa-plus me-2"></i>Új Foglalás
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <%# Siker/hiba üzenetek %>
+        <% if (typeof success_msg !== 'undefined' && success_msg.length > 0 && success_msg[0] !== '') { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <%= success_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+        <% if (typeof error_msg !== 'undefined' && error_msg.length > 0 && error_msg[0] !== '') { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= error_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+        <% if (typeof info_msg !== 'undefined' && info_msg.length > 0 && info_msg[0] !== '') { %>
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                <%= info_msg %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+
+        <!-- Modern Filter Card -->
+        <div class="modern-card slide-in-up mb-4">
+            <div class="modern-card-header">
+                <i class="fas fa-filter me-2"></i>Szűrési Beállítások
+            </div>
+            <div class="card-body p-4">
+                <form method="GET" action="/manager/bookings" class="booking-filters-form">
+            <div class="row g-3 align-items-end">
+                <%# Erőforrás Szűrő (csak saját létesítmény erőforrásai) %>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                     <label for="filterResource" class="form-label small fw-semibold">Erőforrás:</label>
+                     <select name="resource" id="filterResource" class="form-select form-select-sm">
+                         <option value="">-- Mind --</option>
+                          <% if(typeof resources !== 'undefined' && resources.length > 0) { %>
+                             <% resources.forEach(res => { %>
+                                 <option value="<%= res.id %>" <%= (typeof activeFilters !== 'undefined' && activeFilters.resource == res.id) ? 'selected' : '' %>>
+                                     <%= res.name %>
+                                 </option>
+                             <% }); %>
+                         <% } %>
+                     </select>
+                </div>
+                <%# Felhasználó Szűrő %>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label for="filterUser" class="form-label small fw-semibold">Felhasználó:</label>
+                    <select name="user" id="filterUser" class="form-select form-select-sm">
+                        <option value="">-- Mind --</option>
+                         <% if(typeof users !== 'undefined' && users.length > 0) { %>
+                             <% users.forEach(user => { %>
+                                 <option value="<%= user.id %>" <%= (typeof activeFilters !== 'undefined' && activeFilters.user == user.id) ? 'selected' : '' %>>
+                                     <%= user.username %>
+                                 </option>
+                             <% }); %>
+                         <% } %>
+                    </select>
+                </div>
+                <%# Foglalás Státusza Szűrő %>
+                 <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                      <label for="filterStatus" class="form-label small fw-semibold">Foglalás Státusza:</label>
+                      <select name="status" id="filterStatus" class="form-select form-select-sm">
+                          <option value="">-- Mind --</option>
+                           <% const statuses = ['confirmed', 'cancelled']; %>
+                           <% statuses.forEach(status => { %>
+                               <option value="<%= status %>" <%= (typeof activeFilters !== 'undefined' && activeFilters.status == status) ? 'selected' : '' %>><%= status.charAt(0).toUpperCase() + status.slice(1) %></option>
+                           <% }); %>
+                      </select>
+                 </div>
+                <%# Fizetési Státusz Szűrő %>
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label for="filterPaymentStatus" class="form-label small fw-semibold">Fizetési Státusz:</label>
+                    <select name="payment_status" id="filterPaymentStatus" class="form-select form-select-sm">
+                        <option value="">-- Mind --</option>
+                        <% const paymentStatuses = ['pending_payment', 'paid', 'expired_unpaid', 'cancelled_unpaid', 'cancelled_paid', 'failed']; %>
+                        <% paymentStatuses.forEach(pStatus => { %>
+                            <option value="<%= pStatus %>" <%= (typeof activeFilters !== 'undefined' && activeFilters.payment_status == pStatus) ? 'selected' : '' %>>
+                                <%
+                                    let displayName = pStatus;
+                                    if (pStatus === 'pending_payment') { displayName = 'Fizetésre vár'; }
+                                    if (pStatus === 'paid') { displayName = 'Fizetve'; }
+                                    if (pStatus === 'expired_unpaid') { displayName = 'Lejárt, nem fizetett'; }
+                                    if (pStatus === 'cancelled_unpaid') { displayName = 'Lemondva (nem fiz.)'; }
+                                    if (pStatus === 'cancelled_paid') { displayName = 'Lemondva (fiz.)'; }
+                                    if (pStatus === 'failed') { displayName = 'Sikertelen fizetés'; }
+                                %>
+                                <%= displayName %>
+                            </option>
+                        <% }); %>
+                    </select>
+                </div>
+                <%# Dátumtartomány Szűrő %>
+                 <div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
+                       <label for="filterStartDate" class="form-label small fw-semibold">Dátum (-tól):</label>
+                       <input type="date" name="start_date" id="filterStartDate" class="form-control form-control-sm" value="<%= typeof activeFilters !== 'undefined' && activeFilters.start_date ? activeFilters.start_date : '' %>">
+                 </div>
+                  <div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
+                       <label for="filterEndDate" class="form-label small fw-semibold">Dátum (-ig):</label>
+                       <input type="date" name="end_date" id="filterEndDate" class="form-control form-control-sm" value="<%= typeof activeFilters !== 'undefined' && activeFilters.end_date ? activeFilters.end_date : '' %>">
+                  </div>
+                <%# Gombok %>
+                 <div class="col-12">
+                     <div class="d-flex gap-2 justify-content-end flex-wrap mt-3">
+                         <button type="submit" class="btn btn-modern btn-primary">
+                            <i class="fas fa-filter me-2"></i>Szűrés Alkalmazása
+                        </button>
+                        <% if(typeof activeFilters !== 'undefined' && (activeFilters.resource || activeFilters.user || activeFilters.status || activeFilters.payment_status || activeFilters.start_date || activeFilters.end_date )) { %>
+                            <a href="/manager/bookings" class="btn btn-modern btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Szűrők Törlése
+                            </a>
+                        <% } %>
+                     </div>
+                 </div>
+            </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modern Table Card -->
+        <div class="modern-table-card slide-in-up">
+            <div class="modern-card-header">
+                <i class="fas fa-list me-2"></i>Foglalások Listája
+                <% if (typeof bookings !== 'undefined' && bookings.length > 0) { %>
+                    <span class="badge bg-white text-primary ms-2"><%= bookings.length %> találat</span>
+                <% } %>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table table align-middle">
+                    <thead class="table-header">
+                        <tr>
+                            <th class="sortable">
+                                ID
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th class="sortable">
+                                Felhasználó
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th class="sortable">
+                                Teljes Név
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th class="sortable">
+                                Erőforrás
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th class="sortable">
+                                Kezdés
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th>Vége</th>
+                            <th>Foglalás St.</th>
+                            <th>Fizetési St.</th>
+                            <th class="sortable">
+                                Létrehozva
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th class="text-center">Műveletek</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% let bookingsFound = typeof bookings !== 'undefined' && bookings.length > 0; %>
+                        <% if (bookingsFound) { %>
+                        <% bookings.forEach(booking => { %>
+                            <tr class="table-row <%= booking.status === 'cancelled' ? 'text-muted opacity-75' : '' %>">
+                                <td>
+                                    <span class="fw-bold text-primary">#<%= booking.id %></span>
+                                </td>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar">
+                                            <% if (booking.username) { %>
+                                                <%= booking.username.charAt(0).toUpperCase() %>
+                                            <% } else { %>
+                                                ?
+                                            <% } %>
+                                        </div>
+                                        <div class="user-details">
+                                            <% if (booking.username) { %>
+                                                <div class="username"><%= booking.username %></div>
+                                                <% if (booking.user_email) { %>
+                                                    <div class="user-meta">
+                                                        <a href="mailto:<%= booking.user_email %>" class="email-link">
+                                                            <i class="fas fa-envelope me-1"></i><%= booking.user_email %>
+                                                        </a>
+                                                    </div>
+                                                <% } %>
+                                            <% } else { %>
+                                                <span class="text-danger fst-italic">Törölt felhasználó</span>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-medium"><%= booking.user_fullname || '-' %></span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info text-white">
+                                        <i class="fas fa-cube me-1"></i><%= booking.resource_name || 'N/A' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="date-info">
+                                        <div class="date-main">
+                                            <%= booking.start_time ? new Date(booking.start_time).toLocaleDateString('hu-HU', { dateStyle: 'short'}) : '-' %>
+                                        </div>
+                                        <div class="date-time">
+                                            <i class="fas fa-clock me-1"></i>
+                                            <%= booking.start_time ? new Date(booking.start_time).toLocaleTimeString('hu-HU', {timeStyle: 'short'}) : '-' %>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        <%= booking.end_time ? new Date(booking.end_time).toLocaleTimeString('hu-HU', {timeStyle: 'short'}) : '-' %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <% if (booking.status === 'confirmed') { %>
+                                        <span class="status-badge status-active">
+                                            <i class="fas fa-check-circle"></i>
+                                            Megerősítve
+                                        </span>
+                                    <% } else if (booking.status === 'cancelled') { %>
+                                        <span class="status-badge status-inactive">
+                                            <i class="fas fa-times-circle"></i>
+                                            Lemondva
+                                        </span>
+                                    <% } else { %>
+                                        <span class="status-badge status-pending">
+                                            <i class="fas fa-clock"></i>
+                                            <%= booking.status %>
+                                        </span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <%
+                                        let paymentClass = 'status-pending';
+                                        let paymentIcon = 'fas fa-clock';
+                                        let paymentText = booking.payment_status || 'N/A';
+                                        
+                                        if (booking.payment_status === 'paid') {
+                                            paymentClass = 'status-active';
+                                            paymentIcon = 'fas fa-check-circle';
+                                            paymentText = 'Fizetve';
+                                        } else if (booking.payment_status === 'pending_payment') {
+                                            paymentClass = 'status-pending';
+                                            paymentIcon = 'fas fa-clock';
+                                            paymentText = 'Fizetésre vár';
+                                        } else if (booking.payment_status === 'expired_unpaid') {
+                                            paymentClass = 'status-inactive';
+                                            paymentIcon = 'fas fa-exclamation-triangle';
+                                            paymentText = 'Lejárt';
+                                        } else if (booking.payment_status === 'cancelled_paid') {
+                                            paymentClass = 'status-inactive';
+                                            paymentIcon = 'fas fa-undo';
+                                            paymentText = 'Visszatérítendő';
+                                        } else if (booking.payment_status === 'failed') {
+                                            paymentClass = 'status-inactive';
+                                            paymentIcon = 'fas fa-times-circle';
+                                            paymentText = 'Sikertelen';
+                                        }
+                                    %>
+                                    <span class="status-badge <%= paymentClass %>">
+                                        <i class="<%= paymentIcon %>"></i>
+                                        <%= paymentText %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="date-info">
+                                        <div class="date-main">
+                                            <%= booking.created_at ? new Date(booking.created_at).toLocaleDateString('hu-HU', { dateStyle: 'short'}) : '-' %>
+                                        </div>
+                                        <div class="date-time">
+                                            <%= booking.created_at ? new Date(booking.created_at).toLocaleTimeString('hu-HU', {timeStyle: 'short'}) : '-' %>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a href="/manager/bookings/details/<%= booking.id %>" class="action-btn btn btn-outline-info" title="Részletek">
+                                            <i class="fas fa-eye"></i>
+                                            <span class="d-none d-lg-inline ms-1">Részletek</span>
+                                        </a>
+                                        <% if (booking.status !== 'cancelled') { %>
+                                            <form method="POST" action="/manager/bookings/cancel/<%= booking.id %>" class="d-inline admin-delete-form needs-confirmation-admin" data-confirm-message="Biztosan lemondja a(z) <%= booking.id %> ID-jú foglalást?">
+                                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                <button type="submit" class="action-btn btn btn-outline-warning" title="Lemondás">
+                                                    <i class="fas fa-ban"></i>
+                                                    <span class="d-none d-lg-inline ms-1">Lemondás</span>
+                                                </button>
+                                            </form>
+                                        <% } %>
+                                        <form method="POST" action="/manager/bookings/delete/<%= booking.id %>" class="d-inline admin-delete-form needs-confirmation-admin" data-confirm-message="FIGYELEM! Biztosan VÉGLEG törli a(z) <%= booking.id %> ID-jú foglalást?">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <button type="submit" class="action-btn btn btn-outline-danger" title="Törlés">
+                                                <i class="fas fa-trash-alt"></i>
+                                                <span class="d-none d-lg-inline ms-1">Törlés</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                        <% } %>
+                        <% if (!bookingsFound) { %>
+                            <tr>
+                                <td colspan="10" class="p-0">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">
+                                            <i class="fas fa-calendar-times fa-3x text-muted"></i>
+                                        </div>
+                                        <h5>Nincsenek foglalások</h5>
+                                        <p>A megadott szűrési feltételeknek megfelelő foglalások nem találhatók.</p>
+                                        <a href="/manager/bookings" class="btn btn-modern btn-primary">
+                                            <i class="fas fa-refresh me-2"></i>Szűrők Törlése
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <%# === Modern Pagination === %>
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+            <%
+                const maxPagesToShow = 5; 
+                let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+                let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+                if (endPage - startPage + 1 < maxPagesToShow) { 
+                    startPage = Math.max(1, endPage - maxPagesToShow + 1); 
+                }
+                
+                // Összeállítjuk a query stringet a meglévő szűrőkből
+                let filterQueryString = '';
+                if (typeof activeFilters !== 'undefined') {
+                    const activeFilterParams = new URLSearchParams();
+                    if (activeFilters.resource) activeFilterParams.append('resource', activeFilters.resource);
+                    if (activeFilters.user) activeFilterParams.append('user', activeFilters.user);
+                    if (activeFilters.status) activeFilterParams.append('status', activeFilters.status);
+                    if (activeFilters.payment_status) activeFilterParams.append('payment_status', activeFilters.payment_status);
+                    if (activeFilters.start_date) activeFilterParams.append('start_date', activeFilters.start_date);
+                    if (activeFilters.end_date) activeFilterParams.append('end_date', activeFilters.end_date);
+                    filterQueryString = activeFilterParams.toString() ? activeFilterParams.toString() + '&' : '';
+                }
+            %>
+        
+            <nav aria-label="Foglalások lapozó" class="mt-4 d-flex justify-content-center slide-in-up">
+                <ul class="pagination pagination-lg">
+                    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link" href="/manager/bookings?<%= filterQueryString %>page=<%= currentPage - 1 %>" aria-label="Előző">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+        
+                    <% if (startPage > 1) { %>
+                        <li class="page-item"><a class="page-link" href="/manager/bookings?<%= filterQueryString %>page=1">1</a></li>
+                        <% if (startPage > 2) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+                    <% } %>
+        
+                    <% for(let i = startPage; i <= endPage; i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>" <%= i === currentPage ? 'aria-current="page"' : '' %>>
+                            <a class="page-link" href="/manager/bookings?<%= filterQueryString %>page=<%= i %>"><%= i %></a>
+                        </li>
+                    <% } %>
+        
+                    <% if (endPage < totalPages) { %>
+                        <% if (endPage < totalPages - 1) { %><li class="page-item disabled"><span class="page-link">...</span></li><% } %>
+                        <li class="page-item"><a class="page-link" href="/manager/bookings?<%= filterQueryString %>page=<%= totalPages %>"><%= totalPages %></a></li>
+                    <% } %>
+        
+                    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="/manager/bookings?<%= filterQueryString %>page=<%= currentPage + 1 %>" aria-label="Következő">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        <% } %>
+        <%# === LAPOZÁS VÉGE === %>
+
+    </main>
+
+    <%- include('../partials/manager/footer'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %> <%# Megerősítő modal ide is kell %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

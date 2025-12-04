@@ -1,0 +1,229 @@
+<%# views/admin/price_form.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof titleAction !== 'undefined' ? titleAction : 'Ár Kezelése', 
+        isAdminPage: true 
+    }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper">
+
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'prices' }) %>
+
+    <main class="admin-content" style="margin-left:280px; min-height:100vh; padding: 2rem; transition: margin-left 0.3s ease;">
+        <%# === Modern Page Header === %>
+        <div class="modern-page-header mb-4">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="/admin/prices">Árak</a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><%= typeof price !== 'undefined' && price ? 'Szerkesztés' : 'Hozzáadás' %></li>
+                </ol>
+            </nav>
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-tags text-primary me-3"></i>
+                        <%= typeof titleAction !== 'undefined' ? titleAction : 'Új Ár Hozzáadása' %>
+                    </h1>
+                    <p class="page-subtitle mb-0">Foglalási árak és díjszabások kezelése</p>
+                </div>
+                <a href="/admin/prices" class="btn btn-modern btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Vissza a listához
+                </a>
+            </div>
+        </div>
+
+        <%- include('../partials/admin/_messages') %>
+
+        <form method="POST" 
+              id="priceForm" <%# Hozzáadva: egyedi ID az űrlapnak %>
+              action="<%= typeof price !== 'undefined' && price && price.id ? '/admin/prices/edit/' + price.id : '/admin/prices/add' %>" 
+              novalidate> <%# A hibás `needs-confirmation-admin` class eltávolítva %>
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+            <div class="modern-card">
+                <div class="modern-card-header">
+                    <i class="fas fa-edit me-2"></i>Ár Adatok
+                </div>
+                <div class="modern-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="facility_id" class="form-label">Létesítmény <span class="text-danger">*</span></label>
+                            <select class="form-select" id="facility_id" name="facility_id" required>
+                                <option value="" disabled <%= typeof price === 'undefined' ? 'selected' : '' %>>-- Válasszon létesítményt --</option>
+                                <% if (typeof facilities !== 'undefined') { %>
+                                    <% facilities.forEach(facility => { %>
+                                        <option value="<%= facility.id %>" 
+                                                <%= (typeof price !== 'undefined' && price.facility_id == facility.id) ? 'selected' : '' %>>
+                                            <%= facility.name %>
+                                        </option>
+                                    <% }); %>
+                                <% } %>
+                            </select>
+                            <div class="invalid-feedback">A létesítmény kiválasztása kötelező.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="resource_id" class="form-label">Pálya / Terem <span class="text-danger">*</span></label>
+                            <select class="form-select" id="resource_id" name="resource_id" required>
+                                <option value="" disabled <%= typeof price === 'undefined' ? 'selected' : '' %>>-- Először válasszon létesítményt --</option>
+                                <% if (typeof resources !== 'undefined' && resources.length > 0) { %>
+                                    <% resources.forEach(resource => { %>
+                                        <option value="<%= resource.id %>" 
+                                                <%= (typeof price !== 'undefined' && price && price.resource_id == resource.id) ? 'selected' : '' %>>
+                                            <%= resource.name %>
+                                        </option>
+                                    <% }); %>
+                                <% } %>
+                            </select>
+                             <div class="invalid-feedback">Az erőforrás kiválasztása kötelező.</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="description" class="form-label">Ár Megnevezése <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="description" name="description" value="<%= typeof price !== 'undefined' ? price.description : '' %>" required>
+                            <div class="form-text">Pl. "Nappali óradíj", "Diák bérlet (hétvége)"</div>
+                            <div class="invalid-feedback">A megnevezés megadása kötelező.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="price" class="form-label">Ár (Ft) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="price" name="price" value="<%= typeof price !== 'undefined' ? price.price : '' %>" required min="0">
+                             <div class="invalid-feedback">Az ár megadása kötelező (csak szám lehet).</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="unit" class="form-label">Egység <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="unit" name="unit" value="<%= typeof price !== 'undefined' ? price.unit : 'óra' %>" required>
+                             <div class="form-text">Pl. "óra", "alkalom", "hónap"</div>
+                             <div class="invalid-feedback">Az egység megadása kötelező.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="user_group" class="form-label">Felhasználói Csoport</label>
+                            <select class="form-select" id="user_group" name="user_group">
+                                <% userGroups.forEach(group => { %>
+                                    <option value="<%= group %>" <%= (typeof price !== 'undefined' && price.user_group === group) ? 'selected' : (group === 'Mindenki' && typeof price === 'undefined' ? 'selected' : '') %>>
+                                        <%= group %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                            <div class="form-text">Melyik csoportra vonatkozik az ár? Az alapértelmezett a "Mindenki".</div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                           <label for="is_active" class="form-label">Státusz</label>
+                           <div class="form-check form-switch mt-1">
+                             <input class="form-check-input" type="checkbox" role="switch" id="is_active" name="is_active" value="1" <%= (typeof price === 'undefined' || (price && price.is_active)) ? 'checked' : '' %>>
+                             <label class="form-check-label" for="is_active">Aktív (megjelenik a foglalásoknál)</label>
+                           </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="/admin/prices" class="btn btn-modern btn-outline-secondary">
+                    <i class="fas fa-times me-2"></i>Mégse
+                </a>
+                <button type="submit" class="btn btn-modern btn-primary">
+                    <i class="fas fa-save me-2"></i>Ár Mentése
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <%- include('../partials/admin/_admin_footer'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+
+<script type="module">
+    import * as apiClient from '/js/modules/apiClient.js';
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const facilitySelect = document.getElementById('facility_id');
+        const resourceSelect = document.getElementById('resource_id');
+
+        async function updateResources() {
+            const facilityId = facilitySelect.value;
+            const originalResourceId = "<%= typeof price !== 'undefined' ? price.resource_id : '' %>";
+            
+            resourceSelect.disabled = true;
+            resourceSelect.innerHTML = '<option value="">Pályák betöltése...</option>';
+
+            if (!facilityId) {
+                resourceSelect.innerHTML = '<option value="">-- Először válasszon létesítményt --</option>';
+                return;
+            }
+
+            try {
+                const resources = await apiClient.fetchResources({ facility_id: facilityId });
+                resourceSelect.innerHTML = '<option value="" disabled>-- Válasszon pályát/termet --</option>';
+                resources.forEach(res => {
+                    const option = document.createElement('option');
+                    option.value = res.id;
+                    option.textContent = res.name || res.title;
+                    resourceSelect.appendChild(option);
+                });
+                
+                if (originalResourceId && resources.some(r => r.id == originalResourceId)) {
+                    resourceSelect.value = originalResourceId;
+                }
+            } catch (error) {
+                resourceSelect.innerHTML = '<option value="">Hiba a betöltéskor</option>';
+            } finally {
+                resourceSelect.disabled = false;
+            }
+        }
+
+        facilitySelect.addEventListener('change', updateResources);
+        
+        if (facilitySelect.value) {
+            updateResources();
+        }
+
+        // --- Helyes Megerősítő Modal Kezelése ---
+        const form = document.getElementById('priceForm');
+        const confirmationModalElement = document.getElementById('confirmationModal');
+        
+        if (form && confirmationModalElement) {
+            const confirmationModal = new bootstrap.Modal(confirmationModalElement);
+            const confirmBtn = document.getElementById('confirmActionBtn');
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                if (!form.checkValidity()) {
+                    event.stopPropagation();
+                    form.classList.add('was-validated');
+                    return;
+                }
+                
+                const modalTitle = confirmationModalElement.querySelector('.modal-title');
+                const modalBody = confirmationModalElement.querySelector('.modal-body');
+                
+                if(modalTitle) modalTitle.textContent = 'Mentés megerősítése';
+                if(modalBody) modalBody.textContent = 'Biztosan menteni szeretné ezt az árat?';
+
+                const newConfirmBtn = confirmBtn.cloneNode(true);
+                confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+
+                newConfirmBtn.addEventListener('click', () => form.submit());
+                
+                confirmationModal.show();
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

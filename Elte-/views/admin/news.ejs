@@ -1,0 +1,217 @@
+<%# views/admin/news.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: 'Hírek Kezelése', 
+        isAdminPage: true 
+    }); %>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+<body data-logged-in="true" data-is-admin="true">
+<div class="site-wrapper">
+
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'news' }) %>
+
+    <main class="admin-content" style="margin-left:220px; min-height:100vh; padding: 2rem;">
+        <!-- Modern Page Header -->
+        <div class="page-header fade-in">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-newspaper text-gradient me-3"></i>
+                        Hírek Kezelése
+                    </h1>
+                    <nav aria-label="breadcrumb">
+                        <ol class="modern-breadcrumb breadcrumb">
+                            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Hírek</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="header-actions">
+                    <a href="/admin/news/add" class="btn btn-modern btn-success">
+                        <i class="fas fa-plus me-2"></i>Új Hír
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <%- include('../partials/admin/_messages') %>
+
+
+        <!-- Modern Table Card -->
+        <div class="modern-table-card slide-in-up">
+            <div class="modern-card-header">
+                <i class="fas fa-list me-2"></i>Hírek Listája
+                <% if (typeof newsItems !== 'undefined' && newsItems.length > 0) { %>
+                    <span class="badge bg-white text-primary ms-2"><%= newsItems.length %> hír</span>
+                <% } %>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table table align-middle">
+                    <thead class="table-header">
+                        <tr>
+                            <th class="sortable">
+                                ID
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th>Kép</th>
+                            <th class="sortable">
+                                Cím
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th class="sortable">
+                                Státusz
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th class="sortable">
+                                Létrehozva
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th class="text-center">Műveletek</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (typeof newsItems !== 'undefined' && newsItems.length > 0) { %>
+                            <% newsItems.forEach(item => { %>
+                                <tr class="table-row">
+                                    <td>
+                                        <span class="fw-bold text-primary">#<%= item.id %></span>
+                                    </td>
+                                    <td>
+                                        <% if (item.image_url) { %>
+                                            <% let imgSrc = item.image_url.startsWith('/') ? item.image_url : '/uploads/news/' + item.image_url; %>
+                                            <div class="position-relative">
+                                                <img src="<%= imgSrc %>" alt="Hír kép" class="rounded border" style="width: 60px; height: 40px; object-fit: cover;">
+                                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success">
+                                                    <i class="fas fa-image fa-xs"></i>
+                                                </span>
+                                            </div>
+                                        <% } else { %>
+                                            <div class="d-flex align-items-center justify-content-center bg-light border rounded" style="width: 60px; height: 40px;">
+                                                <i class="fas fa-image text-muted"></i>
+                                            </div>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <div class="fw-semibold text-dark mb-1"><%= item.title %></div>
+                                            <% if (item.excerpt) { %>
+                                                <small class="text-muted"><%= item.excerpt.substring(0, 80) %>...</small>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <% if (item.is_published) { %>
+                                            <span class="status-badge status-active">
+                                                <i class="fas fa-eye"></i>
+                                                Publikálva
+                                            </span>
+                                        <% } else { %>
+                                            <span class="status-badge status-pending">
+                                                <i class="fas fa-edit"></i>
+                                                Piszkozat
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <div class="date-info">
+                                            <div class="date-main">
+                                                <%= item.created_at ? new Date(item.created_at).toLocaleDateString('hu-HU', { dateStyle: 'short'}) : '-' %>
+                                            </div>
+                                            <div class="date-time">
+                                                <i class="fas fa-clock me-1"></i>
+                                                <%= item.created_at ? new Date(item.created_at).toLocaleTimeString('hu-HU', {timeStyle: 'short'}) : '-' %>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="/admin/news/edit/<%= item.id %>" class="action-btn btn btn-outline-warning" title="Szerkesztés">
+                                                <i class="fas fa-edit"></i>
+                                                <span class="d-none d-lg-inline ms-1">Szerkesztés</span>
+                                            </a>
+                                            <form method="POST" 
+                                                  action="/admin/news/delete/<%= item.id %>"
+                                                  class="d-inline admin-delete-form"
+                                                  data-confirm-message="Biztosan törölni szeretnéd ezt a hírt: '<%= item.title %>'?">
+                                                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                                <button type="submit" class="action-btn btn btn-outline-danger" title="Törlés">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                    <span class="d-none d-lg-inline ms-1">Törlés</span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="6" class="p-0">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">
+                                            <i class="fas fa-newspaper fa-3x text-muted"></i>
+                                        </div>
+                                        <h5>Nincsenek hírek</h5>
+                                        <p>Még nem lett hozzáadva egyetlen hír sem az adatbázishoz.</p>
+                                        <a href="/admin/news/add" class="btn btn-modern btn-success">
+                                            <i class="fas fa-plus me-2"></i>Első Hír Hozzáadása
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <%- include('../partials/admin/_admin_footer') %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+
+<!-- JAVÍTOTT SCRIPT BLOKK A HELYES TÖRLÉS MEGERŐSÍTÉSÉHEZ -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const deleteForms = document.querySelectorAll('.admin-delete-form');
+        const confirmationModalElement = document.getElementById('confirmationModal');
+        
+        if (deleteForms.length > 0 && confirmationModalElement) {
+            const confirmationModal = new bootstrap.Modal(confirmationModalElement);
+            const confirmBtn = document.getElementById('confirmActionBtn');
+
+            deleteForms.forEach(form => {
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    
+                    const formToSubmit = this;
+                    const message = formToSubmit.dataset.confirmMessage || 'Biztosan törli az elemet?';
+
+                    const modalTitle = confirmationModalElement.querySelector('.modal-title');
+                    const modalBody = confirmationModalElement.querySelector('.modal-body');
+                    
+                    if(modalTitle) modalTitle.textContent = 'Törlés megerősítése';
+                    if(modalBody) modalBody.innerHTML = message;
+
+                    const newConfirmBtn = confirmBtn.cloneNode(true);
+                    confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+
+                    newConfirmBtn.addEventListener('click', () => {
+                        formToSubmit.submit();
+                    });
+                    
+                    confirmationModal.show();
+                });
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

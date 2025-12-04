@@ -1,0 +1,562 @@
+<%# views/manager/crm.ejs %>
+<%- include('../partials/manager/header', { title: 'Ügyfélkezelés (CRM)' }) %>
+<%- include('../partials/manager/_sidebar', { user: user, csrfToken: csrfToken, current: 'crm' }) %>
+
+<style>
+    /* Sötét téma támogatás CRM oldalhoz */
+    [data-bs-theme="dark"] .customer-card {
+        background-color: var(--bs-dark);
+        border-color: var(--bs-gray-700);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .customer-card:hover {
+        background-color: var(--bs-gray-800);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255,255,255,0.1);
+    }
+    
+    [data-bs-theme="dark"] .table {
+        --bs-table-bg: var(--bs-dark);
+        --bs-table-color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > td {
+        background-color: var(--bs-gray-800);
+    }
+    
+    [data-bs-theme="dark"] .modal-content {
+        background-color: var(--bs-dark);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .modal-header {
+        border-bottom-color: var(--bs-gray-700);
+    }
+    
+    [data-bs-theme="dark"] .modal-footer {
+        border-top-color: var(--bs-gray-700);
+    }
+    
+    [data-bs-theme="dark"] .form-control {
+        background-color: var(--bs-gray-800);
+        border-color: var(--bs-gray-700);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .form-select {
+        background-color: var(--bs-gray-800);
+        border-color: var(--bs-gray-700);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .card {
+        background-color: var(--bs-dark);
+        border-color: var(--bs-gray-700);
+    }
+    
+    [data-bs-theme="dark"] .text-body {
+        color: var(--bs-light) !important;
+    }
+    
+    .customer-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .customer-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+</style>
+
+<div class="main-content flex-grow-1 d-flex flex-column" style="margin-left:220px;">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="mb-0"><i class="bi bi-people me-2"></i>Ügyfélkezelés (CRM)</h1>
+            </div>
+
+            <!-- Szűrők és keresés -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="facilityFilter" class="form-label">Létesítmény</label>
+                            <select id="facilityFilter" class="form-select">
+                                <option value="">Válassz létesítményt...</option>
+                                <% facilities.forEach(facility => { %>
+                                    <option value="<%= facility.id %>"><%= facility.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="categoryFilter" class="form-label">Kategória</label>
+                            <select id="categoryFilter" class="form-select">
+                                <option value="all">Minden kategória</option>
+                                <option value="regular">Rendszeres</option>
+                                <option value="vip">VIP</option>
+                                <option value="student">Diák</option>
+                                <option value="corporate">Céges</option>
+                                <option value="other">Egyéb</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="searchInput" class="form-label">Keresés</label>
+                            <input type="text" id="searchInput" class="form-control" placeholder="Név, email vagy felhasználónév...">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button id="searchBtn" class="btn btn-primary w-100">
+                                <i class="bi bi-search me-1"></i>Keresés
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ügyfelek táblázat -->
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="bi bi-table me-2"></i>Ügyfelek</h5>
+                    <div class="d-flex align-items-center">
+                        <span id="customerCount" class="badge bg-info me-2">0 ügyfél</span>
+                        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="customersTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ügyfél</th>
+                                    <th>Kategória</th>
+                                    <th>Foglalások</th>
+                                    <th>Összeg</th>
+                                    <th>Utolsó látogatás</th>
+                                    <th>Műveletek</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                                <tr>
+                                    <td colspan="6" class="text-center py-4">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Betöltés...</span>
+                                        </div>
+                                        <p class="mt-2 mb-0">Ügyfelek betöltése...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Ügyfél részletek modal -->
+<div class="modal fade" id="customerDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-circle me-2"></i>Ügyfél részletek</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <!-- Ügyfél alapadatok -->
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="bi bi-person me-2"></i>Alapadatok</h6>
+                            </div>
+                            <div class="card-body" id="customerBasicInfo">
+                                <!-- Dinamikusan töltődik -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Foglalási történet -->
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Foglalási történet</h6>
+                            </div>
+                            <div class="card-body" id="customerBookings">
+                                <!-- Dinamikusan töltődik -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Jegyzetek -->
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="bi bi-journal-text me-2"></i>Jegyzetek</h6>
+                                <button id="addNoteBtn" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+                            <div class="card-body" id="customerNotes">
+                                <!-- Dinamikusan töltődik -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Jegyzet hozzáadás modal -->
+<div class="modal fade" id="addNoteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-journal-plus me-2"></i>Új jegyzet</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addNoteForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="noteType" class="form-label">Típus</label>
+                        <select id="noteType" name="note_type" class="form-select" required>
+                            <option value="general">Általános</option>
+                            <option value="complaint">Panasz</option>
+                            <option value="compliment">Dicséret</option>
+                            <option value="special_request">Különleges kérés</option>
+                            <option value="follow_up">Utánkövetés</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="noteContent" class="form-label">Tartalom</label>
+                        <textarea id="noteContent" name="note_content" class="form-control" rows="4" required></textarea>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="isImportant" name="is_important">
+                        <label class="form-check-label" for="isImportant">
+                            Fontos jegyzet
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Mégse</button>
+                    <button type="submit" class="btn btn-primary">Mentés</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // showToast függvény helyi implementációja
+    function showToast(message, type = 'info') {
+        const toastContainer = document.getElementById('toast-container') || createToastContainer();
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info'} alert-dismissible fade show`;
+        toast.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        toastContainer.appendChild(toast);
+        setTimeout(() => toast.remove(), 5000);
+    }
+    
+    function createToastContainer() {
+        const container = document.createElement('div');
+        container.id = 'toast-container';
+        container.style.position = 'fixed';
+        container.style.top = '20px';
+        container.style.right = '20px';
+        container.style.zIndex = '9999';
+        document.body.appendChild(container);
+        return container;
+    }
+    
+    // DOM elemek
+    const facilityFilter = document.getElementById('facilityFilter');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const customersTableBody = document.getElementById('customersTableBody');
+    const customerCount = document.getElementById('customerCount');
+    let customerDetailsModal;
+    let addNoteModal;
+    const addNoteForm = document.getElementById('addNoteForm');
+    
+    // Bootstrap modal inicializálása a DOM betöltése után
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof bootstrap !== 'undefined') {
+            customerDetailsModal = new bootstrap.Modal(document.getElementById('customerDetailsModal'));
+            addNoteModal = new bootstrap.Modal(document.getElementById('addNoteModal'));
+        }
+    });
+    
+    let currentCustomerId = null;
+    
+    // Ügyfelek betöltése
+    async function loadCustomers() {
+        if (!facilityFilter.value) {
+            customersTableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Válassz létesítményt az ügyfelek megjelenítéséhez</td></tr>';
+            customerCount.textContent = '0 ügyfél';
+            return;
+        }
+        
+        try {
+            const params = new URLSearchParams({
+                facility_id: facilityFilter.value,
+                search: searchInput.value,
+                category: categoryFilter.value
+            });
+            
+            const response = await fetch(`/manager/api/customers?${params}`);
+            const customers = await response.json();
+            
+            renderCustomers(customers);
+            customerCount.textContent = `${customers.length} ügyfél`;
+            
+        } catch (error) {
+            console.error('Hiba az ügyfelek betöltésekor:', error);
+            showToast('Hiba az ügyfelek betöltésekor', 'error');
+        }
+    }
+    
+    // Ügyfelek renderelése
+    function renderCustomers(customers) {
+        if (customers.length === 0) {
+            customersTableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Nincsenek ügyfelek</td></tr>';
+            return;
+        }
+        
+        customersTableBody.innerHTML = customers.map(customer => `
+            <tr>
+                <td>
+                    <div>
+                        <strong>${customer.fullname || 'N/A'}</strong>
+                        <br><small class="text-muted">${customer.email || 'N/A'}</small>
+                    </div>
+                </td>
+                <td>
+                    <span class="badge bg-${getCategoryColor(customer.customer_category)}">
+                        ${getCategoryName(customer.customer_category)}
+                    </span>
+                </td>
+                <td>${customer.total_bookings || 0}</td>
+                <td>${customer.total_spent || 0} Ft</td>
+                <td>${customer.last_visit_date ? new Date(customer.last_visit_date).toLocaleDateString('hu-HU') : 'Soha'}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="viewCustomerDetails(${customer.id})">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+    
+    // Ügyfél részletek megjelenítése
+    window.viewCustomerDetails = async function(customerId) {
+        currentCustomerId = customerId;
+        
+        try {
+            const response = await fetch(`/manager/api/customers/${customerId}`);
+            const data = await response.json();
+            
+            renderCustomerDetails(data);
+            if (customerDetailsModal) {
+                customerDetailsModal.show();
+            } else {
+                console.error('Customer details modal not initialized');
+            }
+            
+        } catch (error) {
+            console.error('Hiba az ügyfél részletek betöltésekor:', error);
+            showToast('Hiba az ügyfél részletek betöltésekor', 'error');
+        }
+    };
+    
+    // Ügyfél részletek renderelése
+    function renderCustomerDetails(data) {
+        const { customer, notes, bookings } = data;
+        
+        // Alapadatok
+        document.getElementById('customerBasicInfo').innerHTML = `
+            <p><strong>Név:</strong> ${customer.fullname || 'N/A'}</p>
+            <p><strong>Email:</strong> ${customer.email || 'N/A'}</p>
+            <p><strong>Telefon:</strong> ${customer.phone || 'N/A'}</p>
+            <p><strong>Kategória:</strong> 
+                <span class="badge bg-${getCategoryColor(customer.customer_category)}">
+                    ${getCategoryName(customer.customer_category)}
+                </span>
+            </p>
+            <p><strong>Regisztráció:</strong> ${new Date(customer.user_created_at).toLocaleDateString('hu-HU')}</p>
+            <p><strong>Összes foglalás:</strong> ${customer.total_bookings || 0}</p>
+            <p><strong>Összes költés:</strong> ${customer.total_spent || 0} Ft</p>
+        `;
+        
+        // Foglalások
+        if (bookings.length === 0) {
+            document.getElementById('customerBookings').innerHTML = '<p class="text-muted">Nincsenek foglalások</p>';
+        } else {
+            document.getElementById('customerBookings').innerHTML = `
+                <div class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
+                    ${bookings.map(booking => `
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">${booking.resource_name}</h6>
+                                    <p class="mb-1 small">${new Date(booking.start_time).toLocaleString('hu-HU')}</p>
+                                    <small class="text-muted">Státusz: ${getBookingStatusName(booking.status)}</small>
+                                </div>
+                                <small>${booking.final_price || 0} Ft</small>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        // Jegyzetek
+        if (notes.length === 0) {
+            document.getElementById('customerNotes').innerHTML = '<p class="text-muted">Nincsenek jegyzetek</p>';
+        } else {
+            document.getElementById('customerNotes').innerHTML = `
+                <div class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
+                    ${notes.map(note => `
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">
+                                        ${getNoteTypeName(note.note_type)}
+                                        ${note.is_important ? '<i class="bi bi-exclamation-triangle text-warning ms-1"></i>' : ''}
+                                    </h6>
+                                    <p class="mb-1">${note.note_content}</p>
+                                    <small class="text-muted">${note.staff_name} - ${new Date(note.created_at).toLocaleString('hu-HU')}</small>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+    }
+    
+    // Segédfüggvények
+    function getCategoryColor(category) {
+        const colors = {
+            'regular': 'primary',
+            'vip': 'warning',
+            'student': 'info',
+            'corporate': 'success',
+            'other': 'secondary'
+        };
+        return colors[category] || 'secondary';
+    }
+    
+    function getCategoryName(category) {
+        const names = {
+            'regular': 'Rendszeres',
+            'vip': 'VIP',
+            'student': 'Diák',
+            'corporate': 'Céges',
+            'other': 'Egyéb'
+        };
+        return names[category] || category;
+    }
+    
+    function getNoteTypeName(type) {
+        const names = {
+            'general': 'Általános',
+            'complaint': 'Panasz',
+            'compliment': 'Dicséret',
+            'special_request': 'Különleges kérés',
+            'follow_up': 'Utánkövetés'
+        };
+        return names[type] || type;
+    }
+    
+    function getBookingStatusName(status) {
+        const names = {
+            'pending': 'Függőben',
+            'confirmed': 'Megerősítve',
+            'cancelled': 'Törölve',
+            'completed': 'Befejezve'
+        };
+        return names[status] || status;
+    }
+    
+    // Event listenerek
+    facilityFilter.addEventListener('change', loadCustomers);
+    categoryFilter.addEventListener('change', loadCustomers);
+    searchBtn.addEventListener('click', loadCustomers);
+    refreshBtn.addEventListener('click', loadCustomers);
+    
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            loadCustomers();
+        }
+    });
+    
+    // Jegyzet hozzáadás
+    document.getElementById('addNoteBtn').addEventListener('click', () => {
+        addNoteForm.reset();
+        if (addNoteModal) {
+            addNoteModal.show();
+        } else {
+            console.error('Add note modal not initialized');
+        }
+    });
+    
+    addNoteForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (!currentCustomerId) return;
+        
+        try {
+            const formData = new FormData(addNoteForm);
+            
+            const response = await fetch(`/manager/api/customers/${currentCustomerId}/notes`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+                },
+                body: JSON.stringify({
+                    note_type: formData.get('note_type'),
+                    note_content: formData.get('note_content'),
+                    is_important: formData.get('is_important') === 'on'
+                })
+            });
+            
+            if (response.ok) {
+                showToast('Jegyzet sikeresen hozzáadva', 'success');
+                if (addNoteModal) {
+                    addNoteModal.hide();
+                }
+                // Frissítjük az ügyfél részleteket
+                viewCustomerDetails(currentCustomerId);
+            } else {
+                throw new Error('Hiba a jegyzet hozzáadásakor');
+            }
+            
+        } catch (error) {
+            console.error('Hiba a jegyzet hozzáadásakor:', error);
+            showToast('Hiba a jegyzet hozzáadásakor', 'error');
+        }
+    });
+    
+    // Kezdeti betöltés
+    if (facilityFilter.options.length > 1) {
+        facilityFilter.selectedIndex = 1;
+        loadCustomers();
+    }
+</script>
+
+        </div>
+    </main>
+</div>
+
+<%- include('../partials/manager/footer') %>

@@ -1,0 +1,427 @@
+<%# views/reception/shift_management.ejs %>
+<%- include('../partials/reception/header', { title: 'Műszakkezelés' }) %>
+
+<%- include('../partials/reception/navbar', { user: user, csrfToken: csrfToken, current: 'shift_management' }) %>
+
+<style>
+    /* Sötét téma támogatás Recepciós Shift Management oldalhoz */
+    [data-bs-theme="dark"] .shift-card {
+        background-color: var(--bs-dark);
+        border-color: var(--bs-gray-700);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .shift-card:hover {
+        background-color: var(--bs-gray-800);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255,255,255,0.1);
+    }
+    
+    [data-bs-theme="dark"] .handover-item {
+        background-color: var(--bs-gray-800) !important;
+        color: var(--bs-light);
+        border-left-color: var(--bs-info);
+    }
+    
+    [data-bs-theme="dark"] .stats-card {
+        background: linear-gradient(135deg, var(--bs-primary), var(--bs-primary-dark));
+        border: none;
+    }
+    
+    [data-bs-theme="dark"] .card {
+        background-color: var(--bs-dark);
+        border-color: var(--bs-gray-700);
+    }
+    
+    [data-bs-theme="dark"] .form-control {
+        background-color: var(--bs-gray-800);
+        border-color: var(--bs-gray-700);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .form-select {
+        background-color: var(--bs-gray-800);
+        border-color: var(--bs-gray-700);
+        color: var(--bs-light);
+    }
+    
+    [data-bs-theme="dark"] .text-body {
+        color: var(--bs-light) !important;
+    }
+    
+    .shift-card {
+        border-left: 4px solid var(--bs-primary);
+        transition: all 0.3s ease;
+    }
+    .shift-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .status-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+    .handover-item {
+        border-left: 3px solid var(--bs-info);
+        background: var(--bs-light);
+        margin-bottom: 0.5rem;
+        padding: 0.75rem;
+        border-radius: 0.375rem;
+    }
+    .stats-card {
+        background: linear-gradient(135deg, var(--bs-primary), var(--bs-primary-dark));
+        color: white;
+        border: none;
+    }
+    .stats-number {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+</style>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-0">Műszakkezelés & Figyelés</h1>
+            <button id="refreshBtn" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-clockwise"></i> Frissítés
+            </button>
+        </div>
+        
+        <%- include('../partials/admin/_messages') %>
+
+        <!-- Szűrők -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <div class="row gx-3 gy-2 align-items-end">
+                    <div class="col-md-4">
+                        <label for="facilitySelect" class="form-label">Létesítmény:</label>
+                        <select id="facilitySelect" class="form-select">
+                            <% if (facilities.length > 0) { %>
+                                <% facilities.forEach(facility => { %>
+                                    <option value="<%= facility.id %>"><%= facility.name %></option>
+                                <% }); %>
+                            <% } else { %>
+                                <option value="">Nincs hozzárendelt létesítmény</option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="dateInput" class="form-label">Dátum:</label>
+                        <input type="date" id="dateInput" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>">
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="autoRefresh">
+                            <label class="form-check-label" for="autoRefresh">
+                                Automatikus frissítés (30s)
+                                <i id="refreshIcon" class="bi bi-arrow-clockwise" style="display: none;"></i>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statisztikák -->
+        <div id="statsRow" class="row mb-4">
+            <!-- Statisztikák dinamikusan töltődnek -->
+        </div>
+
+        <!-- Manager műszakok -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-people"></i> Személyzeti Műszakok
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="staffShiftsContainer" class="row">
+                    <div class="col-12 text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Betöltés...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Műszakok betöltése...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recepciós műszakátadások -->
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-journal-text"></i> Műszakátadások
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="handoversContainer">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Betöltés...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Műszakátadások betöltése...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const facilitySelect = document.getElementById('facilitySelect');
+    const dateInput = document.getElementById('dateInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const autoRefresh = document.getElementById('autoRefresh');
+    const statsRow = document.getElementById('statsRow');
+    const staffShiftsContainer = document.getElementById('staffShiftsContainer');
+    const handoversContainer = document.getElementById('handoversContainer');
+    
+    let refreshInterval;
+
+    // Toast notification helper
+    function showToast(message, type = 'info') {
+        // Egyszerű alert helyett toast notification
+        const alertClass = type === 'error' ? 'alert-danger' : type === 'success' ? 'alert-success' : 'alert-info';
+        const alertHtml = `
+            <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        
+        // Beszúrás a messages container-be, ha van
+        const messagesContainer = document.querySelector('.content-area');
+        if (messagesContainer) {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = alertHtml;
+            messagesContainer.insertBefore(tempDiv.firstElementChild, messagesContainer.firstElementChild);
+            
+            // Automatikus eltüntetés 5 másodperc után
+            setTimeout(() => {
+                const alert = messagesContainer.querySelector('.alert');
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+    }
+
+    // Adatok betöltése
+    async function loadShiftData() {
+        if (!facilitySelect.value) return;
+        
+        try {
+            const params = new URLSearchParams({
+                facility_id: facilitySelect.value,
+                date: dateInput.value
+            });
+            
+            const response = await fetch(`/reception/api/staff-shifts?${params}`);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            console.log('Combined Shift Data:', data);
+            
+            renderStats(data.staffShifts || []);
+            renderStaffShifts(data.staffShifts || []);
+            renderHandovers(data.handovers || []);
+            
+        } catch (error) {
+            console.error('Hiba az adatok betöltésekor:', error);
+            showToast('Hiba az adatok betöltésekor: ' + error.message, 'error');
+            
+            // Alapértelmezett üres adatok
+            renderStats([]);
+            renderStaffShifts([]);
+            renderHandovers([]);
+        }
+    }
+
+    // Statisztikák renderelése
+    function renderStats(shifts) {
+        const total = shifts.length;
+        const active = shifts.filter(s => s.check_in_time && !s.check_out_time).length;
+        const completed = shifts.filter(s => s.check_out_time).length;
+        const pending = shifts.filter(s => !s.check_in_time).length;
+        
+        statsRow.innerHTML = `
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <div class="stats-number">${total}</div>
+                        <div>Összes műszak</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <div class="stats-number">${active}</div>
+                        <div>Aktív</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <div class="stats-number">${completed}</div>
+                        <div>Befejezett</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <div class="stats-number">${pending}</div>
+                        <div>Függőben</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Személyzeti műszakok renderelése
+    function renderStaffShifts(shifts) {
+        if (shifts.length === 0) {
+            staffShiftsContainer.innerHTML = `
+                <div class="col-12 text-center py-4">
+                    <i class="bi bi-calendar-x display-4 text-muted"></i>
+                    <p class="mt-2 text-muted">Nincsenek műszakok a kiválasztott napra.</p>
+                </div>
+            `;
+            return;
+        }
+
+        let shiftsHtml = '';
+        shifts.forEach(shift => {
+            const status = getShiftStatus(shift);
+            const statusColor = getStatusColor(status);
+            const statusName = getStatusName(status);
+            
+            shiftsHtml += `
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card shift-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">${shift.fullname}</h6>
+                                <span class="badge bg-${statusColor} status-badge">${statusName}</span>
+                            </div>
+                            <p class="card-text small text-muted mb-2">${shift.role || 'Munkatárs'}</p>
+                            <div class="small">
+                                <div><strong>Műszak:</strong> ${formatTime(shift.shift_start)} - ${formatTime(shift.shift_end)}</div>
+                                ${shift.check_in_time ? `<div><strong>Belépés:</strong> ${shift.check_in_time}</div>` : ''}
+                                ${shift.check_out_time ? `<div><strong>Kilépés:</strong> ${shift.check_out_time}</div>` : ''}
+                                ${shift.replacement_name ? `<div><strong>Helyettes:</strong> ${shift.replacement_name}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        staffShiftsContainer.innerHTML = shiftsHtml;
+    }
+
+    // Műszakátadások renderelése
+    function renderHandovers(handovers) {
+        if (handovers.length === 0) {
+            handoversContainer.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="bi bi-journal-x display-4 text-muted"></i>
+                    <p class="mt-2 text-muted">Nincsenek műszakátadások a kiválasztott napra.</p>
+                </div>
+            `;
+            return;
+        }
+
+        let handoversHtml = '';
+        handovers.forEach(handover => {
+            const time = new Date(handover.created_at).toLocaleTimeString('hu-HU', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            handoversHtml += `
+                <div class="handover-item">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <strong>${handover.user_name}</strong>
+                        <small class="text-muted">${time}</small>
+                    </div>
+                    <div class="small">
+                        <span class="badge bg-secondary me-2">${handover.shift_type}</span>
+                        <span class="badge bg-info me-2">${handover.handover_type}</span>
+                    </div>
+                    ${handover.handover_details ? `<div class="mt-2 small">${handover.handover_details}</div>` : ''}
+                    ${handover.cash_amount ? `<div class="mt-1 small"><strong>Készpénz:</strong> ${handover.cash_amount} Ft</div>` : ''}
+                </div>
+            `;
+        });
+        
+        handoversContainer.innerHTML = handoversHtml;
+    }
+
+    // Segédfüggvények
+    function getShiftStatus(shift) {
+        if (shift.replacement_user_id) return 'replaced';
+        if (shift.check_out_time) return 'completed';
+        if (shift.check_in_time) return 'active';
+        return 'pending';
+    }
+
+    function getStatusColor(status) {
+        const colors = {
+            'pending': 'secondary',
+            'active': 'success',
+            'completed': 'primary',
+            'replaced': 'warning'
+        };
+        return colors[status] || 'secondary';
+    }
+
+    function getStatusName(status) {
+        const names = {
+            'pending': 'Függőben',
+            'active': 'Aktív',
+            'completed': 'Befejezett',
+            'replaced': 'Helyettesítve'
+        };
+        return names[status] || 'Ismeretlen';
+    }
+
+    function formatTime(timeStr) {
+        if (!timeStr) return '';
+        return timeStr.substring(0, 5); // HH:MM formátum
+    }
+
+    // Event listener-ek
+    facilitySelect.addEventListener('change', loadShiftData);
+    dateInput.addEventListener('change', loadShiftData);
+    refreshBtn.addEventListener('click', loadShiftData);
+    
+    // Automatikus frissítés
+    autoRefresh.addEventListener('change', function() {
+        if (this.checked) {
+            refreshInterval = setInterval(loadShiftData, 30000);
+            document.getElementById('refreshIcon').style.display = 'inline';
+        } else {
+            clearInterval(refreshInterval);
+            document.getElementById('refreshIcon').style.display = 'none';
+        }
+    });
+
+    // Kezdeti betöltés
+    if (facilitySelect.options.length > 0) {
+        facilitySelect.selectedIndex = 0;
+        loadShiftData();
+    }
+});
+</script>
+
+    </div>
+</div>
+
+<%- include('../partials/reception/footer') %>

@@ -1,0 +1,40 @@
+<%# publicHU/html/partials/modals/_confirmation_modal.ejs %>
+<div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmationModalLabel">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Confirmation
+                    <% } else { %>
+                        Megerősítés
+                    <% } %>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= typeof isEnglish !== 'undefined' && isEnglish ? 'Close' : 'Bezárás' %>"></button>
+            </div>
+            <div class="modal-body" id="confirmationModalBody">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Are you sure you want to perform this action?
+                <% } else { %>
+                    Biztosan végrehajtja a műveletet?
+                <% } %>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Cancel
+                    <% } else { %>
+                        Mégse
+                    <% } %>
+                </button>
+                <button type="button" class="btn btn-primary" id="confirmActionBtn">
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        Yes, proceed
+                    <% } else { %>
+                        Igen, végrehajtom
+                    <% } %>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,116 @@
+/* publicHU/css/content_editor_styles_light.css */
+/* Stílusok a TinyMCE szerkesztő tartalmához - VILÁGOS TÉMA */
+
+body {
+    font-family: 'Poppins', Arial, sans-serif; /* Megfelel a --elte-font-sans-serif-nek */
+    line-height: 1.7;
+    color: #212529; /* Megfelel a --elte-text-dark-nak */
+    background-color: #ffffff; /* Megfelel a --elte-bg-light-nak */
+    margin: 15px; /* Kis belső margó a szerkesztőben */
+    padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Montserrat', Arial, sans-serif; /* Megfelel a --elte-font-headings-nek */
+    font-weight: 700;
+    color: #212529; /* Megfelel a --bs-emphasis-color-nak világos témában */
+    margin-top: 1.5em;
+    margin-bottom: 0.75em;
+    line-height: 1.3;
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.5rem; }
+h4 { font-size: 1.25rem; }
+
+p {
+    margin-bottom: 1rem;
+    font-size: 1em; /* Vagy a --bs-body-font-size értéke */
+}
+
+a {
+    color: #0050a0; /* Megfelel a --elte-kek-nek */
+    text-decoration: none;
+}
+a:hover {
+    color: #003d7a; /* Megfelel a --elte-kek-darker-nek */
+    text-decoration: underline;
+}
+
+ul, ol {
+    margin-bottom: 1rem;
+    padding-left: 2rem; /* Elegendő behúzás */
+}
+ul li { list-style-type: disc; }
+ol li { list-style-type: decimal; }
+li { margin-bottom: 0.4rem; }
+
+blockquote {
+    border-left: 4px solid #0050a0; /* --elte-kek */
+    padding: 0.5rem 1.5rem;
+    margin: 0 0 1rem 0;
+    font-style: italic;
+    color: #6c757d; /* --elte-muted-color */
+    background-color: #f8f9fa; /* --elte-bg-light-alt */
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.3rem; /* --bs-border-radius-sm */
+    /* box-shadow: 0 .125rem .25rem rgba(0,0,0,.065); */ /* --bs-box-shadow-sm */
+}
+
+table {
+    width: 100%;
+    margin-bottom: 1rem;
+    color: #212529;
+    border-collapse: collapse;
+    border: 1px solid #dee2e6; /* --elte-border-color */
+}
+table th,
+table td {
+    padding: 0.75rem;
+    vertical-align: top;
+    border: 1px solid #dee2e6;
+}
+table thead th {
+    vertical-align: bottom;
+    border-bottom: 2px solid #dee2e6;
+    background-color: #e9ecef; /* --bs-secondary-bg */
+}
+
+hr {
+    margin: 1rem 0;
+    color: inherit;
+    border: 0;
+    border-top: 1px solid #dee2e6; /* --elte-border-color */
+    opacity: 0.25;
+}
+
+code, pre {
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; /* Bootstrap kód betűtípus */
+    font-size: 0.875em;
+}
+code {
+    color: #d63384; /* Bootstrap rózsaszín kódhoz */
+    word-wrap: break-word;
+}
+pre {
+    display: block;
+    padding: 1rem;
+    margin: 0 0 1rem;
+    overflow: auto;
+    background-color: #f8f9fa; /* --bs-tertiary-bg */
+    border: 1px solid #dee2e6;
+    border-radius: 0.3rem;
+}
+pre code {
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+    background-color: transparent;
+    border-radius: 0;
+}

@@ -1,0 +1,167 @@
+<%# views/reception/reception_dashboard.ejs %>
+<%- include('../partials/reception/header', { title: 'Recepciós Dashboard' }) %>
+
+<%- include('../partials/reception/navbar', { user: user, csrfToken: csrfToken, current: 'dashboard' }) %>
+
+        <%- include('../partials/admin/_messages') %>
+
+        <div class="w-100">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+                    <h5 class="card-title mb-2 mb-md-0"><i class="bi bi-calendar-day me-2"></i>Napi Menetrend</h5>
+                    <div class="d-flex align-items-center">
+                        <select id="facilitySelector" class="form-select form-select-sm me-2" style="width: 200px;"></select>
+                        <input type="date" id="datePicker" class="form-control form-control-sm" style="width: 160px;">
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="receptionScheduleContainer">
+                        <div class="text-center p-5" id="loadingSpinner">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Töltés...</span>
+                            </div>
+                            <p class="mt-2">Menetrend betöltése...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/reception/footer') %>
+
+<script type="module">
+    import * as apiClient from '/js/modules/apiClient.js';
+    import { showToast } from '/js/modules/uiHelpers.js';
+    
+    // DOM Elemek
+    const datePicker = document.getElementById('datePicker');
+    const facilitySelector = document.getElementById('facilitySelector');
+    const scheduleContainer = document.getElementById('receptionScheduleContainer');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+
+    // Dátum beállítása mára
+    datePicker.value = new Date().toISOString().split('T')[0];
+
+    // Funkció a menetrend rendereléséhez
+    function renderSchedule(bookings) {
+        scheduleContainer.innerHTML = ''; // Konténer ürítése
+        
+        if (!bookings || bookings.length === 0) {
+            scheduleContainer.innerHTML = '<div class="alert alert-info text-center">Nincs foglalás a kiválasztott napra.</div>';
+            return;
+        }
+
+        const table = document.createElement('table');
+        table.className = 'table table-hover table-striped';
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Időpont</th>
+                    <th>Pálya / Terem</th>
+                    <th>Foglaló</th>
+                    <th>Fizetés</th>
+                    <th class="text-end">Műveletek</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+        
+        const tbody = table.querySelector('tbody');
+        bookings.forEach(booking => {
+            const isPaid = booking.payment_status === 'paid';
+            const isCheckedIn = !!booking.checked_in_at;
+            
+            const tr = document.createElement('tr');
+            tr.className = isCheckedIn ? 'table-success' : '';
+            tr.innerHTML = `
+                <td>${new Date(booking.start_time).toLocaleTimeString('hu-HU', {hour:'2-digit', minute:'2-digit'})} - ${new Date(booking.end_time).toLocaleTimeString('hu-HU', {hour:'2-digit', minute:'2-digit'})}</td>
+                <td>${booking.resource_name}</td>
+                <td>${booking.fullname || booking.username}</td>
+                <td>${isPaid ? '<span class="badge bg-success">Fizetve</span>' : '<span class="badge bg-warning text-dark">Fizetésre vár</span>'}</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-success check-in-btn" data-booking-id="${booking.id}" ${isCheckedIn ? 'disabled' : ''}>
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        ${isCheckedIn ? 'Becsekkolva' : 'Check-in'}
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        scheduleContainer.appendChild(table);
+    }
+
+    // Funkció a hiba megjelenítéséhez
+    function showError(message) {
+        scheduleContainer.innerHTML = `<div class="alert alert-danger text-center">${message}</div>`;
+    }
+
+    // Adatok lekérése az API-ról
+    async function fetchAndRenderSchedule() {
+        const selectedDate = datePicker.value;
+        const selectedFacilityId = facilitySelector.value;
+        if (!selectedDate || !selectedFacilityId) return;
+
+        loadingSpinner.style.display = 'block';
+        scheduleContainer.innerHTML = '';
+        
+        try {
+            const params = new URLSearchParams({ facility_id: selectedFacilityId, date: selectedDate });
+            const data = await apiClient.fetchReceptionSchedule(params);
+            if (data.success) {
+                renderSchedule(data.bookings);
+            } else {
+                showError(data.message || 'Ismeretlen hiba történt.');
+            }
+        } catch (error) {
+            showError(error.message);
+        } finally {
+            loadingSpinner.style.display = 'none';
+        }
+    }
+
+    // Eseménykezelők
+    datePicker.addEventListener('change', fetchAndRenderSchedule);
+    facilitySelector.addEventListener('change', fetchAndRenderSchedule);
+    
+    scheduleContainer.addEventListener('click', async (e) => {
+        const checkInBtn = e.target.closest('.check-in-btn');
+        if (checkInBtn && !checkInBtn.disabled) {
+            const bookingId = checkInBtn.dataset.bookingId;
+            checkInBtn.disabled = true;
+            checkInBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+            try {
+                const result = await apiClient.checkInBooking(bookingId);
+                showToast(result.message, 'success');
+                await fetchAndRenderSchedule();
+            } catch (error) {
+                showToast(error.message, 'error');
+                checkInBtn.disabled = false;
+                checkInBtn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Check-in';
+            }
+        }
+    });
+
+    // Kezdeti betöltés
+    (async () => {
+        try {
+            const facilities = await apiClient.fetchFacilities();
+            facilitySelector.innerHTML = '';
+            if (facilities.length > 0) {
+                facilities.forEach(facility => {
+                    const option = document.createElement('option');
+                    option.value = facility.id;
+                    option.textContent = facility.name;
+                    facilitySelector.appendChild(option);
+                });
+                fetchAndRenderSchedule();
+            } else {
+                showError('Nincsenek létesítmények a rendszerben.');
+            }
+        } catch (error) {
+            showError(error.message);
+        }
+    })();
+</script>

@@ -1,0 +1,82 @@
+<%# Fájl: views/executive/utilization.ejs %>
+<%- include('../partials/reception/header', { title: title }) %>
+<%- include('../partials/executive/_sidebar', { user: user, csrfToken: csrfToken, current: 'utilization' }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid">
+            <h1 class="mb-4">Kihasználtsági Riport</h1>
+            <%- include('../partials/admin/_messages') %>
+
+            <!-- Szűrő panel -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <form method="GET" action="/executive/utilization" class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label for="startDate" class="form-label">Kezdő dátum</label>
+                            <input type="date" class="form-control" id="startDate" name="startDate" value="<%= filters.startDate || '' %>">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="endDate" class="form-label">Záró dátum</label>
+                            <input type="date" class="form-control" id="endDate" name="endDate" value="<%= filters.endDate || '' %>">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="facilityId" class="form-label">Létesítmény</label>
+                            <select class="form-select" id="facilityId" name="facilityId">
+                                <option value="">Összes létesítmény</option>
+                                <% facilities.forEach(facility => { %>
+                                    <option value="<%= facility.id %>" <%= (filters.facilityId == facility.id) ? 'selected' : '' %>><%= facility.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex">
+                            <button type="submit" class="btn btn-primary w-50 me-2">Szűrés</button>
+                            <a href="/executive/utilization" class="btn btn-outline-secondary w-50">Törlés</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Eredmények -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-percent me-2"></i>Erőforrások Kihasználtsága</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Létesítmény</th>
+                                    <th>Pálya / Erőforrás</th>
+                                    <th class="text-end">Foglalt Órák Száma</th>
+                                    <th class="text-end">Foglalások (db)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if(utilizationData && utilizationData.length > 0) { %>
+                                    <% utilizationData.forEach(item => { %>
+                                        <tr>
+                                            <td><%= item.facilityName %></td>
+                                            <td><strong><%= item.resourceName %></strong></td>
+                                            <td class="text-end fw-bold"><%= parseFloat(item.totalBookedHours).toFixed(2) %> óra</td>
+                                            <td class="text-end"><%= item.numberOfBookings %></td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="4" class="text-center">A megadott szűrési feltételekkel nem található foglalás.</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<%- include('../partials/admin/_admin_footer') %>
+<script src="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js](https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js)"></script>
+<script type="module" src="/js/main.js"></script>

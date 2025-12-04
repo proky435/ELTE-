@@ -1,0 +1,689 @@
+<%# Performance Monitor - Teljesítmény figyelő %>
+<%- include('../partials/developer/header', { title: title }) %>
+<%- include('../partials/developer/_sidebar', { user: user, csrfToken: csrfToken, current: current }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid fade-in">
+            <!-- Header Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h1 class="h3 mb-2">
+                                        <i class="bi bi-speedometer text-primary me-2"></i>
+                                        Teljesítmény Monitor
+                                    </h1>
+                                    <p class="text-muted mb-0">Real-time rendszerteljesítmény és metrikák</p>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <div class="form-check form-switch me-3">
+                                        <input class="form-check-input" type="checkbox" id="autoRefreshToggle" checked>
+                                        <label class="form-check-label" for="autoRefreshToggle">
+                                            Auto-frissítés
+                                        </label>
+                                    </div>
+                                    <button class="btn btn-outline-primary" id="refreshBtn">
+                                        <i class="bi bi-arrow-clockwise me-1"></i>
+                                        Frissítés
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Metrics Cards -->
+            <div class="row g-4 mb-4">
+                <!-- CPU Usage -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stats-card h-100" style="background: linear-gradient(135deg, #ff6b6b, #ee5a52);">
+                        <div class="card-body text-center text-white">
+                            <i class="bi bi-cpu fs-1 mb-3 opacity-75"></i>
+                            <div class="stats-number" id="cpuUsage">
+                                <span class="spinner-border spinner-border-sm"></span>
+                            </div>
+                            <div class="small opacity-75">CPU Használat</div>
+                            <div class="progress mt-2" style="height: 4px;">
+                                <div class="progress-bar bg-white" id="cpuProgress" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Memory Usage -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stats-card h-100" style="background: linear-gradient(135deg, #4ecdc4, #44a08d);">
+                        <div class="card-body text-center text-white">
+                            <i class="bi bi-memory fs-1 mb-3 opacity-75"></i>
+                            <div class="stats-number" id="memoryUsage">
+                                <span class="spinner-border spinner-border-sm"></span>
+                            </div>
+                            <div class="small opacity-75">Memória Használat</div>
+                            <div class="progress mt-2" style="height: 4px;">
+                                <div class="progress-bar bg-white" id="memoryProgress" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Connections -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stats-card h-100" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                        <div class="card-body text-center text-white">
+                            <i class="bi bi-diagram-3 fs-1 mb-3 opacity-75"></i>
+                            <div class="stats-number" id="activeConnections">
+                                <span class="spinner-border spinner-border-sm"></span>
+                            </div>
+                            <div class="small opacity-75">Aktív Kapcsolatok</div>
+                            <div class="small mt-1 opacity-75" id="maxConnections">Max: -</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Response Time -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card stats-card h-100" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                        <div class="card-body text-center text-white">
+                            <i class="bi bi-stopwatch fs-1 mb-3 opacity-75"></i>
+                            <div class="stats-number" id="avgResponseTime">
+                                <span class="spinner-border spinner-border-sm"></span>
+                            </div>
+                            <div class="small opacity-75">Átlag Válaszidő</div>
+                            <div class="small mt-1 opacity-75" id="responseTimeStatus">Normál</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <!-- CPU & Memory Chart -->
+                <div class="col-lg-8">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-graph-up me-2"></i>
+                                Rendszer Metrikák (Utolsó 60 perc)
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="systemMetricsChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Performance -->
+                <div class="col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-database me-2"></i>
+                                Adatbázis Teljesítmény
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <small class="text-muted">Lekérdezések/sec</small>
+                                    <strong id="queriesPerSecond">-</strong>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-success" id="queriesProgress" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <small class="text-muted">Átlag lekérdezési idő</small>
+                                    <strong id="avgQueryTime">-</strong>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-info" id="queryTimeProgress" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <small class="text-muted">Lassú lekérdezések</small>
+                                    <strong id="slowQueries">-</strong>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-warning" id="slowQueriesProgress" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <small class="text-muted">Kapcsolatok használatban</small>
+                                    <strong id="dbConnections">-</strong>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" id="dbConnectionsProgress" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-3">
+                                <button class="btn btn-outline-success btn-sm" id="optimizeDbBtn">
+                                    <i class="bi bi-lightning me-1"></i>
+                                    Adatbázis Optimalizálás
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slow Queries & Error Logs -->
+            <div class="row g-4 mb-4">
+                <!-- Slow Queries -->
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Lassú Lekérdezések (>1s)
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="slowQueriesList" class="list-group list-group-flush">
+                                <div class="text-center p-3">
+                                    <div class="spinner-border text-warning" role="status">
+                                        <span class="visually-hidden">Betöltés...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Errors -->
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-bug me-2"></i>
+                                Legutóbbi Hibák
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="recentErrorsList" class="list-group list-group-flush">
+                                <div class="text-center p-3">
+                                    <div class="spinner-border text-danger" role="status">
+                                        <span class="visually-hidden">Betöltés...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Health Status -->
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-heart-pulse me-2"></i>
+                                Rendszer Állapot Ellenőrzés
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3" id="healthChecks">
+                                <!-- Health checks will be populated here -->
+                                <div class="col-12 text-center">
+                                    <div class="spinner-border text-info" role="status">
+                                        <span class="visually-hidden">Állapot ellenőrzés...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Chart.js for metrics visualization -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let autoRefreshInterval;
+    let metricsChart;
+    let metricsData = {
+        labels: [],
+        cpu: [],
+        memory: []
+    };
+
+    const autoRefreshToggle = document.getElementById('autoRefreshToggle');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    // Initialize
+    initializeChart();
+    loadPerformanceData();
+    
+    // Auto-refresh setup
+    autoRefreshToggle.addEventListener('change', function() {
+        if (this.checked) {
+            startAutoRefresh();
+        } else {
+            stopAutoRefresh();
+        }
+    });
+
+    refreshBtn.addEventListener('click', loadPerformanceData);
+
+    // Start auto-refresh by default
+    startAutoRefresh();
+
+    function startAutoRefresh() {
+        stopAutoRefresh(); // Clear any existing interval
+        autoRefreshInterval = setInterval(loadPerformanceData, 5000); // Refresh every 5 seconds
+    }
+
+    function stopAutoRefresh() {
+        if (autoRefreshInterval) {
+            clearInterval(autoRefreshInterval);
+            autoRefreshInterval = null;
+        }
+    }
+
+    function initializeChart() {
+        const ctx = document.getElementById('systemMetricsChart').getContext('2d');
+        metricsChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: metricsData.labels,
+                datasets: [
+                    {
+                        label: 'CPU %',
+                        data: metricsData.cpu,
+                        borderColor: '#ff6b6b',
+                        backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Memória %',
+                        data: metricsData.memory,
+                        borderColor: '#4ecdc4',
+                        backgroundColor: 'rgba(78, 205, 196, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                }
+            }
+        });
+    }
+
+    async function loadPerformanceData() {
+        try {
+            showSpinner(refreshBtn);
+            
+            const response = await fetch('/developer/api/performance/metrics', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': '<%= csrfToken %>'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            updateMetrics(data);
+            updateChart(data);
+            
+        } catch (error) {
+            console.error('Error loading performance data:', error);
+            showToast(`Hiba a teljesítmény adatok betöltésekor: ${error.message}`, 'error');
+        } finally {
+            hideSpinner(refreshBtn);
+        }
+    }
+
+    function updateMetrics(data) {
+        // Update metric cards
+        document.getElementById('cpuUsage').textContent = data.system.cpu.toFixed(1) + '%';
+        document.getElementById('cpuProgress').style.width = data.system.cpu + '%';
+        
+        const memoryPercent = ((data.system.memoryUsed / data.system.memoryTotal) * 100);
+        document.getElementById('memoryUsage').textContent = memoryPercent.toFixed(1) + '%';
+        document.getElementById('memoryProgress').style.width = memoryPercent + '%';
+        
+        document.getElementById('activeConnections').textContent = data.database.connections.active;
+        document.getElementById('maxConnections').textContent = `Max: ${data.database.connections.max}`;
+        
+        document.getElementById('avgResponseTime').textContent = data.performance.avgResponseTime + 'ms';
+        document.getElementById('responseTimeStatus').textContent = 
+            data.performance.avgResponseTime > 1000 ? 'Lassú' : 
+            data.performance.avgResponseTime > 500 ? 'Közepes' : 'Gyors';
+
+        // Update database metrics
+        document.getElementById('queriesPerSecond').textContent = data.database.queriesPerSecond;
+        document.getElementById('avgQueryTime').textContent = data.database.avgQueryTime + 'ms';
+        document.getElementById('slowQueries').textContent = data.database.slowQueries;
+        document.getElementById('dbConnections').textContent = 
+            `${data.database.connections.active}/${data.database.connections.max}`;
+
+        // Update progress bars
+        const queryProgress = Math.min((data.database.queriesPerSecond / 100) * 100, 100);
+        document.getElementById('queriesProgress').style.width = queryProgress + '%';
+        
+        const queryTimeProgress = Math.min((data.database.avgQueryTime / 1000) * 100, 100);
+        document.getElementById('queryTimeProgress').style.width = queryTimeProgress + '%';
+        
+        const slowQueriesProgress = Math.min((data.database.slowQueries / 10) * 100, 100);
+        document.getElementById('slowQueriesProgress').style.width = slowQueriesProgress + '%';
+        
+        const connectionProgress = (data.database.connections.active / data.database.connections.max) * 100;
+        document.getElementById('dbConnectionsProgress').style.width = connectionProgress + '%';
+
+        // Update slow queries list
+        updateSlowQueriesList(data.slowQueries || []);
+        
+        // Update recent errors list
+        updateRecentErrorsList(data.recentErrors || []);
+        
+        // Update health checks
+        updateHealthChecks(data.healthChecks || {});
+    }
+
+    function updateChart(data) {
+        const now = new Date().toLocaleTimeString('hu-HU', { 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit' 
+        });
+        
+        metricsData.labels.push(now);
+        metricsData.cpu.push(data.system.cpu);
+        metricsData.memory.push((data.system.memoryUsed / data.system.memoryTotal) * 100);
+        
+        // Keep only last 20 data points
+        if (metricsData.labels.length > 20) {
+            metricsData.labels.shift();
+            metricsData.cpu.shift();
+            metricsData.memory.shift();
+        }
+        
+        metricsChart.update('none'); // Update without animation for real-time feel
+    }
+
+    function updateSlowQueriesList(slowQueries) {
+        const container = document.getElementById('slowQueriesList');
+        
+        if (!slowQueries.length) {
+            container.innerHTML = `
+                <div class="text-center p-3 text-muted">
+                    <i class="bi bi-check-circle text-success fs-1"></i>
+                    <p class="mb-0 mt-2">Nincsenek lassú lekérdezések</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = slowQueries.map(query => `
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <code class="text-danger small">${escapeHtml(query.sql.substring(0, 80))}${query.sql.length > 80 ? '...' : ''}</code>
+                        <br>
+                        <small class="text-muted">
+                            <i class="bi bi-clock me-1"></i>
+                            ${query.executionTime}ms • 
+                            ${new Date(query.timestamp).toLocaleString('hu-HU')}
+                        </small>
+                    </div>
+                    <span class="badge bg-warning">${query.executionTime}ms</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function updateRecentErrorsList(errors) {
+        const container = document.getElementById('recentErrorsList');
+        
+        if (!errors.length) {
+            container.innerHTML = `
+                <div class="text-center p-3 text-muted">
+                    <i class="bi bi-check-circle text-success fs-1"></i>
+                    <p class="mb-0 mt-2">Nincsenek hibák</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = errors.map(error => `
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <strong class="text-danger">${escapeHtml(error.message)}</strong>
+                        <br>
+                        <small class="text-muted">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            ${error.path} • 
+                            ${new Date(error.timestamp).toLocaleString('hu-HU')}
+                        </small>
+                    </div>
+                    <span class="badge bg-danger">${error.level}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function updateHealthChecks(healthChecks) {
+        const container = document.getElementById('healthChecks');
+        
+        const checks = [
+            { key: 'database', label: 'Adatbázis Kapcsolat', icon: 'bi-database' },
+            { key: 'diskSpace', label: 'Lemezterület', icon: 'bi-hdd' },
+            { key: 'memory', label: 'Memória Használat', icon: 'bi-memory' },
+            { key: 'cpu', label: 'CPU Terhelés', icon: 'bi-cpu' },
+            { key: 'dependencies', label: 'Függőségek', icon: 'bi-puzzle' },
+            { key: 'security', label: 'Biztonsági Ellenőrzés', icon: 'bi-shield-check' }
+        ];
+
+        container.innerHTML = checks.map(check => {
+            const status = healthChecks[check.key] || { status: 'unknown', message: 'Ellenőrzés folyamatban...' };
+            const statusClass = status.status === 'ok' ? 'success' : 
+                               status.status === 'warning' ? 'warning' : 
+                               status.status === 'error' ? 'danger' : 'secondary';
+            const statusIcon = status.status === 'ok' ? 'bi-check-circle' : 
+                              status.status === 'warning' ? 'bi-exclamation-triangle' : 
+                              status.status === 'error' ? 'bi-x-circle' : 'bi-question-circle';
+
+            return `
+                <div class="col-md-6 col-lg-4">
+                    <div class="d-flex align-items-center p-2 border rounded">
+                        <i class="${check.icon} fs-4 me-3 text-${statusClass}"></i>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">${check.label}</div>
+                            <small class="text-muted">${status.message}</small>
+                        </div>
+                        <i class="${statusIcon} text-${statusClass}"></i>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Database optimization
+    document.getElementById('optimizeDbBtn').addEventListener('click', async function() {
+        if (!confirm('Biztosan optimalizálja az adatbázist? Ez néhány percig tarthat.')) {
+            return;
+        }
+
+        try {
+            showSpinner(this);
+            
+            const response = await fetch('/developer/api/database/optimize', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': '<%= csrfToken %>'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            const result = await response.json();
+            showToast('Adatbázis optimalizálás sikeresen befejezve', 'success');
+            
+            // Refresh data after optimization
+            setTimeout(loadPerformanceData, 2000);
+            
+        } catch (error) {
+            console.error('Database optimization error:', error);
+            showToast(`Hiba az adatbázis optimalizálás során: ${error.message}`, 'error');
+        } finally {
+            hideSpinner(this);
+        }
+    });
+
+    // Utility functions
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function showSpinner(button) {
+        const originalContent = button.innerHTML;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Betöltés...';
+        button.disabled = true;
+        button.dataset.originalContent = originalContent;
+    }
+
+    function hideSpinner(button) {
+        button.innerHTML = button.dataset.originalContent;
+        button.disabled = false;
+    }
+
+    function showToast(message, type = 'info') {
+        // Create toast element
+        const toastId = 'toast-' + Date.now();
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center text-white bg-${type === 'error' ? 'danger' : type === 'success' ? 'success' : type === 'warning' ? 'warning' : 'info'} border-0" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="bi bi-${type === 'error' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                        ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        `;
+
+        // Add to toast container
+        let toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toast-container';
+            toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            toastContainer.style.zIndex = '1055';
+            document.body.appendChild(toastContainer);
+        }
+
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        const toastElement = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastElement);
+        toast.show();
+
+        // Remove after hiding
+        toastElement.addEventListener('hidden.bs.toast', function() {
+            this.remove();
+        });
+    }
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', function() {
+        stopAutoRefresh();
+    });
+});
+</script>
+
+<style>
+.stats-card {
+    transition: transform 0.2s ease-in-out;
+}
+
+.stats-card:hover {
+    transform: translateY(-2px);
+}
+
+.stats-number {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+#systemMetricsChart {
+    height: 300px !important;
+}
+
+.list-group-item {
+    border-left: none;
+    border-right: none;
+}
+
+.list-group-item:first-child {
+    border-top: none;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+[data-bs-theme="dark"] .stats-card {
+    border: 1px solid var(--bs-gray-700);
+}
+
+[data-bs-theme="dark"] .card {
+    background-color: var(--bs-gray-900);
+    border-color: var(--bs-gray-700);
+}
+
+[data-bs-theme="dark"] .list-group-item {
+    background-color: var(--bs-gray-800);
+    border-color: var(--bs-gray-700);
+    color: var(--bs-gray-100);
+}
+
+[data-bs-theme="dark"] .progress {
+    background-color: var(--bs-gray-700);
+}
+</style>
+
+<%- include('../partials/developer/footer') %>

@@ -1,0 +1,97 @@
+<%# Fájl: views/executive/recurring_report.ejs %>
+<%- include('../partials/reception/header', { title: title }) %>
+<%- include('../partials/executive/_sidebar', { user: user, csrfToken: csrfToken, current: 'recurring' }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid">
+            <h1 class="mb-4">Bérlet Kimutatások</h1>
+            <%- include('../partials/admin/_messages') %>
+
+            <!-- KPI Kártyák -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-muted"><i class="fas fa-ticket-alt me-2"></i>Aktív Bérletek Száma</h5>
+                            <p class="card-text fs-2 fw-bold"><%= new Intl.NumberFormat('hu-HU').format(totalActiveSeries) %></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-muted"><i class="fas fa-coins me-2"></i>Bérletek Teljes Értéke</h5>
+                            <p class="card-text fs-2 fw-bold"><%= new Intl.NumberFormat('hu-HU').format(totalSeriesValue) %> Ft</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Szűrő és Riport Táblázat -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list-alt me-2"></i>Részletes Bérlet Lista</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="/executive/recurring" class="row g-3 align-items-end mb-3">
+                        <div class="col-md-4">
+                            <label for="facilityId" class="form-label">Szűrés Létesítményre</label>
+                            <select class="form-select" id="facilityId" name="facilityId">
+                                <option value="">Összes létesítmény</option>
+                                <% facilities.forEach(facility => { %>
+                                    <option value="<%= facility.id %>" <%= (filters.facilityId == facility.id) ? 'selected' : '' %>><%= facility.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex">
+                            <button type="submit" class="btn btn-primary w-50 me-2">Szűrés</button>
+                            <a href="/executive/recurring" class="btn btn-outline-secondary w-50">Törlés</a>
+                        </div>
+                    </form>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Bérlet Címe</th>
+                                    <th>Felhasználó</th>
+                                    <th>Létesítmény</th>
+                                    <th>Pálya</th>
+                                    <th>Érvényesség</th>
+                                    <th class="text-end">Ár (Ft)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if(seriesList && seriesList.length > 0) { %>
+                                    <% seriesList.forEach(item => { %>
+                                        <tr>
+                                            <td>#<%= item.id %></td>
+                                            <td><%= item.title %></td>
+                                            <td><%= item.fullname || item.username || 'N/A' %></td>
+                                            <td><%= item.facilityName %></td>
+                                            <td><%= item.resourceName %></td>
+                                            <td>
+                                                <%= new Date(item.series_start_date).toLocaleDateString('hu-HU') %> - 
+                                                <%= new Date(item.series_end_date).toLocaleDateString('hu-HU') %>
+                                            </td>
+                                            <td class="text-end fw-bold"><%= new Intl.NumberFormat('hu-HU').format(item.price || 0) %></td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="7" class="text-center">A megadott szűrési feltételekkel nem található aktív bérlet.</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<%- include('../partials/admin/_admin_footer') %>
+<script src="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js](https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js)"></script>
+<script type="module" src="/js/main.js"></script>

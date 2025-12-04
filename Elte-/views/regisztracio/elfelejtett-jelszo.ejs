@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<%# --- elfelejtett-jelszo.ejs (Frissítve az azonnali validációhoz) --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: 'Elfelejtett Jelszó', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: typeof currentPage !== 'undefined' ? currentPage : 'elfelejtett-jelszo' }); %>
+
+    <section class="hero-section hero-section-simple">
+        <div class="hero-content container">
+            <h1><%= typeof title !== 'undefined' ? title : 'Elfelejtett jelszó' %></h1>
+            <p class="breadcrumbs"><a href="/">Kezdőlap</a> &gt; Elfelejtett jelszó</p>
+        </div>
+    </section>
+
+    <main class="content-area container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6 col-xl-5">
+                <section class="password-reset-request-section p-4 p-md-5 border rounded shadow-sm bg-body-tertiary">
+                    <h2 class="text-center mb-3">Jelszó visszaállítása</h2>
+                    <p class="text-center text-muted mb-4">Adja meg a regisztrációkor használt e-mail címét. Ha létezik ilyen fiók, küldünk egy linket a jelszó visszaállításához.</p>
+
+                    <%# Üzenet helye (Bootstrap Alert) - Szerver oldali visszajelzésekhez %>
+                    <% if (typeof message !== 'undefined' && message) { %>
+                        <% const alertType = message.toLowerCase().includes('hiba') || message.toLowerCase().includes('sikertelen') ? 'danger' : (message.toLowerCase().includes('siker') ? 'success' : 'info') ; %>
+                        <div class="alert alert-<%= alertType %> alert-dismissible fade show" role="alert">
+                            <%= message %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezár"></button>
+                        </div>
+                    <% } %>
+                     <% if (locals.success_msg && success_msg.length > 0 && success_msg[0] !== '') { %>
+                        <% success_msg.forEach(function(msg) { %>
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                <%= msg %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezárás"></button>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                    <% if (locals.error_msg && error_msg.length > 0 && error_msg[0] !== '') { %>
+                        <% error_msg.forEach(function(msg) { %>
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <%= msg %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Bezárás"></button>
+                            </div>
+                        <% }); %>
+                    <% } %>
+
+                    <form method="POST" action="/elfelejtett-jelszo" class="needs-validation" novalidate>
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Regisztrált E-mail cím</label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                name="email" 
+                                class="form-control" 
+                                required 
+                                autofocus
+                                data-validate="required email"> <%# MODIFIED: data-validate hozzáadva %>
+                            <%# A JavaScript fogja ide beszúrni az invalid-feedback div-et, ha hiba van %>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">Visszaállító link küldése</button>
+                        </div>
+                    </form>
+
+                    <p class="text-center mt-4 mb-0 small">
+                        <a href="/bejelentkezes" class="link-secondary"><i class="fas fa-arrow-left me-1"></i>Vissza a bejelentkezéshez</a>
+                    </p>
+                </section>
+            </div>
+        </div>
+    </main>
+
+</div> <%# .site-wrapper vége %>
+
+<%- include('../partials/_footer'); %>
+<%- include('../partials/_cookie_banner'); %>
+<%- include('../partials/_scroll_top'); %>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

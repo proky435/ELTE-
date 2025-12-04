@@ -1,0 +1,665 @@
+<%# publicHU/html/admin/admin_monthly_schedule.ejs %>
+<!DOCTYPE html>
+<html lang="hu" data-bs-theme="light">
+<head>
+    <%- include('../partials/_head', { 
+        title: 'Admin Havi Menetrend', 
+        isAdminPage: true 
+    }); %>
+    <!-- FullCalendar CSS (Bootstrap 5 theme) -->
+    <link href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css' rel='stylesheet'>
+    <style>
+        #adminMonthlyCalendar {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 10px;
+        }
+        /* Egyedi események és foglalások jobb megkülönböztetése */
+        .fc-event.event-booking {
+            /* Foglalások alapértelmezett stílusa */
+        }
+        .fc-event.event-custom_event {
+            /* Egyedi események alapértelmezett stílusa */
+        }
+        /* Státuszokhoz tartozó színek */
+        .fc-event.status-pending_payment { background-color: var(--fc-event-pending-bg-color, var(--bs-warning-bg-subtle)) !important; border-color: var(--fc-event-pending-border-color, var(--bs-warning)) !important; color: var(--fc-event-pending-text-color, var(--bs-warning-text-emphasis)) !important; }
+        .fc-event.status-paid { background-color: var(--fc-event-paid-bg-color, var(--bs-success-bg-subtle)) !important; border-color: var(--fc-event-paid-border-color, var(--bs-success)) !important; color: var(--fc-event-paid-text-color, var(--bs-success-text-emphasis)) !important; }
+        .fc-event.status-expired_unpaid { background-color: var(--fc-event-expired-bg-color, var(--bs-secondary-bg)) !important; border-color: var(--fc-event-expired-border-color, var(--bs-secondary)) !important; color: var(--fc-event-expired-text-color, var(--bs-secondary-color)) !important; text-decoration: line-through; }
+        .fc-event.status-cancelled { background-color: var(--bs-danger-bg-subtle) !important; border-color: var(--bs-danger) !important; color: var(--bs-danger-text-emphasis) !important; text-decoration: line-through; opacity: 0.7;}
+        .fc-event.status-confirmed { 
+            background-color: var(--bs-primary-bg-subtle, #cfe2ff) !important;
+            border-color: var(--bs-primary, #0d6efd) !important;
+            color: var(--bs-primary-text-emphasis, #052c65) !important;
+        }
+         .fc-event.status-default { 
+            background-color: var(--bs-light-bg-subtle, #fcfcfd) !important;
+            border-color: var(--bs-light, #ced4da) !important;
+            color: var(--bs-light-text-emphasis, #495057) !important;
+        }
+        
+        .fc-timegrid-slot-label-frame { height: auto !important; }
+        .fc-timegrid-slot-label { padding-top: 1px !important; padding-bottom: 1px !important; font-size: 0.75em; text-align: right; padding-right: 5px; }
+        .fc .fc-timegrid-slot { height: 2.8em; }
+
+    </style>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+</head>
+<body data-logged-in="true" data-is-admin="true" data-current-user-id="<%= typeof user !== 'undefined' && user ? user.id : '0' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/admin/_admin_header', { username: typeof username !== 'undefined' ? username : 'Admin' }) %>
+    <%- include('../partials/admin/_admin_nav', { current: 'monthly_schedule' }) %>
+
+    <main class="admin-content" style="margin-left:220px; min-height:100vh; padding: 2rem;">
+        <!-- Modern Page Header -->
+        <div class="page-header fade-in">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="page-title mb-2">
+                        <i class="fas fa-calendar text-gradient me-3"></i>Havi Menetrend Áttekintő
+                    </h1>
+                    <nav aria-label="breadcrumb">
+                        <ol class="modern-breadcrumb breadcrumb">
+                            <li class="breadcrumb-item"><a href="/admin/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Havi Menetrend</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <%- include('../partials/admin/_messages') %>
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <div class="row gx-3 gy-2 align-items-end">
+                    <div class="col-md-4">
+                        <label for="facilityFilterMonthly" class="form-label">Létesítmény:</label>
+                        <select class="form-select form-select-sm" id="facilityFilterMonthly">
+                            <option value="">Összes Létesítmény</option>
+                            <% if (typeof facilities !== 'undefined' && facilities.length > 0) { %>
+                                <% facilities.forEach(facility => { %>
+                                    <option value="<%= facility.id %>" <%= (typeof selectedFacilityId !== 'undefined' && selectedFacilityId == facility.id) ? 'selected' : '' %>>
+                                        <%= facility.name %>
+                                    </option>
+                                <% }); %>
+                            <% } else { %>
+                                <option value="" disabled>Nincsenek létesítmények betöltve.</option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="resourceFilterMonthly" class="form-label">Erőforrás:</label>
+                        <select class="form-select form-select-sm" id="resourceFilterMonthly">
+                            <option value="">Összes Erőforrás</option>
+                        </select>
+                    </div>
+                    <div class="col-md-auto ms-auto">
+                        <button type="button" class="btn btn-primary btn-sm" id="refreshCalendarBtn">
+                            <i class="fas fa-sync-alt fa-fw"></i> Naptár Frissítése
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div id='adminMonthlyCalendar'>
+                    <div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Naptár betöltése...</span></div><p class="mt-2 text-muted">Naptár betöltése...</p></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <%- include('../partials/admin/_admin_footer'); %>
+    
+
+    <%- include('../partials/modals/_booking_detail_modal'); %> 
+    <%- include('../partials/modals/_confirmation_modal'); %>
+    <%- include('../partials/admin/_admin_custom_event_modal'); %> 
+    <%- include('../partials/_global_spinner'); %>
+</div>
+
+<!-- FullCalendar JS -->
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/index.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/bootstrap5@6.1.15/index.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/interaction@6.1.15/index.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.15/index.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/timegrid@6.1.15/index.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/list@6.1.15/index.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/hu.global.min.js'></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script type="module" src="/js/main.js"></script> 
+
+<script type="module">
+    import * as apiClient from '/js/modules/apiClient.js';
+    import { showToast } from '/js/modules/uiHelpers.js';
+    import { showBookingDetailsModal, showNewBookingModal, showConfirmationModalForEvent } from '/js/modules/modals.js';
+
+    const allUsersForAdminBooking = <%- JSON.stringify(typeof users !== 'undefined' ? users : []) %>;
+
+    window.onload = function() { // JAVÍTVA: window.onload használata
+        const calendarEl = document.getElementById('adminMonthlyCalendar');
+        const facilityFilter = document.getElementById('facilityFilterMonthly');
+        const resourceFilter = document.getElementById('resourceFilterMonthly');
+        const refreshButton = document.getElementById('refreshCalendarBtn');
+        
+        const adminCustomEventModalElement = document.getElementById('adminCustomEventModal');
+        let adminCustomEventModalInstance = null;
+        if (adminCustomEventModalElement && typeof bootstrap !== 'undefined') {
+            adminCustomEventModalInstance = new bootstrap.Modal(adminCustomEventModalElement);
+        }
+        const adminCustomEventForm = document.getElementById('adminCustomEventForm');
+        const adminCustomEventErrorEl = document.getElementById('customEventError');
+
+        let calendarInstance = null; 
+
+        async function populateResourceFilter(facilityId, selectedResourceId = null) {
+            resourceFilter.innerHTML = '<option value="">Összes Erőforrás</option>'; 
+            resourceFilter.disabled = true;
+            if (facilityId) {
+                try {
+                    const resources = await apiClient.fetchResources({ facility_id: facilityId });
+                    if (resources && resources.length > 0) {
+                        resources.forEach(resource => {
+                            const option = document.createElement('option');
+                            option.value = resource.id;
+                            option.textContent = resource.name || resource.title;
+                            resourceFilter.appendChild(option);
+                        });
+                        if (selectedResourceId) {
+                            resourceFilter.value = selectedResourceId;
+                        }
+                    }
+                } catch (error) {
+                    console.error("Hiba az erőforrások szűrőhöz való lekérésekor:", error);
+                    showToast("Hiba az erőforrások betöltésekor.", "error");
+                } finally {
+                    resourceFilter.disabled = false;
+                }
+            } else {
+                 resourceFilter.disabled = true; 
+            }
+        }
+
+        function initializeCalendar() {
+            if (!calendarEl) {
+                console.error("A naptár elem (#adminMonthlyCalendar) nem található!");
+                return;
+            }
+            if (typeof FullCalendar === 'undefined' || !FullCalendar.Calendar) {
+                console.error('FullCalendar.Calendar nem definiált. A könyvtár valószínűleg nem töltődött be helyesen.');
+                showToast('Hiba: A naptár komponens nem tudott betöltődni.', 'error');
+                if(calendarEl.firstChild && calendarEl.firstChild.classList && calendarEl.firstChild.classList.contains('text-center')) {
+                    calendarEl.firstChild.innerHTML = '<p class="text-danger">Hiba a naptár betöltésekor. Kérjük, próbálja meg később, vagy ellenőrizze a konzolt.</p>';
+                }
+                return;
+            }
+
+            if (calendarInstance) {
+                calendarInstance.destroy(); 
+            }
+
+            calendarInstance = new FullCalendar.Calendar(calendarEl, {
+                themeSystem: 'bootstrap5',
+                locale: 'hu',
+                initialView: 'dayGridMonth', 
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek' 
+                },
+                buttonText: {
+                    today: 'Ma',
+                    month: 'Hónap',
+                    week: 'Hét',
+                    day: 'Nap',
+                    list: 'Lista'
+                },
+                navLinks: true, 
+                editable: true, 
+                selectable: true, 
+                selectMirror: true,
+                dayMaxEvents: true, 
+                weekends: true, 
+                slotMinTime: "07:00:00", 
+                slotMaxTime: "22:00:00", 
+                slotDuration: '00:30:00', 
+                slotLabelInterval: '00:30:00', 
+                expandRows: true,      
+                
+                slotLabelContent: function(arg) {
+                    const startTime = arg.date;
+                    let slotDurationMs = 30 * 60 * 1000; 
+
+                    const slotDurationOption = calendarInstance ? calendarInstance.getOption('slotDuration') : '00:30:00';
+                    if (typeof slotDurationOption === 'string') {
+                        const parts = slotDurationOption.split(':'); 
+                        if (parts.length === 3) {
+                            const hours = parseInt(parts[0], 10);
+                            const minutes = parseInt(parts[1], 10);
+                            const seconds = parseInt(parts[2], 10);
+                            if (!isNaN(hours) && !isNaN(minutes) && !isNaN(seconds)) {
+                                slotDurationMs = (hours * 3600 + minutes * 60 + seconds) * 1000;
+                            }
+                        }
+                    } else if (typeof slotDurationOption === 'object' && slotDurationOption.milliseconds) { 
+                        slotDurationMs = slotDurationOption.milliseconds;
+                    }
+                    
+                    const endTime = new Date(startTime.getTime() + slotDurationMs);
+                    const timeFormatOptions = { hour: '2-digit', minute: '2-digit', hour12: false };
+                    
+                    const timeZone = calendarInstance.getOption('timeZone') || undefined; 
+                    if (timeZone && timeZone !== 'local') {
+                        timeFormatOptions.timeZone = timeZone;
+                    }
+
+                    const startStr = startTime.toLocaleTimeString('hu-HU', timeFormatOptions);
+                    const endStr = endTime.toLocaleTimeString('hu-HU', timeFormatOptions);
+
+                    return `${startStr} - ${endStr}`;
+                },
+
+                businessHours: [ 
+                    {
+                        daysOfWeek: [ 1, 2, 3, 4, 5 ], 
+                        startTime: '07:00',
+                        endTime: '21:30'
+                    },
+                    {
+                        daysOfWeek: [ 0, 6 ], 
+                        startTime: '08:00',
+                        endTime: '19:30'
+                    }
+                ],
+                selectConstraint: 'businessHours', 
+                eventConstraint: 'businessHours', 
+                
+                events: function(fetchInfo, successCallback, failureCallback) {
+                    const facilityId = facilityFilter.value;
+                    const resourceId = resourceFilter.value;
+                    const params = new URLSearchParams({
+                        start: fetchInfo.start.toISOString(),
+                        end: fetchInfo.end.toISOString()
+                    });
+                    if (facilityId) {
+                        params.append('facility_id', facilityId);
+                    }
+                    if (resourceId) {
+                        params.append('resource_id', resourceId);
+                    }
+                    
+                    apiClient.fetchMonthlyEvents(params.toString())
+                        .then(eventsFromServer => { 
+                            successCallback(eventsFromServer.map(event => {
+                                const eventType = event.extendedProps.type;
+                                let displayId = eventType === 'booking' 
+                                    ? `booking_${event.id}` 
+                                    : `custom_${event.id}`;
+                                
+                                let classNames = [];
+                                if (eventType === 'booking') {
+                                    classNames.push('event-booking');
+                                    if (event.extendedProps.payment_status) {
+                                        classNames.push(`status-${event.extendedProps.payment_status}`);
+                                    } else {
+                                        classNames.push('status-default'); 
+                                    }
+                                } else if (eventType === 'custom_event') {
+                                    classNames.push('event-custom_event');
+                                }
+
+                                return {
+                                    id: displayId, 
+                                    title: event.title,
+                                    start: event.start,
+                                    end: event.end,
+                                    allDay: event.allDay,
+                                    backgroundColor: event.backgroundColor, 
+                                    borderColor: event.borderColor,       
+                                    textColor: event.textColor,           
+                                    extendedProps: event.extendedProps,   
+                                    className: classNames.join(' ')                 
+                                };
+                            }));
+                        })
+                        .catch(error => {
+                            console.error('Hiba az események lekérésekor a havi naptárhoz:', error);
+                            showToast('Hiba történt az események betöltésekor.', 'error');
+                            failureCallback(error);
+                        });
+                },
+
+                eventClick: function(info) {
+                    console.log('Admin havi naptár - Eseményre kattintva:', info.event);
+                    const eventType = info.event.extendedProps.type;
+                    const actualNumericId = String(info.event.id).replace(`${eventType}_`, '');
+
+                    if (eventType === 'booking') {
+                        const bookingEventForModal = {
+                            id: info.event.id, 
+                            booking_actual_id: actualNumericId,
+                            start: info.event.start,
+                            end: info.event.end,
+                            title: info.event.title,
+                            allDay: info.event.allDay,
+                            extendedProps: {
+                                ...info.event.extendedProps, 
+                                resourceName: info.event.extendedProps.resource_name,
+                                facilityName: info.event.extendedProps.facility_name, 
+                                username: info.event.extendedProps.username,
+                                fullname: info.event.extendedProps.fullname,
+                                status: info.event.extendedProps.status,
+                                payment_status: info.event.extendedProps.payment_status,
+                                payment_deadline: info.event.extendedProps.payment_deadline,
+                                user_id: info.event.extendedProps.user_id,
+                                isOwn: info.event.extendedProps.user_id === parseInt(document.body.dataset.currentUserId || '0')
+                            }
+                        };
+                        showBookingDetailsModal(bookingEventForModal);
+                    } else if (eventType === 'custom_event') {
+                        // Az openAdminCustomEventModalForSchedule-t hívjuk, amit itt definiálunk
+                        const customEventDataFromCalendar = {
+                            id: actualNumericId, 
+                            title: info.event.title,
+                            start: info.event.start,
+                            end: info.event.end,
+                            allDay: info.event.allDay,
+                            backgroundColor: info.event.backgroundColor,
+                            textColor: info.event.textColor,
+                            facility_id: info.event.extendedProps.facility_id,
+                            resource_id: info.event.extendedProps.resource_id,
+                            description: info.event.extendedProps.description
+                            // extendedProps: info.event.extendedProps // Vagy az egész extendedProps
+                        };
+                        openAdminCustomEventModalForSchedule(customEventDataFromCalendar);
+                    }
+                },
+
+                /*
+                select: function(selectionInfo) {
+                    console.log('Időintervallum kiválasztva (businessHours-on belül):', selectionInfo);
+                    const facilityId = facilityFilter.value;
+                    const resourceId = resourceFilter.value; 
+
+                    if (!facilityId) {
+                        showToast("Kérjük, először válasszon létesítményt az új foglaláshoz!", "warning");
+                        calendarInstance.unselect();
+                        return;
+                    }
+                    if (!resourceId) {
+                         showToast("Kérjük, válasszon konkrét erőforrást is az új foglaláshoz ezen a nézeten!", "warning");
+                         calendarInstance.unselect();
+                         return;
+                    }
+                    
+                    
+                    showNewBookingModal(selectionInfo, [{id: resourceId, name: resourceFilter.options[resourceFilter.selectedIndex].text}], resourceId, window.allUsersForAdminBooking || []);
+                },
+                */
+                select: function(selectionInfo) {
+                // A `selectionInfo` objektum a `resourceTimeGrid` nézetben már tartalmazza a resource adatokat.
+                // A `showNewBookingModal` így már helyesen kapja meg az adatokat.
+                showNewBookingModal(selectionInfo);
+            },
+
+                eventDrop: function(dropInfo) { 
+                    console.log('Esemény áthúzva (eventDrop):', dropInfo.event);
+                    showConfirmationModalForEvent('drop', { event: dropInfo.event }, dropInfo.event.extendedProps.type);
+                },
+
+                eventResize: function(resizeInfo) { 
+                    console.log('Esemény átméretezve (eventResize):', resizeInfo.event);
+                    showConfirmationModalForEvent('resize', { event: resizeInfo.event }, resizeInfo.event.extendedProps.type);
+                },
+
+                loading: function(isLoading) {
+                    const spinnerEl = calendarEl.querySelector('.spinner-border');
+                    if (isLoading) {
+                        if(spinnerEl && spinnerEl.parentElement) spinnerEl.parentElement.style.display = 'flex'; 
+                    } else {
+                        if(spinnerEl && spinnerEl.parentElement) spinnerEl.parentElement.style.display = 'none';
+                    }
+                }
+            });
+            calendarInstance.render();
+        }
+        
+        const toLocalISOStringForModalInput = (dateString) => {
+            if (!dateString) return '';
+            try {
+                const date = new Date(dateString); 
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                return `${year}-${month}-${day}T${hours}:${minutes}`;
+            } catch (e) {
+                console.error("Hiba a dátum formázásakor (toLocalISOStringForModalInput):", e, "Input:", dateString);
+                return '';
+            }
+        };
+
+        async function populateResourceSelectForScheduleModal(facilityId, resourceSelectElement, selectedResourceId = null) {
+            if (!resourceSelectElement) return;
+            resourceSelectElement.innerHTML = '<option value="">Betöltés...</option>';
+            resourceSelectElement.disabled = true;
+
+            if (!facilityId) {
+                resourceSelectElement.innerHTML = '<option value="">-- Nincs konkrét erőforráshoz kötve --</option>';
+                resourceSelectElement.disabled = false; 
+                return;
+            }
+            try {
+                const resources = await apiClient.fetchResources({ facility_id: facilityId });
+                resourceSelectElement.innerHTML = '<option value="">-- Nincs konkrét erőforráshoz kötve --</option>';
+                if (resources && Array.isArray(resources) && resources.length > 0) {
+                    resources.forEach(resource => {
+                        const option = document.createElement('option');
+                        option.value = resource.id;
+                        option.textContent = `${resource.title || resource.name} (${resource.type || 'N/A'})`;
+                        resourceSelectElement.appendChild(option);
+                    });
+                } else {
+                    resourceSelectElement.innerHTML = '<option value="">-- Nincsenek erőforrások ehhez a létesítményhez --</option>';
+                }
+                if (selectedResourceId) resourceSelectElement.value = selectedResourceId;
+            } catch (error) {
+                console.error("Hiba az erőforrások modalhoz való lekérésekor (schedule page):", error);
+                resourceSelectElement.innerHTML = '<option value="">-- Hiba az erőforrások betöltésekor --</option>';
+            } finally {
+                resourceSelectElement.disabled = false;
+            }
+        }
+
+        function openAdminCustomEventModalForSchedule(eventDataToEdit = null) { 
+            if (!adminCustomEventModalInstance || !adminCustomEventForm) {
+                showToast("Hiba: Az egyedi eseménykezelő ablak nem érhető el.", "error");
+                return;
+            }
+            adminCustomEventForm.reset();
+            adminCustomEventForm.classList.remove('was-validated');
+            if(adminCustomEventErrorEl) { adminCustomEventErrorEl.style.display = 'none'; adminCustomEventErrorEl.textContent = ''; }
+            
+            const modalTitleEl = adminCustomEventModalElement.querySelector('#adminCustomEventModalLabel');
+            const submitButton = adminCustomEventModalElement.querySelector('#btnSaveCustomEvent');
+            const eventIdInput = adminCustomEventModalElement.querySelector('#customEventIdInput'); 
+            const facilitySelectModal = adminCustomEventModalElement.querySelector('#customEventFacility');
+            const resourceSelectModal = adminCustomEventModalElement.querySelector('#customEventResource');
+
+            if (eventDataToEdit) { 
+                adminCustomEventForm.dataset.mode = 'edit';
+                if(modalTitleEl) modalTitleEl.textContent = 'Egyedi Esemény Szerkesztése';
+                if(submitButton) submitButton.textContent = 'Módosítások Mentése';
+                if(eventIdInput) eventIdInput.value = eventDataToEdit.id; 
+
+                adminCustomEventModalElement.querySelector('#customEventTitle').value = eventDataToEdit.title || '';
+                if(facilitySelectModal) facilitySelectModal.value = eventDataToEdit.facility_id || '';
+                
+                populateResourceSelectForScheduleModal(eventDataToEdit.facility_id, resourceSelectModal, eventDataToEdit.resource_id)
+                    .then(() => {
+                        if(resourceSelectModal && eventDataToEdit.resource_id) {
+                             resourceSelectModal.value = eventDataToEdit.resource_id;
+                        } else if (resourceSelectModal) {
+                             resourceSelectModal.value = "";
+                        }
+                    });
+
+                adminCustomEventModalElement.querySelector('#customEventStart').value = toLocalISOStringForModalInput(eventDataToEdit.start);
+                adminCustomEventModalElement.querySelector('#customEventEnd').value = eventDataToEdit.end ? toLocalISOStringForModalInput(eventDataToEdit.end) : '';
+                adminCustomEventModalElement.querySelector('#customEventAllDay').checked = !!eventDataToEdit.allDay;
+                adminCustomEventModalElement.querySelector('#customEventDescription').value = eventDataToEdit.description || '';
+                adminCustomEventModalElement.querySelector('#customEventBackgroundColor').value = eventDataToEdit.backgroundColor || eventDataToEdit.background_color ||'#6c757d';
+                adminCustomEventModalElement.querySelector('#customEventTextColor').value = eventDataToEdit.textColor || eventDataToEdit.text_color || '#ffffff';
+            } else {
+                console.warn("Új egyedi esemény létrehozása nem támogatott a napi menetrend oldalról ezen a modalon keresztül.");
+                showToast("Új egyedi esemény létrehozásához használja az 'Egyedi Események Kezelése' oldalt.", "info");
+                return; 
+            }
+            adminCustomEventModalInstance.show();
+        }
+
+        const facilitySelectInCustomEventModal = adminCustomEventModalElement ? adminCustomEventModalElement.querySelector('#customEventFacility') : null;
+        if (facilitySelectInCustomEventModal) {
+            facilitySelectInCustomEventModal.addEventListener('change', function() {
+                const resourceSelectInModal = adminCustomEventModalElement.querySelector('#customEventResource');
+                populateResourceSelectForScheduleModal(this.value, resourceSelectInModal);
+            });
+        }
+
+        if (adminCustomEventForm && adminCustomEventModalInstance) {
+            adminCustomEventForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                if (!adminCustomEventForm.checkValidity()) {
+                    e.stopPropagation();
+                    adminCustomEventForm.classList.add('was-validated');
+                    showToast("Kérjük, töltse ki az összes kötelező mezőt helyesen.", "error");
+                    return;
+                }
+                if(adminCustomEventErrorEl) { adminCustomEventErrorEl.style.display = 'none'; adminCustomEventErrorEl.textContent = '';}
+
+                const eventId = adminCustomEventModalElement.querySelector('#customEventIdInput').value;
+                const selectedFacilityIdInModal = adminCustomEventModalElement.querySelector('#customEventFacility').value;
+
+                if (!selectedFacilityIdInModal) { 
+                    const msg = "Létesítmény kiválasztása kötelező!";
+                    if(adminCustomEventErrorEl) { adminCustomEventErrorEl.textContent = msg; adminCustomEventErrorEl.style.display = 'block'; } 
+                    else { showToast(msg, "error"); }
+                    return;
+                }
+
+                const title = adminCustomEventModalElement.querySelector('#customEventTitle').value.trim();
+                const startTimeLocalValue = adminCustomEventModalElement.querySelector('#customEventStart').value;
+                const endTimeLocalValue = adminCustomEventModalElement.querySelector('#customEventEnd').value;
+                
+                if (!startTimeLocalValue || !endTimeLocalValue) {
+                    const msg = "Kezdési és végdátum megadása kötelező!";
+                    if(adminCustomEventErrorEl) { adminCustomEventErrorEl.textContent = msg; adminCustomEventErrorEl.style.display = 'block'; } 
+                    else { showToast(msg, "error"); }
+                    return;
+                }
+                if (new Date(endTimeLocalValue) <= new Date(startTimeLocalValue) && !adminCustomEventModalElement.querySelector('#customEventAllDay').checked) { 
+                    const msg = "Az esemény vége nem lehet korábbi vagy azonos a kezdéssel (kivéve egész naposnál)!";
+                    if(adminCustomEventErrorEl) { adminCustomEventErrorEl.textContent = msg; adminCustomEventErrorEl.style.display = 'block'; } 
+                    else { showToast(msg, "error"); }
+                    return;
+                }
+
+                const eventData = {
+                    facility_id: selectedFacilityIdInModal, 
+                    title: title,
+                    resource_id: adminCustomEventModalElement.querySelector('#customEventResource').value || null, 
+                    start_time_local: startTimeLocalValue, 
+                    end_time_local: endTimeLocalValue,     
+                    description: adminCustomEventModalElement.querySelector('#customEventDescription').value.trim(),
+                    all_day: adminCustomEventModalElement.querySelector('#customEventAllDay').checked,
+                    background_color: adminCustomEventModalElement.querySelector('#customEventBackgroundColor').value,
+                    text_color: adminCustomEventModalElement.querySelector('#customEventTextColor').value,
+                };
+                
+                const submitButton = adminCustomEventModalElement.querySelector('#btnSaveCustomEvent');
+                const originalButtonText = submitButton.innerHTML;
+                submitButton.disabled = true;
+                submitButton.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Mentés...`;
+
+                try {
+                    let result;
+                    if (eventId && adminCustomEventForm.dataset.mode === 'edit') { 
+                        result = await apiClient.updateCustomEvent(eventId, eventData); 
+                    } else { 
+                        // Új esemény létrehozása innen nem támogatott, de ha a select callback hívná ezt, akkor kellhet
+                        // result = await apiClient.createCustomEvent(eventData); 
+                        throw new Error("Új egyedi esemény létrehozása nem támogatott ezen a felületen.");
+                    }
+
+                    if (result.success) {
+                        showToast(result.message || "Egyedi esemény sikeresen frissítve.", 'success');
+                        adminCustomEventModalInstance.hide();
+                        if (calendarInstance) calendarInstance.refetchEvents(); 
+                    } else {
+                        const msg = (result.errors && result.errors.length > 0) ? result.errors.map(e => e.msg).join('; ') : (result.message || "Hiba történt az esemény mentésekor.");
+                        if(adminCustomEventErrorEl) { adminCustomEventErrorEl.textContent = msg; adminCustomEventErrorEl.style.display = 'block';} 
+                        else { showToast(msg, 'error');}
+                    }
+                } catch (error) {
+                    console.error("Hiba az egyedi esemény mentésekor (monthly schedule page):", error);
+                    const errorMessage = error.responseBody && error.responseBody.message ? error.responseBody.message : (error.message || 'Ismeretlen szerverhiba.');
+                    if(adminCustomEventErrorEl) {
+                        adminCustomEventErrorEl.textContent = `Hiba: ${errorMessage}`;
+                        adminCustomEventErrorEl.style.display = 'block';
+                    } else {
+                        showToast(`Hiba: ${errorMessage}`, 'error');
+                    }
+                } finally {
+                    if(submitButton) {
+                        submitButton.disabled = false;
+                        submitButton.innerHTML = originalButtonText;
+                    }
+                }
+            });
+        }
+
+        // Kezdeti betöltés
+        if (facilityFilter) {
+            facilityFilter.addEventListener('change', async function() {
+                await populateResourceFilter(this.value);
+                if (calendarInstance) calendarInstance.refetchEvents();
+            });
+        }
+        if (resourceFilter) {
+            resourceFilter.addEventListener('change', function() {
+                if (calendarInstance) calendarInstance.refetchEvents();
+            });
+        }
+        if (refreshButton) {
+            refreshButton.addEventListener('click', function() {
+                if (calendarInstance) calendarInstance.refetchEvents();
+                else initializeCalendar(); 
+            });
+        }
+
+        const initialFacilityId = facilityFilter ? facilityFilter.value : null || (<%= (typeof facilities !== 'undefined' && facilities.length > 0) ? facilities[0].id : 'null' %>);
+        if (initialFacilityId && initialFacilityId !== 'null' && String(initialFacilityId) !== "0" && String(initialFacilityId) !== "") { 
+             if(facilityFilter) facilityFilter.value = initialFacilityId; 
+             populateResourceFilter(initialFacilityId).then(() => {
+                initializeCalendar();
+            });
+        } else {
+            populateResourceFilter(null).then(() => { 
+                 initializeCalendar();
+            });
+        }
+        
+        window.refetchAdminMonthlyCalendar = () => {
+            if (calendarInstance) {
+                calendarInstance.refetchEvents();
+            }
+        };
+        // Globálisan elérhetővé tesszük az egyedi esemény modal megnyitó függvényt ezen az oldalon
+        window.openAdminCustomEventModal = openAdminCustomEventModalForSchedule; // Átnevezve, hogy egyértelműbb legyen
+    }; 
+</script>
+</body>
+</html>

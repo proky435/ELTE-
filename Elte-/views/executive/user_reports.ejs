@@ -1,0 +1,133 @@
+<%# Fájl: views/executive/user_reports.ejs %>
+<%- include('../partials/reception/header', { title: title }) %>
+<%- include('../partials/executive/_sidebar', { user: user, csrfToken: csrfToken, current: 'users' }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid">
+            <h1 class="mb-4">Felhasználói Riportok</h1>
+            <%- include('../partials/admin/_messages') %>
+
+            <div class="row g-4">
+                <!-- Bal oldali oszlop: Diagramok és KPI -->
+                <div class="col-lg-4">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-body text-center">
+                            <h5 class="card-title text-muted">Összes Regisztrált Felhasználó</h5>
+                            <p class="card-text fs-1 fw-bold"><%= totalUsers %></p>
+                        </div>
+                    </div>
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-users me-2"></i>Felhasználói Csoportok</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="userGroupChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jobb oldali oszlop: Top lista és új regisztrációk -->
+                <div class="col-lg-8">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Top 10 Felhasználó (Foglalások Száma Alapján)</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Felhasználónév</th>
+                                            <th>Teljes Név</th>
+                                            <th class="text-end">Foglalások (db)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if(topUsersByBookings && topUsersByBookings.length > 0) { %>
+                                            <% topUsersByBookings.forEach((topUser, index) => { %>
+                                                <tr>
+                                                    <td><%= index + 1 %></td>
+                                                    <td><%= topUser.username %></td>
+                                                    <td><%= topUser.fullname || '-' %></td>
+                                                    <td class="text-end fw-bold"><%= topUser.bookingCount %></td>
+                                                </tr>
+                                            <% }) %>
+                                        <% } else { %>
+                                            <tr><td colspan="4" class="text-center">Nincs adat.</td></tr>
+                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-user-plus me-2"></i>Új Regisztrációk (Elmúlt 30 Nap)</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="newRegistrationsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<%- include('../partials/admin/_admin_footer') %>
+
+<%# JAVÍTOTT SCRIPT TAGEK %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module" src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Felhasználói csoportok diagram
+        try {
+            const groupData = JSON.parse(`<%- userGroupDistribution %>`);
+            if (groupData && groupData.length > 0) {
+                const labels = groupData.map(item => item.user_group);
+                const data = groupData.map(item => item.count);
+                const ctx = document.getElementById('userGroupChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Felhasználók száma',
+                            data: data,
+                            backgroundColor: ['#0d6efd', '#6c757d', '#198754', '#dc3545', '#ffc107', '#0dcaf0'],
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+        } catch (e) { console.error("Hiba a csoport diagram adatainak feldolgozásakor:", e); }
+        
+        // Új regisztrációk diagram
+        try {
+            const regData = JSON.parse(`<%- newRegistrations %>`);
+            if (regData && regData.length > 0) {
+                const labels = regData.map(item => new Date(item.registrationDate).toLocaleDateString('hu-HU'));
+                const data = regData.map(item => item.count);
+                const ctx = document.getElementById('newRegistrationsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Új regisztrációk naponta',
+                            data: data,
+                            borderColor: '#198754',
+                            tension: 0.1,
+                            fill: false
+                        }]
+                    },
+                    options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                });
+            }
+        } catch (e) { console.error("Hiba a regisztrációs diagram adatainak feldolgozásakor:", e); }
+    });
+</script>

@@ -1,0 +1,61 @@
+<%# views/manager/resources.ejs %>
+<%- include('../partials/manager/header', { title: 'Saját Erőforrások' }) %>
+<%- include('../partials/manager/_sidebar', { user: user, csrfToken: csrfToken, current: 'resources' }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column" style="margin-left:220px;">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Saját Erőforrások Kezelése</h1>
+                <a href="/manager/resources/add" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i> Új Erőforrás
+                </a>
+            </div>
+            <%- include('../partials/admin/_messages') %>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Név</th>
+                                    <th>Típus</th>
+                                    <th>Létesítmény</th>
+                                    <th class="text-center">Műveletek</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (resources.length > 0) { %>
+                                    <% resources.forEach(resource => { %>
+                                        <tr>
+                                            <td><%= resource.id %></td>
+                                            <td><%= resource.name %></td>
+                                            <td><%= resource.type %></td>
+                                            <td><%= resource.facility_name %></td>
+                                            <td class="text-center text-nowrap">
+                                                <a href="/manager/resources/edit/<%= resource.id %>" class="btn btn-sm btn-outline-warning"><i class="fas fa-edit"></i></a>
+                                                <form method="POST" action="/manager/resources/delete/<%= resource.id %>" class="d-inline admin-delete-form" data-confirm-message="Biztosan törli: <%= resource.name %>?">
+                                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash-alt"></i></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                <% } else { %>
+                                    <tr><td colspan="5" class="text-center text-muted p-4">Nincsenek még erőforrások a kezelt létesítményekben.</td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<%- include('../partials/admin/_admin_footer') %>
+<%- include('../partials/modals/_confirmation_modal'); %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

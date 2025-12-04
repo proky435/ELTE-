@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Számla részletek - Recepció - ELTE Sport</title>
+    <link href="/css/admin-modern.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <%- include('../partials/admin/_admin_nav') %>
+    
+    <div class="admin-content">
+        <div class="content-header">
+            <div class="header-left">
+                <h1><i class="fas fa-file-invoice"></i> Számla részletek</h1>
+                <p class="subtitle">Számla szám: <strong><%= invoice.invoice_number %></strong></p>
+            </div>
+            <div class="header-actions">
+                <a href="/admin/invoices/download/<%= invoice.id %>" class="btn btn-success">
+                    <i class="fas fa-download"></i> PDF letöltés
+                </a>
+                <a href="/reception/invoices" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Vissza a listához
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Számla információk -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-info-circle"></i> Számla adatok</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-group">
+                                    <label class="info-label">Számla szám:</label>
+                                    <div class="info-value"><%= invoice.invoice_number %></div>
+                                </div>
+                                <div class="info-group">
+                                    <label class="info-label">Kiállítás dátuma:</label>
+                                    <div class="info-value"><%= new Date(invoice.issue_date).toLocaleDateString('hu-HU') %></div>
+                                </div>
+                                <div class="info-group">
+                                    <label class="info-label">Esedékesség:</label>
+                                    <div class="info-value"><%= new Date(invoice.due_date).toLocaleDateString('hu-HU') %></div>
+                                </div>
+                                <div class="info-group">
+                                    <label class="info-label">Státusz:</label>
+                                    <div class="info-value">
+                                        <% if (invoice.status === 'paid') { %>
+                                            <span class="badge bg-success">Fizetve</span>
+                                        <% } else if (invoice.status === 'pending') { %>
+                                            <span class="badge bg-warning">Függőben</span>
+                                        <% } else if (invoice.status === 'overdue') { %>
+                                            <span class="badge bg-danger">Lejárt</span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary"><%= invoice.status %></span>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-group">
+                                    <label class="info-label">Ügyfél:</label>
+                                    <div class="info-value">
+                                        <%= invoice.customer_name || 'N/A' %>
+                                        <% if (invoice.customer_username && invoice.customer_username !== 'Vendég') { %>
+                                            <br><small class="text-muted">(<%= invoice.customer_username %>)</small>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <% if (invoice.customer_email) { %>
+                                    <div class="info-group">
+                                        <label class="info-label">Email:</label>
+                                        <div class="info-value"><%= invoice.customer_email %></div>
+                                    </div>
+                                <% } %>
+                                <% if (invoice.guest_phone) { %>
+                                    <div class="info-group">
+                                        <label class="info-label">Telefon:</label>
+                                        <div class="info-value"><%= invoice.guest_phone %></div>
+                                    </div>
+                                <% } %>
+                                <% if (invoice.guest_address) { %>
+                                    <div class="info-group">
+                                        <label class="info-label">Cím:</label>
+                                        <div class="info-value"><%= invoice.guest_address %></div>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                        
+                        <% if (invoice.facility_name) { %>
+                            <div class="info-group">
+                                <label class="info-label">Létesítmény:</label>
+                                <div class="info-value"><%= invoice.facility_name %></div>
+                            </div>
+                        <% } %>
+                        
+                        <% if (invoice.notes) { %>
+                            <div class="info-group">
+                                <label class="info-label">Megjegyzések:</label>
+                                <div class="info-value"><%= invoice.notes %></div>
+                            </div>
+                        <% } %>
+                        
+                        <div class="info-group">
+                            <label class="info-label">Létrehozta:</label>
+                            <div class="info-value"><%= invoice.created_by_name || 'N/A' %></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Számla tételek -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list"></i> Számla tételek</h3>
+                    </div>
+                    <div class="card-body">
+                        <% if (invoiceItems && invoiceItems.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Megnevezés</th>
+                                            <th class="text-center">Mennyiség</th>
+                                            <th class="text-end">Egységár</th>
+                                            <th class="text-end">Összesen</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% invoiceItems.forEach(item => { %>
+                                            <tr>
+                                                <td><%= item.description %></td>
+                                                <td class="text-center"><%= item.quantity %></td>
+                                                <td class="text-end"><%= (item.unit_price || 0).toLocaleString('hu-HU') %> Ft</td>
+                                                <td class="text-end"><strong><%= (item.total_price || 0).toLocaleString('hu-HU') %> Ft</strong></td>
+                                            </tr>
+                                        <% }); %>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="table-active">
+                                            <th colspan="3" class="text-end">Végösszeg:</th>
+                                            <th class="text-end">
+                                                <strong class="text-primary">
+                                                    <%= (invoice.total_amount || 0).toLocaleString('hu-HU') %> Ft
+                                                </strong>
+                                            </th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center text-muted">
+                                <i class="fas fa-inbox fa-2x mb-3"></i>
+                                <p>Nincsenek számla tételek.</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Oldalsáv -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tools"></i> Műveletek</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="/admin/invoices/download/<%= invoice.id %>" class="btn btn-success">
+                                <i class="fas fa-download"></i> PDF letöltés
+                            </a>
+                            <a href="/reception/invoices" class="btn btn-outline-secondary">
+                                <i class="fas fa-list"></i> Vissza a listához
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Összesítő -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-bar"></i> Összesítő</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="summary-item">
+                            <span class="summary-label">Tételek száma:</span>
+                            <span class="summary-value"><%= invoiceItems ? invoiceItems.length : 0 %></span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Végösszeg:</span>
+                            <span class="summary-value text-primary">
+                                <strong><%= (invoice.total_amount || 0).toLocaleString('hu-HU') %> Ft</strong>
+                            </span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Létrehozás:</span>
+                            <span class="summary-value">
+                                <%= new Date(invoice.created_at || invoice.issue_date).toLocaleDateString('hu-HU') %>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .info-group {
+            margin-bottom: 1rem;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .info-value {
+            font-size: 1rem;
+            color: #212529;
+            margin-top: 0.25rem;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+        
+        .summary-label {
+            font-weight: 500;
+            color: #6c757d;
+        }
+        
+        .summary-value {
+            font-weight: 600;
+        }
+    </style>
+</body>
+</html>

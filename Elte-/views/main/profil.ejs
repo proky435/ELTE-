@@ -1,0 +1,680 @@
+<%# publicHU/html/main/profil.ejs %>
+<!DOCTYPE html>
+<html lang="<%= typeof lang !== 'undefined' ? lang : 'hu' %>" data-bs-theme="light">
+<%# --- profil.ejs --- %>
+<head>
+    <%- include('../partials/_head', { 
+        title: typeof isEnglish !== 'undefined' && isEnglish ? 'My Profile' : 'Profilom', 
+        isAdminPage: false 
+    }); %>
+</head>
+<body data-logged-in="<%= typeof loggedIn !== 'undefined' && loggedIn ? 'true' : 'false' %>" data-is-admin="<%= typeof isAdmin !== 'undefined' && isAdmin ? 'true' : 'false' %>">
+<div class="site-wrapper">
+
+    <%- include('../partials/_top_bar', { loggedIn: typeof loggedIn !== 'undefined' ? loggedIn : false, username: typeof username !== 'undefined' ? username : null, lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_header'); %>
+    <%- include('../partials/_nav', { currentPage: 'profil', lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+
+    <section class="hero-section hero-section-modern" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.8), rgba(25, 135, 84, 0.7)), url('/images/facilities/facility-placeholder.png'); background-size: cover; background-position: center; background-attachment: fixed;">
+        <div class="hero-content container text-center">
+            <div class="hero-badge mb-3">
+                <span class="badge bg-dark-subtle text-body px-3 py-2 rounded-pill">
+                    <i class="fas fa-user me-2"></i>
+                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                        User Account
+                    <% } else { %>
+                        Felhasználói Fiók
+                    <% } %>
+                </span>
+            </div>
+            <h1 class="display-2 fw-bold mb-4 text-white hero-title">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    My Profile
+                <% } else { %>
+                    Profilom
+                <% } %>
+            </h1>
+            <p class="lead mb-4 text-white-75 hero-subtitle">
+                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                    Manage your account settings and personal information
+                <% } else { %>
+                    Kezelje fiókbeállításait és személyes adatait
+                <% } %>
+            </p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center bg-transparent">
+                    <li class="breadcrumb-item">
+                        <a href="/" class="text-white-75">
+                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                Home
+                            <% } else { %>
+                                Kezdőlap
+                            <% } %>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">
+                        <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                            My Profile
+                        <% } else { %>
+                            Profilom
+                        <% } %>
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <main class="content-area container py-5">
+        <% if (typeof user !== 'undefined' && user) { %>
+            <% if (typeof success_msg !== 'undefined' && success_msg.length) { %>
+                <div class="alert alert-success"><%= success_msg %></div>
+            <% } %>
+            <% if (typeof error_msg !== 'undefined' && error_msg.length) { %>
+                <div class="alert alert-danger"><%= error_msg %></div>
+            <% } %>
+            <% if (typeof info_msg !== 'undefined' && info_msg.length) { %>
+                <div class="alert alert-info"><%= info_msg %></div>
+            <% } %>
+            <div class="alert alert-warning">[DEBUG] CSRF token: <%= typeof csrfToken !== 'undefined' ? csrfToken : '(nincs átadva)' %></div>
+            <div class="row g-4">
+                <%# Bal oldali oszlop: Felhasználói adatok %>
+                <div class="col-lg-4">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg py-3">
+                            <h2 class="h5 mb-0">
+                                <i class="fas fa-user-circle fa-fw me-2"></i>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Personal Information
+                                <% } else { %>
+                                    Személyes Adatok
+                                <% } %>
+                            </h2>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-5">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Username:
+                                    <% } else { %>
+                                        Felhasználónév:
+                                    <% } %>
+                                </dt>
+                                <dd class="col-sm-7"><%= user.username %></dd>
+                                <dt class="col-sm-5">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Full name:
+                                    <% } else { %>
+                                        Teljes név:
+                                    <% } %>
+                                </dt>
+                                <dd class="col-sm-7"><%= user.fullname || '-' %></dd>
+                                <dt class="col-sm-5">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Email address:
+                                    <% } else { %>
+                                        E-mail cím:
+                                    <% } %>
+                                </dt>
+                                <dd class="col-sm-7"><%= user.email %></dd>
+                                <dt class="col-sm-5">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Registration date:
+                                    <% } else { %>
+                                        Regisztráció ideje:
+                                    <% } %>
+                                </dt>
+                                <dd class="col-sm-7"><%= user.created_at ? new Date(user.created_at).toLocaleDateString('hu-HU') : '-' %></dd>
+                                <dt class="col-sm-5">
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        Available Credits:
+                                    <% } else { %>
+                                        Elérhető Kredit:
+                                    <% } %>
+                                </dt>
+                                <dd class="col-sm-7">
+                                    <span class="badge bg-success fs-6">
+                                        <i class="fas fa-coins me-1"></i>
+                                        <%= typeof creditBalance !== 'undefined' ? creditBalance.available_credits : 0 %> Ft
+                                    </span>
+                                </dd>
+                            </dl>
+                            <hr>
+                            <a href="/profil/jelszo-modositas" class="btn btn-outline-secondary btn-sm w-100 mb-2">
+                                <i class="fas fa-key fa-fw me-1"></i>
+                                <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                    Change Password
+                                <% } else { %>
+                                    Jelszó módosítása
+                                <% } %>
+                            </a>
+                            <% if (user.user_group) { %>
+                              <div class="alert alert-primary d-flex align-items-center" role="alert">
+                                <i class="fas fa-user-tag fa-fw me-2"></i>
+                                <span>Jelenlegi csoportod: <strong><%= user.user_group %></strong> &mdash; minden foglalásnál ez az árkategória érvényesül.</span>
+                              </div>
+                            <% } %>
+                            <% // === Igazolványkép feltöltés és státusz === %>
+                            <% if (!user.user_group || !user.group_valid_until || (user.group_valid_until && new Date(user.group_valid_until) < new Date()) || (pendingValidation && pendingValidation.status === 'pending')) { %>
+                              <form action="/profil/igazolvany-feltoltes" method="POST" enctype="multipart/form-data" class="mb-3">
+                                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                <label for="id_card_image" class="form-label">Igazolványkép feltöltése:</label>
+                                <input type="file" name="id_card_image" id="id_card_image" accept="image/*" required class="form-control mb-2">
+                                <label for="group_type" class="form-label">Csoport típusa:</label>
+                                <select name="group_type" id="group_type" class="form-select mb-2" required>
+                                  <option value="">Válassz...</option>
+                                  <option value="Diák">Diák</option>
+                                  <option value="Alumnus">Alumnus</option>
+                                  <option value="Dolgozó">Dolgozó</option>
+                                </select>
+                                <button type="submit" class="btn btn-primary">Feltöltés</button>
+                              </form>
+                              <% if (pendingValidation) { %>
+                                <div class="alert alert-info">Igazolványod ellenőrzés alatt van.</div>
+                              <% } %>
+                            <% } else { %>
+                              <div class="alert alert-success">Csoportod: <strong><%= user.user_group %></strong> (érvényes: <%= user.group_valid_until ? new Date(user.group_valid_until).toLocaleDateString('hu-HU') : 'nincs adat' %>)</div>
+                            <% } %>
+                            <% // === /Igazolványkép feltöltés és státusz === %>
+                            <% if (typeof checkedValidations !== 'undefined' && checkedValidations.length > 0) { %>
+                              <div class="mt-3">
+                                <h6>Legutóbbi ellenőrzött igazolványok:</h6>
+                                <ul class="list-group">
+                                  <% checkedValidations.forEach(v => { %>
+                                    <li class="list-group-item d-flex align-items-center justify-content-between">
+                                      <span>
+                                        <%= new Date(v.uploaded_at).toLocaleDateString('hu-HU') %> – 
+                                        <% 
+                                          const groupTypeDisplay = {
+                                            'diak': 'Diák',
+                                            'alumni': 'Alumnus', 
+                                            'dolgozo': 'Dolgozó',
+                                            'vendeg': 'Vendég'
+                                          };
+                                        %>
+                                        <%= groupTypeDisplay[v.group_type] || v.group_type %>
+                                      </span>
+                                      <span class="badge <%= v.status === 'approved' ? 'bg-success' : 'bg-danger' %>">
+                                        <%= v.status === 'approved' ? 'Jóváhagyva' : 'Elutasítva' %>
+                                      </span>
+                                    </li>
+                                  <% }) %>
+                                </ul>
+                              </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <%# Jobb oldali oszlop: Foglalások %>
+                <div class="col-lg-8">
+                    <% if (typeof recurringSeries !== 'undefined' && recurringSeries.length > 0) { %>
+                      <div class="card shadow-sm mb-4">
+                        <div class="card-header bg py-3">
+                          <h2 class="h5 mb-0"><i class="fas fa-repeat fa-fw me-2"></i>Ismétlődő Foglalási Sorozataim</h2>
+                        </div>
+                        <div class="card-body">
+                          <div class="accordion" id="recurringAccordion">
+                            <% recurringSeries.forEach((series, idx) => { %>
+                              <div class="accordion-item mb-3">
+                                <h2 class="accordion-header" id="heading<%= series.id %>">
+                                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse<%= series.id %>" aria-expanded="false" aria-controls="collapse<%= series.id %>">
+                                    <strong><%= series.title || '-' %></strong>
+                                    <span class="ms-2 small">(<%= series.resource_name %>, <%= series.facility_name %>)</span>
+                                    <span class="ms-2 small text-muted"> <%= new Date(series.series_start_date).toLocaleDateString('hu-HU') %> - <%= new Date(series.series_end_date).toLocaleDateString('hu-HU') %> | <%= series.slot_start_time %> - <%= series.slot_end_time %> | <%= series.recurrence_frequency === 'weekly' ? 'Heti' : 'Kétheti' %></span>
+                                    <span class="ms-2 badge rounded-pill <%= series.payment_status_agg === 'paid' ? 'text-bg-success' : (series.payment_status_agg === 'pending_payment' ? 'text-bg-warning' : (series.payment_status_agg === 'expired_unpaid' ? 'text-bg-danger' : 'text-bg-secondary')) %>">
+                                      <%= series.payment_status_agg === 'paid' ? 'Fizetett' : (series.payment_status_agg === 'pending_payment' ? 'Fizetésre vár' : (series.payment_status_agg === 'expired_unpaid' ? 'Lejárt' : 'Vegyes/Nincs adat')) %>
+                                    </span>
+                                    <% if (series.totalPrice > 0) { %>
+                                      <span class="ms-2"><i class="fas fa-coins fa-fw"></i> <strong><%= series.totalPrice %> Ft</strong>
+                                        <% if (series.payment_status_agg === 'pending_payment') { %>
+                                          (<%= series.pendingCount %> alkalom)
+                                        <% } %>
+                                      </span>
+                                    <% } else if (series.price !== null) { %>
+                                      <span class="ms-2"><i class="fas fa-coins fa-fw"></i> <%= series.price %> Ft/alkalom</span>
+                                    <% } %>
+                                    <% if (series.payment_status_agg === 'paid' && series.remainingCount > 0) { %>
+                                      <span class="ms-2 text-success">Még <%= series.remainingCount %> alkalom van hátra a bérlet végéig.</span>
+                                    <% } %>
+                                  </button>
+                                </h2>
+                                <div id="collapse<%= series.id %>" class="accordion-collapse collapse" aria-labelledby="heading<%= series.id %>" data-bs-parent="#recurringAccordion">
+                                  <div class="accordion-body">
+                                    <% if (series.payment_status_agg === 'pending_payment' && series.totalPrice > 0) { %>
+                                      <div class="card border-warning mb-3">
+                                        <div class="card-body bg-warning bg-opacity-10">
+                                          <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                              <h6 class="card-title mb-1">
+                                                <i class="fas fa-credit-card text-warning me-2"></i>
+                                                Összesen fizetendő: <strong><%= series.totalPrice %> Ft</strong>
+                                              </h6>
+                                              <small class="text-muted"><%= series.pendingCount %> alkalom összesen</small>
+                                            </div>
+                                            <button type="button" class="btn btn-warning recurring-pay-all-btn" data-series-id="<%= series.id %>" data-total-price="<%= series.totalPrice %>">
+                                              <i class="fas fa-credit-card me-1"></i> Összes Kifizetése
+                                            </button>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    <% } %>
+                                    <% if (series.futureInstances && series.futureInstances.length > 0) { %>
+                                      <ul class="list-group list-group-flush">
+                                        <% series.futureInstances.forEach(inst => { %>
+                                          <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div>
+                                              <span><i class="fas fa-calendar-day fa-fw"></i> <%= new Date(inst.start_time).toLocaleString('hu-HU', {dateStyle: 'medium', timeStyle: 'short'}) %> - <%= new Date(inst.end_time).toLocaleTimeString('hu-HU', {timeStyle: 'short'}) %></span>
+                                              <% if (inst.price) { %>
+                                                <small class="text-muted ms-2">(<%= inst.price %> Ft)</small>
+                                              <% } %>
+                                            </div>
+                                            <span class="badge rounded-pill <%= inst.payment_status === 'paid' ? 'text-bg-success' : (inst.payment_status === 'pending_payment' ? 'text-bg-warning' : 'text-bg-secondary') %>">
+                                              <%= inst.payment_status === 'pending_payment' ? 'Fizetésre vár' : (inst.payment_status === 'paid' ? 'Fizetve' : inst.payment_status) %>
+                                            </span>
+                                          </li>
+                                        <% }); %>
+                                      </ul>
+                                    <% } else { %>
+                                      <p class="text-muted">Nincs több jövőbeli alkalom.</p>
+                                    <% } %>
+                                  </div>
+                                </div>
+                              </div>
+                            <% }); %>
+                          </div>
+                        </div>
+                      </div>
+                    <% } %>
+                    <%# Közelgő/Aktív Foglalások %>
+                    <div class="card shadow-sm mb-4">
+                      <div class="card-header bg py-3">
+                        <h2 class="h5 mb-0"><i class="fas fa-calendar-check fa-fw me-2"></i>Közelgő/Aktív Foglalásaim</h2>
+                      </div>
+                      <div class="card-body">
+                        <% let hasAnyUpcoming = false; %>
+                        <% if (typeof uniqueUpcoming !== 'undefined' && uniqueUpcoming.length > 0) { hasAnyUpcoming = true; %>
+                          <ul class="list-group list-group-flush">
+                            <% uniqueUpcoming.forEach(booking => { %>
+                                <li class="list-group-item py-3">
+                                  <div class="d-flex w-100 justify-content-between align-items-start">
+                                    <div>
+                                      <h6 class="mb-1 fw-semibold"><%= booking.resource_name %> <small class="text-muted">(<%= booking.facility_name %>)</small></h6>
+                                      <p class="mb-1 small text-muted">
+                                        <i class="fas fa-clock fa-fw"></i>
+                                        <%= new Date(booking.start_time).toLocaleString('hu-HU', {dateStyle: 'medium', timeStyle: 'short'}) %> - 
+                                        <%= new Date(booking.end_time).toLocaleTimeString('hu-HU', {timeStyle: 'short'}) %>
+                                      </p>
+                                      <span class="badge rounded-pill 
+                                        <%= booking.payment_status === 'paid' ? 'text-bg-success' : 
+                                          (booking.payment_status === 'pending_payment' ? 'text-bg-warning' : 'text-bg-secondary') %>">
+                                        <%= booking.payment_status === 'pending_payment' ? 'Fizetésre vár' : (booking.payment_status === 'paid' ? 'Fizetve' : booking.payment_status) %>
+                                      </span>
+                                      <% if (booking.payment_status === 'pending_payment' && booking.payment_deadline) { %>
+                                        <small class="text-muted d-block mt-1">Fiz. határidő: <%= new Date(booking.payment_deadline).toLocaleString('hu-HU', {dateStyle: 'short', timeStyle: 'short'}) %></small>
+                                      <% } %>
+                                    </div>
+                                    <small class="text-muted ms-2">ID: <%= booking.id %></small>
+                                  </div>
+                                  <div class="mt-2 text-end">
+                                    <% if (booking.isPayable) { %>
+                                      <div class="mb-1">
+                                        <span class="booking-price-display small" data-booking-id-price="<%= booking.id %>">
+                                          <small class="text-muted">Ár betöltése...</small>
+                                        </span>
+                                      </div>
+                                      <a href="/fizetes/<%= booking.id %>" class="btn btn-sm btn-success profile-pay-booking-btn">
+                                        <i class="fas fa-credit-card fa-fw"></i> Fizetés
+                                      </a>
+                                    <% } %>
+                                    <% if (booking.isCancellable) { %>
+                                      <button type="button" class="btn btn-sm btn-outline-danger profile-cancel-booking-btn ms-1" data-booking-id="<%= booking.id %>" data-resource-name="<%= booking.resource_name %>">
+                                        <i class="fas fa-ban fa-fw"></i> Lemondás
+                                      </button>
+                                    <% } %>
+                                    <% if (!booking.isCancellable && booking.status !== 'cancelled' && booking.isWithin24Hours && !(typeof isAdmin !== 'undefined' && isAdmin)) { %>
+                                      <small class="text-danger d-block mt-1"><%= cancelLimit %> órán belül nem lemondható.</small>
+                                    <% } %>
+                                  </div>
+                                </li>
+                            <% }); %>
+                          </ul>
+                        <% } %>
+                        <% if (!hasAnyUpcoming) { %>
+                          <p class="text-muted text-center py-3">Nincsenek közelgő vagy aktív foglalásaid.</p>
+                        <% } %>
+                      </div>
+                    </div>
+
+                    <%# === Korábbi/Lemondott Foglalások (Bootstrap Collapse) === %>
+                    <div class="card shadow-sm">
+                        <div class="card-header bg py-3 d-flex justify-content-between align-items-center">
+                            <h2 class="h5 mb-0"><i class="fas fa-history fa-fw me-2"></i>Korábbi/Lemondott Foglalásaim</h2>
+                            <% if (typeof pastBookings !== 'undefined' && pastBookings.length > 0) { %>
+                                <button class="btn btn-sm btn-outline-secondary py-1 px-2" type="button" data-bs-toggle="collapse" data-bs-target="#pastBookingsCollapse" aria-expanded="false" aria-controls="pastBookingsCollapse">
+                                    Mutat/Elrejt <i class="fas fa-chevron-down small ms-1"></i>
+                                </button>
+                            <% } %>
+                        </div>
+                        <%# Az összecsukható tartalom %>
+                        <div class="collapse" id="pastBookingsCollapse">
+                            <div class="card-body">
+                                <% if (typeof pastBookings !== 'undefined' && pastBookings.length > 0) { %>
+                                    <ul class="list-group list-group-flush">
+                                        <% pastBookings.forEach(booking => { %>
+                                            <li class="list-group-item py-2 d-flex justify-content-between align-items-center flex-wrap 
+                                                <%= booking.status === 'cancelled' ? 'list-group-item-light text-decoration-line-through opacity-75' : (booking.payment_status === 'expired_unpaid' ? 'list-group-item-light text-muted opacity-75' : '') %>">
+                                                <div>
+                                                    <strong><%= booking.resource_name %></strong> (<%= booking.facility_name %>)<br>
+                                                    <small class="text-muted">
+                                                        <%= new Date(booking.start_time).toLocaleString('hu-HU', {dateStyle: 'medium', timeStyle: 'short'}) %>
+                                                    </small>
+                                                    <span class="badge rounded-pill ms-1
+                                                        <%= booking.status === 'cancelled' ? (booking.payment_status === 'cancelled_paid' ? 'text-bg-info' : 'text-bg-danger') : 
+                                                           (booking.payment_status === 'expired_unpaid' ? 'text-bg-secondary' : 
+                                                           (booking.payment_status === 'paid' ? 'text-bg-success' : 'text-bg-light text-dark border')) %>">
+                                                        <%= booking.status === 'cancelled' ? (booking.payment_status === 'cancelled_paid' ? 'Lemondva (fizetett)' : 'Lemondva') : (booking.payment_status === 'expired_unpaid' ? 'Lejárt' : (booking.payment_status === 'paid' ? 'Teljesítve/Fizetve' : booking.payment_status)) %>
+                                                    </span>
+                                                </div>
+                                                <small class="text-muted">ID: <%= booking.id %></small>
+                                            </li>
+                                        <% }); %>
+                                    </ul>
+                                <% } else { %>
+                                    <p class="text-muted text-center py-3">Nincsenek korábbi vagy lemondott foglalásaid.</p>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    <%# === Korábbi/Lemondott Foglalások VÉGE === %>
+
+                    <%# === Számlák Szekció === %>
+                    <% if (typeof userInvoices !== 'undefined' && userInvoices.length > 0) { %>
+                        <div class="card shadow-sm mt-4">
+                            <div class="card-header bg py-3">
+                                <h2 class="h5 mb-0">
+                                    <i class="fas fa-file-invoice me-2"></i>
+                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                        My Invoices
+                                    <% } else { %>
+                                        Számláim
+                                    <% } %>
+                                </h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>
+                                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                        Invoice Number
+                                                    <% } else { %>
+                                                        Számla szám
+                                                    <% } %>
+                                                </th>
+                                                <th>
+                                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                        Date
+                                                    <% } else { %>
+                                                        Dátum
+                                                    <% } %>
+                                                </th>
+                                                <th>
+                                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                        Description
+                                                    <% } else { %>
+                                                        Leírás
+                                                    <% } %>
+                                                </th>
+                                                <th class="text-end">
+                                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                        Amount
+                                                    <% } else { %>
+                                                        Összeg
+                                                    <% } %>
+                                                </th>
+                                                <th class="text-center">
+                                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                        Status
+                                                    <% } else { %>
+                                                        Státusz
+                                                    <% } %>
+                                                </th>
+                                                <th class="text-center">
+                                                    <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                        Actions
+                                                    <% } else { %>
+                                                        Műveletek
+                                                    <% } %>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% userInvoices.forEach(invoice => { %>
+                                                <tr>
+                                                    <td>
+                                                        <strong><%= invoice.invoice_number %></strong>
+                                                    </td>
+                                                    <td>
+                                                        <%= new Date(invoice.issue_date).toLocaleDateString('hu-HU') %>
+                                                    </td>
+                                                    <td>
+                                                        <% if (invoice.resource_name) { %>
+                                                            <%= invoice.resource_name %>
+                                                            <% if (invoice.start_time) { %>
+                                                                <br><small class="text-muted">
+                                                                    <%= new Date(invoice.start_time).toLocaleDateString('hu-HU') %> 
+                                                                    <%= new Date(invoice.start_time).toLocaleTimeString('hu-HU', {hour: '2-digit', minute: '2-digit'}) %>
+                                                                </small>
+                                                            <% } %>
+                                                        <% } else { %>
+                                                            <%= invoice.facility_name || 'Szolgáltatás' %>
+                                                        <% } %>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <strong class="text-success">
+                                                            <i class="fas fa-coins me-1"></i>
+                                                            <%= invoice.total_amount %> Ft
+                                                        </strong>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <span class="badge <%= invoice.status === 'paid' ? 'bg-success' : (invoice.status === 'issued' ? 'bg-warning' : 'bg-secondary') %>">
+                                                            <%= invoice.status === 'paid' ? 'Fizetve' : (invoice.status === 'issued' ? 'Kiállítva' : invoice.status) %>
+                                                        </span>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="btn-group btn-group-sm" role="group">
+                                                            <% if (invoice.id) { %>
+                                                                <a href="/invoices/details/<%= invoice.id %>" class="btn btn-outline-primary btn-sm" title="<%= typeof isEnglish !== 'undefined' && isEnglish ? 'View Details' : 'Részletek' %>">
+                                                                    <i class="fas fa-eye"></i>
+                                                                </a>
+                                                                <a href="/invoices/download/<%= invoice.id %>" class="btn btn-outline-success btn-sm" title="<%= typeof isEnglish !== 'undefined' && isEnglish ? 'Download PDF' : 'PDF Letöltés' %>">
+                                                                    <i class="fas fa-download"></i>
+                                                                </a>
+                                                            <% } else { %>
+                                                                <span class="btn btn-outline-secondary btn-sm disabled">ID hiányzik</span>
+                                                            <% } %>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <% if (userInvoices.length >= 10) { %>
+                                    <div class="text-center mt-3">
+                                        <small class="text-muted">
+                                            <% if (typeof isEnglish !== 'undefined' && isEnglish) { %>
+                                                Showing the 10 most recent invoices
+                                            <% } else { %>
+                                                A 10 legutóbbi számla megjelenítve
+                                            <% } %>
+                                        </small>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% } %>
+                    <%# === Számlák Szekció VÉGE === %>
+
+                </div>
+            </div>
+        <% } else { %>
+            <div class="alert alert-danger" role="alert"> Hiba történt a profiladatok betöltésekor. </div>
+        <% } %>
+    </main>
+
+</div>
+
+    <%- include('../partials/_footer', { lang: typeof lang !== 'undefined' ? lang : 'hu' }); %>
+    <%- include('../partials/_cookie_banner'); %>
+    <%- include('../partials/_scroll_top'); %>
+    <%- include('../partials/modals/_confirmation_modal'); %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script type="module" src="/js/main.js"></script>
+    <script type="module">
+document.addEventListener('DOMContentLoaded', function() {
+  // Új sorozat összes kifizetése gomb
+  document.querySelectorAll('.recurring-pay-all-btn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+      const seriesId = this.dataset.seriesId;
+      const totalPrice = this.dataset.totalPrice;
+      if (!seriesId) return;
+      
+      if (!confirm(`Biztosan ki szeretné fizetni az összes alkalmat? Összeg: ${totalPrice} Ft`)) {
+        return;
+      }
+      
+      const originalText = this.innerHTML;
+      this.disabled = true;
+      this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fizetés...';
+      
+      // Átirányítás a fizetési oldalra
+      window.location.href = `/fizetes/recurring/${seriesId}`;
+      
+      try {
+        // const res = await fetch(`/fizetes/recurring/${seriesId}/pay-all`, {
+        //   method: 'POST',
+        //   headers: { 
+        //     'Content-Type': 'application/json',
+        //     'X-CSRF-Token': '<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>'
+        //   },
+        //   credentials: 'same-origin'
+        // });
+        // const data = await res.json();
+        // if (data.success) {
+        //   // Frissítjük a badge-et és eltávolítjuk a fizetés gombot
+        //   const accordionHeader = document.querySelector(`#heading${seriesId} .badge`);
+        //   if (accordionHeader) {
+        //     accordionHeader.className = 'badge rounded-pill text-bg-success';
+        //     accordionHeader.textContent = 'Fizetett';
+        //   }
+          
+        //   // Eltávolítjuk a fizetési alert-et
+        //   this.closest('.alert').remove();
+          
+        //   // Frissítjük az alkalmak badge-eit
+        //   document.querySelectorAll(`#collapse${seriesId} .list-group-item .badge`).forEach(badge => {
+        //     badge.className = 'badge rounded-pill text-bg-success';
+        //     badge.textContent = 'Fizetve';
+        //   });
+          
+        //   Toastify({
+        //     text: `Sorozat sikeresen kifizetve! (${totalPrice} Ft)`,
+        //     duration: 4000,
+        //     gravity: "top",
+        //     position: "right",
+        //     style: {
+        //       background: "linear-gradient(to right, #00b09b, #96c93d)",
+        //     }
+        //   }).showToast();
+        // } else {
+        //   throw new Error(data.message || 'Fizetési hiba');
+        // }
+      } catch (error) {
+        console.error('Fizetési hiba:', error);
+        this.disabled = false;
+        this.innerHTML = originalText;
+        Toastify({
+          text: `Fizetési hiba: ${error.message}`,
+          duration: 4000,
+          gravity: "top",
+          position: "right",
+          style: {
+            background: "linear-gradient(to right, #ff5f6d, #ffc371)",
+          }
+        }).showToast();
+      }
+    });
+  });
+
+  // Régi egyedi fizetés gomb (megtartjuk kompatibilitás miatt)
+  document.querySelectorAll('.recurring-pay-btn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+      const seriesId = this.dataset.seriesId;
+      if (!seriesId) return;
+      const badge = this.closest('.list-group-item').querySelector('.badge');
+      this.disabled = true;
+      this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fizetés...';
+      try {
+        const res = await fetch(`/fizetes/recurring/${seriesId}/pay`, {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': '<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>'
+          },
+          credentials: 'same-origin'
+        });
+        const data = await res.json();
+        if (data.success) {
+          badge.className = 'badge rounded-pill text-bg-success';
+          badge.textContent = 'Fizetett';
+          this.remove();
+          Toastify({
+            text: "Sorozat sikeresen kifizetve!",
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            style: {
+              background: "linear-gradient(to right, #00b09b, #96c93d)",
+            }
+          }).showToast();
+        } else {
+          badge.className = 'badge rounded-pill text-bg-danger';
+          badge.textContent = 'Hiba';
+          this.disabled = false;
+          this.innerHTML = '<i class="fas fa-credit-card fa-fw"></i> Sorozat fizetése';
+          Toastify({
+            text: data.message || 'Hiba a fizetés során.',
+            duration: 4000,
+            gravity: "top",
+            position: "right",
+            style: {
+              background: "linear-gradient(to right, #ff5f6d, #ffc371)",
+            }
+          }).showToast();
+        }
+      } catch (e) {
+        badge.className = 'badge rounded-pill text-bg-danger';
+        badge.textContent = 'Hiba';
+        this.disabled = false;
+        this.innerHTML = '<i class="fas fa-credit-card fa-fw"></i> Sorozat fizetése';
+        Toastify({
+          text: 'Hálózati hiba a fizetés során.',
+          duration: 4000,
+          gravity: "top",
+          position: "right",
+          style: {
+            background: "linear-gradient(to right, #ff5f6d, #ffc371)",
+          }
+        }).showToast();
+      }
+    });
+  });
+});
+</script>
+
+</body>
+</html>

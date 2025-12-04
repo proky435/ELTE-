@@ -1,0 +1,191 @@
+<%# views/partials/manager/_sidebar.ejs %>
+<!-- JAVÍTÁS: A fix stílusosztályok (pl. bg-dark, text-white) el lettek távolítva -->
+<aside class="sidebar p-3 d-flex flex-column admin-sidebar" id="adminSidebar" style="min-height: 100vh; width: 220px; position: fixed; top: 0; left: 0; z-index: 1040; transition: width 0.2s;">
+    <div>
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <a href="/manager" class="d-flex align-items-center text-decoration-none sidebar-title">
+                <i class="bi bi-briefcase-fill me-2 fs-4"></i>
+                <span class="fs-5 sidebar-label">Irodavezető</span>
+            </a>
+            <button id="sidebarToggleBtn" class="btn btn-sm ms-2" type="button" title="Sidebar összecsukása" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border: none;">
+                <i class="bi bi-chevron-double-left" id="sidebarToggleIcon"></i>
+            </button>
+        </div>
+        <hr>
+        <ul class="nav nav-pills flex-column mb-auto">
+            <!-- Menüpontok... -->
+            <li class="nav-item">
+                <a href="/manager" class="nav-link <%= (typeof current !== 'undefined' && current === 'dashboard') ? 'active' : '' %>">
+                    <i class="bi bi-speedometer2 me-2"></i> <span class="sidebar-label">Vezérlőpult</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/manager/schedule" class="nav-link <%= (typeof current !== 'undefined' && current === 'schedule') ? 'active' : '' %>">
+                    <i class="bi bi-calendar3 me-2"></i> <span class="sidebar-label">Menetrend</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/manager/custom-events" class="nav-link <%= (typeof current !== 'undefined' && current === 'custom_events') ? 'active' : '' %>">
+                    <i class="bi bi-star me-2"></i> <span class="sidebar-label">Egyedi Események</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/manager/crm" class="nav-link <%= (typeof current !== 'undefined' && current === 'crm') ? 'active' : '' %>">
+                    <i class="bi bi-people me-2"></i> <span class="sidebar-label">Ügyfélkezelés (CRM)</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link collapsed <%= (typeof current !== 'undefined' && ['staff_schedule', 'shift_monitoring'].includes(current)) ? 'active' : '' %>" 
+                   href="#submenu-staff" data-bs-toggle="collapse" aria-expanded="false">
+                    <i class="bi bi-person-workspace me-2"></i> <span class="sidebar-label">Személyzet</span>
+                </a>
+                <div class="collapse <%= (typeof current !== 'undefined' && ['staff_schedule', 'shift_monitoring'].includes(current)) ? 'show' : '' %>" id="submenu-staff">
+                    <ul class="nav flex-column ps-3">
+                        <li><a class="nav-link <%= (typeof current !== 'undefined' && current === 'staff_schedule') ? 'active' : '' %>" href="/manager/staff-schedule"><small><i class="bi bi-calendar-week me-2"></i> <span class="sidebar-label">Menetrend</span></small></a></li>
+                        <li><a class="nav-link <%= (typeof current !== 'undefined' && current === 'shift_monitoring') ? 'active' : '' %>" href="/manager/shift-monitoring"><small><i class="bi bi-clock-history me-2"></i> <span class="sidebar-label">Műszak Figyelés</span></small></a></li>
+                    </ul>
+                </div>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link collapsed <%= (typeof current !== 'undefined' && ['financials', 'invoices'].includes(current)) ? 'active' : '' %>" 
+                   href="#submenu-finance" data-bs-toggle="collapse" aria-expanded="false">
+                    <i class="bi bi-wallet2 me-2"></i> <span class="sidebar-label">Pénzügy</span>
+                </a>
+                <div class="collapse <%= (typeof current !== 'undefined' && ['financials', 'invoices'].includes(current)) ? 'show' : '' %>" id="submenu-finance">
+                    <ul class="nav flex-column ps-3">
+                        <li><a class="nav-link <%= (typeof current !== 'undefined' && current === 'financials') ? 'active' : '' %>" href="/manager/penzugyek"><small><i class="bi bi-graph-up me-2"></i> <span class="sidebar-label">Áttekintő</span></small></a></li>
+                        <li><a class="nav-link <%= (typeof current !== 'undefined' && current === 'invoices') ? 'active' : '' %>" href="/manager/szamlak"><small><i class="bi bi-receipt me-2"></i> <span class="sidebar-label">Számlák</span></small></a></li>
+                    </ul>
+                </div>
+            </li>
+             <li class="nav-item">
+                <a href="/manager/resources" class="nav-link <%= (typeof current !== 'undefined' && current === 'resources') ? 'active' : '' %>">
+                    <i class="bi bi-diagram-3 me-2"></i> <span class="sidebar-label">Erőforrások</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/manager/prices" class="nav-link <%= (typeof current !== 'undefined' && current === 'prices') ? 'active' : '' %>">
+                    <i class="bi bi-tags me-2"></i> <span class="sidebar-label">Árak</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/manager/recurring-bookings" class="nav-link <%= (typeof current !== 'undefined' && current === 'recurring_bookings') ? 'active' : '' %>">
+                    <i class="bi bi-arrow-repeat me-2"></i> <span class="sidebar-label">Bérletek</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/manager/bookings" class="nav-link <%= (typeof current !== 'undefined' && current === 'bookings') ? 'active' : '' %>">
+                    <i class="bi bi-calendar-check me-2"></i> <span class="sidebar-label">Foglalások Kezelése</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/manager/news" class="nav-link <%= (typeof current !== 'undefined' && current === 'news') ? 'active' : '' %>">
+                    <i class="bi bi-newspaper me-2"></i> <span class="sidebar-label">Hírek Szerkesztése</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/manager/gallery" class="nav-link <%= (typeof current !== 'undefined' && current === 'gallery') ? 'active' : '' %>">
+                    <i class="bi bi-images me-2"></i> <span class="sidebar-label">Galéria Szerkesztés</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="mt-auto">
+        <hr>
+        <div class="d-flex align-items-center">
+             <!-- JAVÍTÁS: A te gombod, de a te szkriptedhez igazított ID-vel és osztállyal -->
+             <button class="btn btn-outline-secondary flex-grow-1 me-2 theme-toggle-btn" type="button" title="Téma Váltása">
+                <i class="fas" id="themeSwitcherIcon"></i> <!-- Font Awesome ikon, ahogy a példádban volt -->
+                <span class="sidebar-label"> Téma</span>
+            </button>
+            <div class="dropdown">
+                <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-person-circle fs-4"></i>
+                </a>
+                <ul class="dropdown-menu text-small shadow">
+                    <li><a class="dropdown-item" href="/profil">Profilom</a></li>
+                    <% if (user.roles && (user.roles.includes('admin') || user.roles.includes('superadmin'))) { %>
+                        <li><a class="dropdown-item" href="/admin">Admin Felület</a></li>
+                    <% } %>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form action="/kijelentkezes" method="POST" id="logoutFormManager"><input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>"></form>
+                        <a class="dropdown-item" href="#" onclick="event.preventDefault(); document.getElementById('logoutFormManager').submit();">Kijelentkezés</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</aside>
+
+
+
+
+
+
+
+
+
+
+<style>
+.admin-sidebar { box-shadow: 2px 0 12px rgba(0,0,0,0.08); }
+.admin-sidebar .nav-link.active, .admin-sidebar .nav-link:hover { background: var(--bs-primary); color: #fff !important; font-weight: bold; }
+.admin-sidebar .nav-link { border-radius: 0.5rem; margin-bottom: 0.2rem; transition: background 0.15s, color 0.15s; }
+.admin-sidebar .dropdown-menu { left: 100% !important; top: 0 !important; margin-left: 0.2rem; }
+@media (max-width: 991.98px) { .admin-sidebar { position: static; width: 100%; min-height: unset; } }
+
+/* --- Stílusok az összecsukáshoz --- */
+.admin-sidebar.collapsed { width: 60px !important; }
+.admin-sidebar.collapsed .sidebar-label { display: none !important; }
+.admin-sidebar.collapsed .nav-link { justify-content: center !important; text-align: center; padding-left: 0.5rem; padding-right: 0.5rem; }
+.admin-sidebar.collapsed .nav-link i { margin-right: 0 !important; font-size: 1.35em; }
+.admin-sidebar .nav-link { display: flex; align-items: center; justify-content: flex-start; transition: justify-content 0.2s; }
+.admin-sidebar .nav-link i { transition: margin 0.2s, font-size 0.2s; }
+#sidebarToggleBtn { background: none; border: none; color: #fff; }
+#sidebarToggleBtn:focus { outline: none; box-shadow: none; }
+
+/* Felhasználói dropdown csak ikon összecsukva */
+.admin-sidebar.collapsed .dropdown-toggle strong { display: none !important; }
+.admin-sidebar.collapsed .dropdown-toggle { padding-left: 0 !important; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.getElementById('adminSidebar');
+    const toggleBtn = document.getElementById('sidebarToggleBtn');
+    const toggleIcon = document.getElementById('sidebarToggleIcon');
+    const mainContentElements = document.querySelectorAll('main.admin-content, main.main-content');
+
+    function setCollapsed(collapsed) {
+        const isCollapsed = collapsed;
+        sidebar.classList.toggle('collapsed', isCollapsed);
+        document.body.classList.toggle('sidebar-collapsed', isCollapsed);
+        
+        toggleIcon.classList.toggle('bi-chevron-double-left', !isCollapsed);
+        toggleIcon.classList.toggle('bi-chevron-double-right', isCollapsed);
+        
+        mainContentElements.forEach(el => {
+            el.style.marginLeft = isCollapsed ? '60px' : '220px';
+        });
+
+        try {
+            localStorage.setItem('adminSidebarCollapsed', isCollapsed ? '1' : '0');
+        } catch (e) {
+            console.error("LocalStorage nem elérhető.", e);
+        }
+    }
+
+    let initialState = false;
+    try {
+        initialState = localStorage.getItem('adminSidebarCollapsed') === '1';
+    } catch (e) {
+        console.error("LocalStorage nem elérhető.", e);
+    }
+    
+    setCollapsed(initialState);
+
+    toggleBtn.addEventListener('click', function() {
+        setCollapsed(!sidebar.classList.contains('collapsed'));
+    });
+});
+</script>

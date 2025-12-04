@@ -1,0 +1,95 @@
+<%# views/manager/price_form.ejs %>
+<%- include('../partials/manager/header', { title: titleAction }) %>
+<%- include('../partials/manager/_sidebar', { user: user, csrfToken: csrfToken, current: 'prices' }) %>
+
+<div class="main-content flex-grow-1 d-flex flex-column" style="margin-left:220px;">
+    <main class="content-area p-3 p-md-4 flex-grow-1">
+        <div class="container-fluid">
+            <h1 class="mb-4"><%= titleAction %></h1>
+            <%- include('../partials/admin/_messages') %>
+
+            <form method="POST" id="priceForm" action="<%= isEditMode ? '/manager/prices/edit/' + price.id : '/manager/prices/add' %>" novalidate>
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="facility_id" class="form-label">Létesítmény</label>
+                                <select class="form-select" id="facility_id">
+                                    <% facilities.forEach(facility => { %>
+                                        <!-- JAVÍTÁS: A 'price' objektumot használjuk a 'resource' helyett -->
+                                        <option value="<%= facility.id %>" <%= (typeof price !== 'undefined' && price.facility_id == facility.id) ? 'selected' : '' %>><%= facility.name %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="resource_id" class="form-label">Pálya / Terem</label>
+                                <select class="form-select" id="resource_id" name="resource_id" required>
+                                    <!-- A JavaScript tölti fel ezt a mezőt -->
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="description" class="form-label">Megnevezés</label>
+                                <input type="text" class="form-control" id="description" name="description" value="<%= formData.description || '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="price" class="form-label">Ár (Ft)</label>
+                                <input type="number" class="form-control" id="price" name="price" value="<%= formData.price || 0 %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="unit" class="form-label">Egység</label>
+                                <input type="text" class="form-control" id="unit" name="unit" value="<%= formData.unit || 'óra' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="user_group" class="form-label">Felhasználói Csoport</label>
+                                <select class="form-select" id="user_group" name="user_group">
+                                    <% userGroups.forEach(group => { %>
+                                        <option value="<%= group %>" <%= (formData.user_group == group) ? 'selected' : '' %>><%= group %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex justify-content-end">
+                    <a href="/manager/prices" class="btn btn-outline-secondary me-2">Mégse</a>
+                    <button type="submit" class="btn btn-primary">Mentés</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<%- include('../partials/admin/_admin_footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const facilitySelect = document.getElementById('facility_id');
+        const resourceSelect = document.getElementById('resource_id');
+        const allResources = <%- JSON.stringify(resources) %>;
+        const selectedResourceId = "<%= typeof price !== 'undefined' ? price.resource_id : '' %>";
+
+        function filterResources() {
+            const selectedFacilityId = facilitySelect.value;
+            resourceSelect.innerHTML = '<option value="">-- Válasszon --</option>';
+            
+            allResources
+                .filter(r => r.facility_id == selectedFacilityId)
+                .forEach(r => {
+                    const option = document.createElement('option');
+                    option.value = r.id;
+                    option.textContent = r.name;
+                    if (r.id == selectedResourceId) {
+                        option.selected = true;
+                    }
+                    resourceSelect.appendChild(option);
+                });
+        }
+
+        facilitySelect.addEventListener('change', filterResources);
+        // Kezdeti betöltés, hogy a szerkesztési nézet is helyesen működjön
+        filterResources();
+    });
+</script>
+</body>
+</html>
